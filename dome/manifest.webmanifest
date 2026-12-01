@@ -4,7 +4,7 @@
   "description": "The Mirror Demo Reel on a dome, offline.",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#07080d",
   "theme_color": "#07080d",

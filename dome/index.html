@@ -43,6 +43,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .pick input{display:none}
 #bar{width:min(320px,80vw);height:10px;border-radius:5px;background:#1f2336;overflow:hidden}#barF{height:100%;width:0;background:var(--acc)}
 .pick{border:0;font-family:inherit}
+#app.clean #top,#app.clean #bot{display:none}
 #msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:13px;color:var(--dim);background:rgba(0,0,0,.5);padding:4px 12px;border-radius:12px;pointer-events:none;transition:opacity .8s;white-space:nowrap}
 </style>
 </head>
@@ -52,7 +53,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
     <div class="sw" role="group" aria-label="View"><button type="button" data-v="flat">Domemaster</button><button type="button" data-v="bowl" class="on">Bowl</button></div>
     <div class="sw"><button type="button" id="gridBtn" aria-pressed="false">Grid</button></div>
   </div>
-  <div id="stage"><canvas id="gl"></canvas><div id="msg">Drag to turn · pinch to zoom</div></div>
+  <div id="stage"><canvas id="gl"></canvas><div id="msg">Drag to turn · pinch to zoom · tap to hide controls</div></div>
   <div id="bot">
     <button id="play" type="button" aria-label="Play"></button>
     <div id="tlw">
@@ -115,6 +116,7 @@ scene.add(new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({color:0x8fb4ff, sid
 const arrow = new THREE.Mesh(new THREE.ConeGeometry(.35,1,3), new THREE.MeshBasicMaterial({color:0xffd36b}));
 arrow.rotation.x = Math.PI/2; arrow.position.set(0,.02,-DR-1.2); scene.add(arrow); // front marker, outside the rim, pointing in
 const ctl = new THREE.OrbitControls(cam, glc);
+ctl.invertX = -1; // the front edge follows your finger
 ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.minDistance = 2; ctl.maxDistance = 120; ctl.screenSpacePanning = true; ctl.zoomSpeed = 1.1;
 
 // Domemaster scene: flat 180° fisheye disc, front at the bottom (like Conductor)
@@ -177,6 +179,23 @@ tl.addEventListener('pointermove', e => { if (drag) seekTo(tAt(e.clientX)); });
 const end = () => { if (!drag) return; const d = drag; drag = null; if (d.t != null) vid.currentTime = d.t; if (d.was) vid.play(); };
 tl.addEventListener('pointerup', end); tl.addEventListener('pointercancel', end);
 tl.addEventListener('keydown', e => { if (e.key === 'ArrowRight') vid.currentTime += 5; if (e.key === 'ArrowLeft') vid.currentTime -= 5; });
+
+
+/* ---- one quick tap on the dome = hide/show controls (full screen); drags and pinches don't count ---- */
+let tap0 = null, touches = 0;
+glc.addEventListener('pointerdown', e => { touches++; tap0 = touches === 1 ? {x:e.clientX, y:e.clientY, t:performance.now()} : null; });
+glc.addEventListener('pointerup', e => {
+  touches = Math.max(0, touches - 1);
+  if (!tap0) return; const moved = Math.hypot(e.clientX - tap0.x, e.clientY - tap0.y), dt = performance.now() - tap0.t; tap0 = null;
+  if (moved > 8 || dt > 350) return;
+  const app = $('app'), hide = !app.classList.contains('clean');
+  app.classList.toggle('clean', hide); $('msg').style.opacity = 0;
+  try { if (hide && !document.fullscreenElement) document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+        if (!hide && document.fullscreenElement) document.exitFullscreen().catch(()=>{}); } catch(err){}
+  requestAnimationFrame(size);
+});
+glc.addEventListener('pointercancel', () => { touches = Math.max(0, touches - 1); tap0 = null; });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) $('app').classList.remove('clean'); requestAnimationFrame(size); });
 
 /* ---- the Demo Reel lives on the phone (Cache Storage), saved once in pieces ---- */
 const MEDIA = 'dome-media-v1';
