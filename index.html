@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Seenik Dome Immersion</title>
@@ -75,6 +74,10 @@
   .top-actions .vol { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); width: 0; opacity: 0; overflow: hidden; transition: width .3s, opacity .3s; display: flex; align-items: center; }
   .top-actions .vol input { width: 80px; accent-color: #f2f4f7; }
   @media (hover: hover) { .top-actions .sndwrap:hover .vol { width: 84px; opacity: 1; } }
+  @media (max-width: 760px) {   /* Nov 4: phone — the speaker is pinned top-right on every page so it can always be tapped */
+    .top-actions .sndwrap { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; z-index: 60; }
+    .top-actions #snd { background: rgba(0,0,0,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  }
   #skip-intro { cursor: pointer; font: 400 11px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--fg); background: transparent;
     border: 1px solid rgba(255,255,255,.4) !important; border-radius: 999px; padding: 10px 16px; transition: border-color .3s; }
   #skip-intro:hover { border-color: var(--fg) !important; }
@@ -471,6 +474,8 @@
   .reel-txt p { margin: 0; color: var(--fg); opacity: .86; font: 400 13px/1.8 var(--mono); }
   .reel-txt a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--line); justify-self: start; font: 400 11px/1 var(--mono); letter-spacing: .14em; padding-bottom: 3px; }
   .reel-txt a:hover { border-color: var(--fg); }
+  .pj-link { display: inline-block; margin-top: 14px; color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--line); font: 400 11px/1 var(--mono); letter-spacing: .14em; padding-bottom: 3px; }   /* Dec 2: a film's own website (Tranquil) */
+  .pj-link:hover { border-color: var(--fg); }
   .reel-strip { display: grid; min-width: 0; background: #050505; }
   .reel-strip .sprockets { height: 12px; background: repeating-linear-gradient(90deg, var(--line) 0 16px, transparent 16px 30px); -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); opacity: .7; }
   .reel-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tile-gap); padding: 14px 18px; }
@@ -667,6 +672,16 @@
   .pj-m { position: relative; overflow: hidden; background: #000; }
   .pj-phones .pj-m { aspect-ratio: 1080 / 2340; }
   .pj-wide .pj-m { aspect-ratio: 16 / 9; }
+  /* Dec 2: Tranquil = poster + film in the film edging, the same height as the Visiting Hours frames; the strip only as wide as the two */
+  .pj-tq { width: fit-content; --tqh: calc((min(1240px, calc(var(--vw, 100vw) - 96px)) - 2 * clamp(18px, 2.6vw, 34px) - clamp(14px, 2vw, 28px)) / 2 * 9 / 16); }
+  .pj-tq .pj-row { grid-template-columns: auto auto; }
+  .pj-tq .pj-m img { width: auto; height: var(--tqh); cursor: pointer; }
+  .pj-tq .pj-m .pj-play { cursor: pointer; }
+  .pj-tq .pj-item figcaption { display: none !important; }
+  .pj-tq .pj-item { display: block; background: none; border: 0; }
+  .pj-tq .pj-m { line-height: 0; }
+  .pj-tqbtn { justify-self: start; margin-top: 6px; color: var(--fg) !important; text-decoration: none; border: 1px solid rgba(255,255,255,.4); padding: 8px 12px; font: 400 11px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+  .pj-tqbtn:hover { border-color: var(--fg); }
   .pj-m video, .pj-m img { width: 100%; height: 100%; object-fit: cover; display: block; max-width: none; }
   .pj-item figcaption { display: grid; gap: 5px; padding: 12px 14px 14px; border-top: 1px solid rgba(255,255,255,.1); }
   .pj-item figcaption b { font: 400 11px/1.2 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: var(--fg); }
@@ -688,7 +703,7 @@
   .pj-bar i { position: relative; height: 1px; width: 0; background: var(--fg); }
   .pj-play { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.7); background: rgba(0,0,0,.35); }
   .pj-play::after { content: ""; position: absolute; left: 22px; top: 18px; border-left: 16px solid #fff; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
-  @media (max-width: 760px) { .pj-phones .pj-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pj-wide .pj-row { grid-template-columns: minmax(0, 1fr); } .pj-reel { width: calc(var(--vw, 100vw) - 32px); } }
+  @media (max-width: 760px) { .pj-phones .pj-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pj-wide .pj-row { grid-template-columns: minmax(0, 1fr); } .pj-reel { width: calc(var(--vw, 100vw) - 32px); } .pj-tq .pj-row { grid-template-columns: minmax(0, 1fr); } .pj-tq .pj-m img { width: 100%; height: auto; } }
   .screens { width: calc(var(--vw, 100vw) - 48px); justify-self: start; margin-left: calc((100% - var(--vw, 100vw)) / 2 + 24px); margin-top: var(--title-space); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); }
   .screen { margin: 0; display: grid; gap: 12px; align-content: start; }
   .screen .phone { aspect-ratio: 1080 / 2340; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; overflow: hidden; background: #000; padding: 6px; }
@@ -2797,7 +2812,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
   function applySound() {
     const v = soundLevel();
     if (outGain) outGain.gain.value = v; else { try { music.volume = v; } catch (e) {} }
-    window.__sndLevel = v;   // Nov 2: the elementals' beat follows this speaker too
+    window.__sndLevel = v; try { music.muted = v === 0; } catch (e) {}   /* Nov 4: mute = truly silent, phones too */   // Nov 2: the elementals' beat follows this speaker too
     sndBtn.innerHTML = v === 0 ? SND_OFF : SND_ON; sndBtn.setAttribute('aria-label', v === 0 ? 'Unmute' : 'Mute');
   }
   const replayBtn = document.getElementById('replay');
@@ -2973,9 +2988,9 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
         ePts[i].set(Math.max(-half, Math.min(half, gx)), gy, 0.3); eVel[i].set(0, 0, 0); } }
     frameEl.classList.remove('show');
     setTimeout(() => { skipping = false; if (phase === 'end') openMenu(); }, 30); });
-  /* ======== Oct 30: the intro plays inside the site (desktop). Click → real startReveal() burst → preview/intro-player.html?embed (cymatics → murmuration → grid → flight → grid burst) → real skip path → finishMusic() → openMenu() ======== */
+  /* ======== Oct 30: the intro plays inside the site (desktop). Click → real startReveal() burst → intro-player.html?embed (cymatics → murmuration → grid → flight → grid burst) → real skip path → finishMusic() → openMenu() ======== */
   var introActive = false, introFrame = null; const IS_PHONE = Math.min(screen.width, screen.height) <= 600 && matchMedia('(pointer:coarse)').matches, INTRO_ON = innerWidth > 760 && !IS_PHONE, INTRO_VID = INTRO_ON && !/[?&]live\b/.test(location.search);
-  if (INTRO_ON && !INTRO_VID) { introFrame = document.createElement('iframe'); introFrame.src = 'preview/intro-player.html?embed'; introFrame.setAttribute('aria-hidden', 'true'); introFrame.setAttribute('allowtransparency', 'true');
+  if (INTRO_ON && !INTRO_VID) { introFrame = document.createElement('iframe'); introFrame.src = 'intro-player.html?embed'; introFrame.setAttribute('aria-hidden', 'true'); introFrame.setAttribute('allowtransparency', 'true');
     introFrame.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;background:transparent;opacity:0;pointer-events:none;z-index:4;transition:opacity .6s ease'; document.body.appendChild(introFrame); }
   /* ======== Oct 31: PHONE intro = pre-rendered landscape video, played sideways to fill the screen (rotated in portrait, upright if the phone itself turns). Ends on the last beat (18.84) on the real stacked circles; the song is never cut. ======== */
   let introPhoneVid = null, introPhoneOn = false;
@@ -4147,7 +4162,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
       return `<div class="proj wide${inf.key ? '' : ' poster'} k${i}"><div class="m"><img alt="" style="--ty:${['46%', '40%', '14%'][i] || '50%'}" src="${inf.key ? IMG(inf.key) : filmImgs[i]}"></div><div class="info"><span>${y}</span>
         <dl>${inf.credits.map(([k, v]) => `<dt>${k === 'Production Designer' ? '<span class="dk">Production </span>Designer' : k}</dt><dd>${v}</dd>`).join('')}</dl>
         ${inf.list ? `<ul>${inf.list.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
-        <button type="button" class="pj-info" aria-expanded="false">Info</button><p><span class="dk">${inf.text || `Write-up coming: your role on ${t} and what you did.`}</span>${evenPh(inf.text || `Write-up coming: your role on ${t} and what you did.`)}</p></div></div>${gal ? `<div class="gal">${gal}</div>` : ''}${inf.note ? `<section class="pj-con"><h3 class="fw-group">Grace's Phone</h3><button type="button" class="pj-info" aria-expanded="false">Info</button><p class="pj-note"><span class="dk">${inf.note}</span>${evenPh(inf.note)}</p>` : ''}${i === 0 ? reel('pj-phones', SPEC_VIDS.map(([n, d]) => [`<video src="vid/spec-${n}.mp4" poster="${IMG('spec-' + n)}" muted loop playsinline autoplay preload="auto" data-vid="vid/spec-${n}.mp4" data-ar="1080 / 2340" data-t="${n.replace('_', ' ')}" data-s="${d}" style="cursor:zoom-in"></video>`, n.replace('_', ' '), d + '<span class="pj-ctl"><button type="button" class="pj-pp" aria-label="Pause"></button><span class="pj-bar"><i></i></span></span>'])) : ''}${inf.note ? '</section>' : ''}${i === 2 ? reel('pj-wide', [[`<span data-vid="vid/vh-film.mp4" data-ar="1920 / 804" data-t="Visiting Hours" style="display:contents;cursor:pointer"><img alt="" style="cursor:pointer" src="${IMG('vh-film')}"><span class="pj-play" aria-hidden="true" style="cursor:pointer"></span></span>`, 'Visiting Hours', ''], [`<span data-vid="vid/vh-bts.mp4" data-ar="1920 / 1012" data-t="Behind the Scenes" style="display:contents;cursor:pointer"><img alt="" style="cursor:pointer" src="${IMG('vh-bts')}"><span class="pj-play" aria-hidden="true" style="cursor:pointer"></span></span>`, 'Behind the Scenes', '']]) : ''}${inf.concepts ? inf.concepts.map(([n, l]) => `<section class="pj-con"><h3 class="fw-group">${n}</h3><div class="pj-reel pj-cr${l.length === 1 ? ' one' : ''}"><div class="pj-sp" aria-hidden="true"></div><div class="pj-row">${l.map(m => `<button type="button" class="gp pj-cb" data-t="${t}" data-s="${n} · concept"><img loading="lazy" alt="" src="${IMG(m)}"></button>`).join('')}</div><div class="pj-sp" aria-hidden="true"></div></div></section>`).join('') : ''}${sets ? `<div class="sets">${PROJ_TOP[i] ? `<section class="set set-concept"><h3 class="fw-group">Concept</h3><button type="button" class="gp" data-t="${t}" data-s="Concept board"><img loading="lazy" alt="" src="${IMG(PROJ_TOP[i])}?v=6"></button></section>` : ''}${sets}</div>` : ''}`; } },
+        <button type="button" class="pj-info" aria-expanded="false">Info</button><p><span class="dk">${inf.text || `Write-up coming: your role on ${t} and what you did.`}</span>${evenPh(inf.text || `Write-up coming: your role on ${t} and what you did.`)}</p>${inf.link ? `<a class="pj-link" href="${inf.link[1]}" target="_blank" rel="noopener">${inf.link[0]} ↗</a>` : ''}</div></div>${gal ? `<div class="gal">${gal}</div>` : ''}${inf.note ? `<section class="pj-con"><h3 class="fw-group">Grace's Phone</h3><button type="button" class="pj-info" aria-expanded="false">Info</button><p class="pj-note"><span class="dk">${inf.note}</span>${evenPh(inf.note)}</p>` : ''}${i === 0 ? reel('pj-phones', SPEC_VIDS.map(([n, d]) => [`<video src="vid/spec-${n}.mp4" poster="${IMG('spec-' + n)}" muted loop playsinline autoplay preload="auto" data-vid="vid/spec-${n}.mp4" data-ar="1080 / 2340" data-t="${n.replace('_', ' ')}" data-s="${d}" style="cursor:zoom-in"></video>`, n.replace('_', ' '), d + '<span class="pj-ctl"><button type="button" class="pj-pp" aria-label="Pause"></button><span class="pj-bar"><i></i></span></span>'])) : ''}${inf.note ? '</section>' : ''}${i === 1 ? reel('pj-tq', [[`<a href="https://www.tranquil.mov/" target="_blank" rel="noopener" style="display:contents"><img alt="" src="img/tq-poster.jpg"></a>`, '', ''], [`<a href="https://www.tranquil.mov/" target="_blank" rel="noopener" style="display:contents"><img alt="" src="img/tq-film.jpg"><span class="pj-play" aria-hidden="true"></span></a>`, '', '']]) : ''}${i === 2 ? reel('pj-wide', [[`<span data-vid="vid/vh-film.mp4" data-ar="1920 / 804" data-t="Visiting Hours" style="display:contents;cursor:pointer"><img alt="" style="cursor:pointer" src="${IMG('vh-film')}"><span class="pj-play" aria-hidden="true" style="cursor:pointer"></span></span>`, 'Visiting Hours', ''], [`<span data-vid="vid/vh-bts.mp4" data-ar="1920 / 1012" data-t="Behind the Scenes" style="display:contents;cursor:pointer"><img alt="" style="cursor:pointer" src="${IMG('vh-bts')}"><span class="pj-play" aria-hidden="true" style="cursor:pointer"></span></span>`, 'Behind the Scenes', '']]) : ''}${inf.concepts ? inf.concepts.map(([n, l]) => `<section class="pj-con"><h3 class="fw-group">${n}</h3><div class="pj-reel pj-cr${l.length === 1 ? ' one' : ''}"><div class="pj-sp" aria-hidden="true"></div><div class="pj-row">${l.map(m => `<button type="button" class="gp pj-cb" data-t="${t}" data-s="${n} · concept"><img loading="lazy" alt="" src="${IMG(m)}"></button>`).join('')}</div><div class="pj-sp" aria-hidden="true"></div></div></section>`).join('') : ''}${sets ? `<div class="sets">${PROJ_TOP[i] ? `<section class="set set-concept"><h3 class="fw-group">Concept</h3><button type="button" class="gp" data-t="${t}" data-s="Concept board"><img loading="lazy" alt="" src="${IMG(PROJ_TOP[i])}?v=6"></button></section>` : ''}${sets}</div>` : ''}`; } },
     art: { title: 'Art', back: 'artist', spaced: true, render: (sub) => {
       const roll = (list, dir, secs, kind) => { const t = list.map(([n, w, h]) => `<button type="button" class="ap" style="--ar:${w} / ${h}" data-t="Art" data-s=""><img alt="" src="${IMG(n)}?v=5"></button>`).join('');
         return `<div class="fs art-roll" data-kind="${kind}"><div class="sprockets" aria-hidden="true"></div><div class="mq"><div class="mq-track ${dir}" style="animation-duration:${secs}s${kind === 'bw' ? `;animation-delay:-${(secs * .37).toFixed(1)}s` : ''}">${t}${t}</div></div><div class="sprockets" aria-hidden="true"></div></div>`; };
@@ -5653,10 +5668,21 @@ function elSetVol(v, x) { if (EL_IOS && location.protocol !== 'file:') { try {
       elGain.gain.value = x; v.volume = 1; return; } catch (e) {} }
   v.volume = Math.max(0, Math.min(1, x)); }
 function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v.pause(); v.__go = false; }); elVs = null; elVis = false; }
-(function elTick() { requestAnimationFrame(elTick); const vs = elVs; if (!vs || vs[0].paused) return;
-  const lvl = window.__sndLevel == null ? 0.5 : window.__sndLevel, target = elVis ? Math.min(1, lvl) * 0.6 : 0;   /* Nov 2: beat at 30% (60% of the speaker's 50) */   /* the speaker's level: 50 on the slider = half volume */ const nowT = performance.now(), dtS = Math.min(0.25, (nowT - (elTick.t || nowT)) / 1000); elTick.t = nowT; elVol += (target - elVol) * (1 - Math.exp(-dtS * 3));   /* about a 1 s fade, whatever the frame rate */ if (Math.abs(target - elVol) < 0.003) elVol = target; elSetVol(vs[0], Math.max(0, Math.min(1, elVol)));
-  const D = vs[0].duration || 22.5225, t0 = vs[0].currentTime;
-  for (let k = 1; k < vs.length; k++) { const v = vs[k]; if (v.paused || !v.duration) continue; let d = t0 - v.currentTime; if (d > D / 2) d -= D; if (d < -D / 2) d += D;
+(function elTick() { requestAnimationFrame(elTick); const vs = elVs; if (!vs) return;
+  /* Nov 4: the beat really STOPS (pauses) when the four are off screen, when you leave The Mirror, when the page is hidden and when the speaker is muted —
+     phones ignore volume, so pausing is the only sure stop. It fades in (1 s) when they come back. A silent video is the clock that keeps all four together */
+  const snd = vs[0], clk = vs.length > 1 ? vs[1] : vs[0];
+  const lvl = window.__sndLevel == null ? 0.5 : window.__sndLevel, want = elVis && !document.hidden && lvl > 0, target = want ? Math.min(1, lvl) * 0.6 : 0;
+  const nowT = performance.now(), dtS = Math.min(0.25, (nowT - (elTick.t || nowT)) / 1000); elTick.t = nowT;
+  if (want && snd.paused && !clk.paused && !snd.seeking) { elVol = 0; try { snd.currentTime = clk.currentTime; } catch (e) {} snd.muted = false; const q = snd.play(); if (q) q.catch(() => {}); }
+  elVol += (target - elVol) * (1 - Math.exp(-dtS * 3)); if (Math.abs(target - elVol) < 0.003) elVol = target;
+  if (!snd.paused) elSetVol(snd, Math.max(0, Math.min(1, elVol)));
+  if (!want && !snd.paused && (elVol < 0.02 || lvl === 0 || document.hidden || EL_IOS)) { if (EL_IOS && elVol > 0.02 && lvl > 0 && !document.hidden) { /* iPhone: let the 1 s fade try first */ if (!snd.__offT) snd.__offT = nowT; if (nowT - snd.__offT > 1000) { snd.pause(); snd.__offT = 0; } } else { snd.pause(); snd.__offT = 0; } }
+  if (want) snd.__offT = 0;
+  if (clk.paused || !clk.duration) return;
+  const D = clk.duration || 22.5225, t0 = clk.currentTime;
+  for (let k = 0; k < vs.length; k++) { const v = vs[k]; if (v === clk || v.paused || !v.duration || v.seeking) continue; let d = t0 - v.currentTime; if (d > D / 2) d -= D; if (d < -D / 2) d += D;
+    if (Math.abs(d) > 0.5) { if (!v.__snapT || nowT - v.__snapT > 1500) { v.__snapT = nowT; try { v.currentTime = t0 + 0.05; } catch (e) {} } continue; }
     v.playbackRate = Math.abs(d) < 0.01 ? 1 : 1 + Math.max(-0.05, Math.min(0.05, d * 0.5)); } })();
 (function elPhone() { requestAnimationFrame(elPhone); if (innerWidth > 760) return;   /* Nov 2: phone — the 2x2 elementals start together with the beat on The Mirror, stop when it closes */
   const SV = document.querySelector('#section-view.on'), f = SV ? [...SV.querySelectorAll('.fr.mir-wide')].find(x => x.querySelector('.el4 video')) : null;
