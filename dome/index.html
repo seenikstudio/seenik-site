@@ -67,6 +67,18 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .pg a{position:absolute;display:block}
 .pg a:active{background:rgba(255,211,107,.25)}
 #dcount{color:var(--acc)}
+/* each slide fits the screen whole; tap a slide to hide/show the top bar */
+.pg{width:min(100%, calc(var(--avail,100vh) * 16 / 9))}
+#dv.clean .dhdr{display:none}
+#dpages{touch-action:pan-y}
+#dpages.zoomed{overflow:hidden;touch-action:none}
+.zb{transform-origin:0 0;will-change:transform}
+#dv.clean #dpages{padding:0}
+@media (orientation:landscape){
+ #dpages{scroll-snap-type:y mandatory;gap:0;padding:0}
+ .pg{scroll-snap-align:center;scroll-snap-stop:always;min-height:var(--avail,100vh);display:flex;align-items:center;justify-content:center}
+ .pg>div{position:relative;width:100%}
+}
 </style>
 </head>
 <body>
@@ -295,14 +307,66 @@ async function saveAll(){
 function openDeck(i){
   const d = decks[i], P = $('dpages'); P.innerHTML = ''; $('dTitle').textContent = d.title;
   d.pages.forEach(p => {
-    const w = document.createElement('div'); w.className = 'pg';
+    const pgEl = document.createElement('div'); pgEl.className = 'pg';
+    const w = document.createElement('div'); w.className = 'zb'; w.style.position = 'relative'; w.style.width = '100%'; pgEl.appendChild(w);
     const im = new Image(); im.src = p.src; im.alt = ''; im.width = p.w; im.height = p.h; im.loading = 'lazy'; w.appendChild(im);
     p.links.forEach(l => { const a = document.createElement('a'); a.href = l.u; a.target = '_blank'; a.rel = 'noopener';
       a.style.left = l.x + '%'; a.style.top = l.y + '%'; a.style.width = l.w + '%'; a.style.height = l.h + '%'; w.appendChild(a); });
-    P.appendChild(w);
+    pgEl.addEventListener('click', e => { if (e.target.closest('a') || Z.moved) return; if (Z.s > 1.01) return; toggleBar(); });
+    P.appendChild(pgEl);
   });
-  P.scrollTop = 0; count(); $('dv').classList.add('on'); vp.content = vpZoom;
+  P.scrollTop = 0; $('dv').classList.add('on'); fit(); count();
 }
+
+/* pinch to zoom a slide, drag to look around, double-tap to reset */
+const Z = {el:null, s:1, tx:0, ty:0, d0:0, s0:1, p:null, last:null, moved:false, tap:0};
+function zApply(){
+  const b = Z.el; if (!b) return; const W = b.offsetWidth, H = b.offsetHeight;
+  if (Z.s <= 1.01){ Z.s = 1; Z.tx = 0; Z.ty = 0; } else { Z.tx = Math.min(0, Math.max(W - Z.s*W, Z.tx)); Z.ty = Math.min(0, Math.max(H - Z.s*H, Z.ty)); }
+  b.style.transform = Z.s === 1 ? '' : 'translate(' + Z.tx + 'px,' + Z.ty + 'px) scale(' + Z.s + ')';
+  $('dpages').classList.toggle('zoomed', Z.s > 1);
+}
+function zReset(){ if (Z.el){ Z.s = 1; zApply(); } Z.el = null; }
+function boxOrigin(b){ const r = b.parentElement.getBoundingClientRect(); return {x: r.left + b.offsetLeft, y: r.top + b.offsetTop}; }
+const DP = $('dpages');
+DP.addEventListener('touchstart', e => {
+  Z.moved = false;
+  if (e.touches.length === 2){
+    const t0 = e.touches[0], t1 = e.touches[1], b = (t0.target.closest('.pg') || t1.target.closest('.pg'));
+    if (!b) return; const box = b.querySelector('.zb'); if (Z.el && Z.el !== box) zReset();
+    Z.el = box; e.preventDefault();
+    const cx = (t0.clientX + t1.clientX)/2, cy = (t0.clientY + t1.clientY)/2, o = boxOrigin(box);
+    Z.d0 = Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY); Z.s0 = Z.s;
+    Z.p = {x:(cx - o.x - Z.tx)/Z.s, y:(cy - o.y - Z.ty)/Z.s};
+  } else if (e.touches.length === 1 && Z.s > 1){ Z.last = {x:e.touches[0].clientX, y:e.touches[0].clientY}; }
+}, {passive:false});
+DP.addEventListener('touchmove', e => {
+  if (e.touches.length === 2 && Z.el && Z.p){
+    e.preventDefault(); Z.moved = true;
+    const t0 = e.touches[0], t1 = e.touches[1], cx = (t0.clientX + t1.clientX)/2, cy = (t0.clientY + t1.clientY)/2, o = boxOrigin(Z.el);
+    Z.s = Math.min(5, Math.max(1, Z.s0 * Math.hypot(t0.clientX - t1.clientX, t0.clientY - t1.clientY) / Z.d0));
+    Z.tx = cx - o.x - Z.s*Z.p.x; Z.ty = cy - o.y - Z.s*Z.p.y; zApply();
+  } else if (e.touches.length === 1 && Z.s > 1 && Z.last){
+    e.preventDefault(); const x = e.touches[0].clientX, y = e.touches[0].clientY;
+    if (Math.hypot(x - Z.last.x, y - Z.last.y) > 2) Z.moved = true;
+    Z.tx += x - Z.last.x; Z.ty += y - Z.last.y; Z.last = {x, y}; zApply();
+  }
+}, {passive:false});
+DP.addEventListener('touchend', e => {
+  if (e.touches.length < 2) Z.p = null;
+  if (e.touches.length === 1 && Z.s > 1) Z.last = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+  if (!e.touches.length){ Z.last = null;
+    const now = Date.now(); if (!Z.moved && now - Z.tap < 300 && Z.s > 1){ zReset(); Z.tap = 0; } else Z.tap = now; }
+});
+function fit(){ const P = $('dpages'); P.style.setProperty('--avail', P.clientHeight + 'px'); }
+function toggleBar(){ zReset();
+  const v = $('dv'), P = $('dpages'), kids = P.children, mid = P.scrollTop + P.clientHeight / 2;
+  let k = 0; for (let j = 0; j < kids.length; j++){ if (kids[j].offsetTop <= mid) k = j; }
+  const hide = !v.classList.contains('clean'); v.classList.toggle('clean', hide);
+  try { if (hide && !document.fullscreenElement) document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{}); } catch(err){}
+  requestAnimationFrame(() => { fit(); requestAnimationFrame(() => { if (kids[k]) kids[k].scrollIntoView({block:'center'}); count(); }); });
+}
+addEventListener('resize', () => { if ($('dv').classList.contains('on')){ const P = $('dpages'), kids = P.children, mid = P.scrollTop + P.clientHeight / 2; let k = 0; for (let j = 0; j < kids.length; j++){ if (kids[j].offsetTop <= mid) k = j; } fit(); requestAnimationFrame(() => { if (kids[k]) kids[k].scrollIntoView({block:'center'}); count(); }); } });
 function count(){
   const P = $('dpages'), kids = P.children; if (!kids.length) return;
   const mid = P.scrollTop + P.clientHeight / 2; let k = 0;
@@ -312,7 +376,7 @@ function count(){
 $('dpages').addEventListener('scroll', count, {passive:true});
 $('deckBtn').onclick = async () => { $('decks').classList.add('on'); try { await load(); } catch(e){ $('dlist').textContent = "Couldn't load the decks. Open once on Wi-Fi."; } };
 $('dClose').onclick = () => $('decks').classList.remove('on');
-$('dBack').onclick = () => { $('dv').classList.remove('on'); vp.content = vpLock; };
+$('dBack').onclick = () => { zReset(); $('dv').classList.remove('on','clean'); if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); };
 }
 </script>
 </body>
