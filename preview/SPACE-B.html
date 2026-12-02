@@ -704,7 +704,7 @@
   .pj-bar i { position: relative; height: 1px; width: 0; background: var(--fg); }
   .pj-play { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.7); background: rgba(0,0,0,.35); }
   .pj-play::after { content: ""; position: absolute; left: 22px; top: 18px; border-left: 16px solid #fff; border-top: 10px solid transparent; border-bottom: 10px solid transparent; }
-  @media (max-width: 760px) { .pj-phones .pj-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pj-wide .pj-row { grid-template-columns: minmax(0, 1fr); } .pj-reel { width: calc(var(--vw, 100vw) - 32px); } .pj-tq .pj-row { grid-template-columns: minmax(0, 1fr); } .pj-tq .pj-m img { width: 100%; height: auto; } }
+  @media (max-width: 760px) { .pj-phones .pj-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pj-wide .pj-row { grid-template-columns: minmax(0, 1fr); } .pj-reel { width: calc(var(--vw, 100vw) - 32px); } .pj-tq .pj-row { grid-template-columns: minmax(0, 1fr); } .pj-tq .pj-m img { width: 100%; height: auto; } .pj-tq .pj-item:first-child { display: none; } }
   .screens { width: calc(var(--vw, 100vw) - 48px); justify-self: start; margin-left: calc((100% - var(--vw, 100vw)) / 2 + 24px); margin-top: var(--title-space); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); }
   .screen { margin: 0; display: grid; gap: 12px; align-content: start; }
   .screen .phone { aspect-ratio: 1080 / 2340; border: 1px solid rgba(255,255,255,.14); border-radius: 18px; overflow: hidden; background: #000; padding: 6px; }
