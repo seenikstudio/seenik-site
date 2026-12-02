@@ -1,7 +1,7 @@
 // Seenik Dome Viewer — keeps the app on the phone so it opens with no signal.
 // The video pieces are saved by the page into the "dome-media-v1" cache (never touched here).
 // Page files: try the network first (so updates arrive), fall back to the saved copy offline.
-const APP = 'dome-app-v8';
+const APP = 'dome-app-v9';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'three.min.js', 'OrbitControls.js',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'media/parts.json', 'media/video_parts.json', 'media/videos.json', 'decks/decks.json',
   'media/thumbs/dome.jpg', 'media/thumbs/s01.jpg', 'media/thumbs/s02.jpg', 'media/thumbs/s03.jpg', 'media/thumbs/s04.jpg', 'media/thumbs/s05.jpg', 'media/thumbs/s06.jpg', 'media/thumbs/s07.jpg', 'media/thumbs/s08.jpg', 'media/thumbs/s09.jpg', 'media/thumbs/s10.jpg', 'media/thumbs/s11.jpg', 'media/thumbs/s12.jpg', 'media/thumbs/s13.jpg'];

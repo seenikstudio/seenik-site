@@ -113,6 +113,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 /* each slide fits the screen whole; tap a slide to hide/show the top bar */
 .pg{width:min(100%, calc(var(--avail,100vh) * 16 / 9))}
 #dv.clean .dhdr{display:none}
+#vv.clean #vlist .dhdr{display:none}
+#vRot{margin-left:auto;min-height:44px;padding:0 10px;border:1px solid rgba(255,255,255,.35);border-radius:22px;background:rgba(0,0,0,.35);color:#eef0f6;font:600 15px Inter,system-ui,sans-serif}
 #dpages{touch-action:pan-y}
 #dpages.zoomed{overflow:hidden;touch-action:none}
 .zb{transform-origin:0 0;will-change:transform}
@@ -143,7 +145,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
  <div id="vlist"><div class="dhdr"><button type="button" id="vlBack">‹ Back</button><h2>Videos</h2><span style="width:60px"></span></div>
   <div id="vgrid"></div></div>
  <div id="vplayer"><video id="vvid" playsinline preload="auto"></video>
-  <div id="vctl"><div id="vtop"><button type="button" id="vBack">‹ Videos</button><span id="vTitle"></span></div>
+  <div id="vctl"><div id="vtop"><button type="button" id="vBack">‹ Videos</button><span id="vTitle"></span><button type="button" id="vRot">⟳ Rotate</button></div>
    <div id="vbot"><button id="vplay" type="button" aria-label="Play"></button><div id="vtlw"><div id="vtl"><div id="vtrack"><div id="vfill"></div></div><div id="vhead"></div></div><div id="vtimes"><span id="vcur">0:00</span><span id="vdur">0:00</span></div></div></div></div></div>
  <div id="vsave"><p id="vsMsg"></p><div id="vbar"><div id="vbarF"></div></div><button type="button" id="vsCancel" style="border:0;background:none;color:var(--acc);font:600 16px Inter,system-ui,sans-serif;min-height:44px">‹ Back</button></div>
 </div>
@@ -330,10 +332,10 @@ const V = $('vvid'), VV = $('vv'), MEDIA = 'dome-media-v1'; let vids = null, hid
 $('vplay').innerHTML = PLAY;
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); };
 function show(){ VV.classList.remove('hide'); clearTimeout(hideT); if (!V.paused) hideT = setTimeout(() => VV.classList.add('hide'), 3000); }
-function lockSide(){
-  try { const p = document.fullscreenElement ? Promise.resolve() : document.documentElement.requestFullscreen({navigationUI:'hide'});
-        p.then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(()=>{}); } catch(e){}
-}
+/* Dec 2: nothing rotates on its own. Full screen only; the Rotate button turns the video sideways and back. */
+let sideways = false;
+function goFull(){ try { return document.fullscreenElement ? Promise.resolve() : document.documentElement.requestFullscreen({navigationUI:'hide'}); } catch(e){ return Promise.resolve(); } }
+function setSide(on){ sideways = on; goFull().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock(on ? 'landscape' : 'portrait')).catch(()=>{}); }
 function unlock(){ try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch(e){} try { if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); } catch(e){} }
 async function saved(v){ if (!('caches' in window)) return false; const c = await caches.open(MEDIA); for (const p of v.parts){ if (!(await c.match(p.url))) return false; } return true; }
 async function saveOne(v, onPct){
@@ -388,15 +390,18 @@ async function play(v){
   for (const p of v.parts){ const r = await c.match(p.url); blobs.push(await r.blob()); }
   if (curUrl) URL.revokeObjectURL(curUrl);
   curUrl = URL.createObjectURL(new Blob(blobs, {type:'video/mp4'})); V.src = curUrl;
-  $('vTitle').textContent = v.title; VV.classList.add('play'); lockSide(); V.play().catch(()=>{}); show();
+  $('vTitle').textContent = v.title; VV.classList.add('play'); goFull(); V.play().catch(()=>{}); show();
 }
 $('vidBtn').onclick = async () => {
-  if (window.domeVid) window.domeVid.pause(); VV.classList.add('on'); lockSide();
+  if (window.domeVid) window.domeVid.pause(); VV.classList.add('on');
   try { if (!vids) await build(); else refreshMarks(); } catch(e){ $('vgrid').textContent = "Couldn't load. Open once with Wi-Fi."; }
 };
-function closePlayer(){ V.pause(); VV.classList.remove('play','hide'); }
+function closePlayer(){ V.pause(); VV.classList.remove('play','hide'); if (sideways) setSide(false); }
+$('vRot').onclick = e => { e.stopPropagation(); setSide(!sideways); show(); };
+/* tap an empty part of the Videos list = hide/show the header */
+$('vgrid').addEventListener('click', e => { if (e.target.closest('button')) return; const hide = !VV.classList.contains('clean'); VV.classList.toggle('clean', hide); if (hide) goFull(); });
 $('vBack').onclick = e => { e.stopPropagation(); closePlayer(); };
-$('vlBack').onclick = () => { closePlayer(); VV.classList.remove('on'); unlock(); };
+$('vlBack').onclick = () => { closePlayer(); VV.classList.remove('on','clean'); sideways = false; unlock(); };
 $('vsCancel').onclick = () => { cancel = true; VV.classList.remove('saving'); };
 /* tap anywhere on the video = show/hide controls */
 $('vctl').addEventListener('click', e => { if (e.target.closest('button,#vtl')) return; if (VV.classList.contains('hide')) show(); else { VV.classList.add('hide'); clearTimeout(hideT); } });
