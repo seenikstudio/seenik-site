@@ -6213,7 +6213,7 @@ function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v
 #section-view button.wbtn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 18px; color: #fff; box-sizing: border-box; transition: transform .25s; }
 #section-view button.wbtn:hover { transform: translateY(-2px); }
 #section-view .wbtns { gap: 24px; }
-#section-view .wbtn .ic, #section-view .wbtn .play3d, #section-view .wbtn.sp .ic, #section-view .wbtn .cv { width: 64px; height: 64px; flex: none; display: block; }
+#section-view .wbtn .ic, #section-view .wbtn .play3d, #section-view .wbtn.sp .ic, #section-view .wbtn .cv { width: 50px; height: 50px; flex: none; display: block; }
 #section-view .wbtn .cv { border-radius: 6px; }
 #section-view .wbtn .play3d { filter: drop-shadow(0 0 18px rgba(229,38,44,.75)); transition: filter .3s, transform .3s; }
 #section-view .wbtn.pv:hover .play3d, #section-view .wbtn.pv.on .play3d { filter: drop-shadow(0 0 28px rgba(229,38,44,1)); transform: scale(1.05); }
@@ -6224,6 +6224,7 @@ function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v
 #section-view .wbtn.sp b { font: 500 18px/1.1 var(--mono); letter-spacing: .02em; text-transform: none; }
 #section-view .wbtn.sp small { font: 400 14px/1.1 var(--mono); letter-spacing: .02em; text-transform: none; color: #b3b3b3; }
 #section-view .wsp:empty { display: none; }
+#section-view .wsong:first-of-type { margin-top: clamp(70px, 11vh, 120px) !important; }
 #section-view:has(.wsong) .sv-head { display: none !important; }
 #section-view .whead .wsong-say { padding-left: 24px; }
 #section-view .wsp iframe { display: block; width: 100%; min-width: 360px; height: 80px; border: 0; border-radius: 12px; }
