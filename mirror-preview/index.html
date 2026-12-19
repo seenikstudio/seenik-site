@@ -6718,6 +6718,8 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 3 / 2; margin-top:
     /* 2: the strips narrow until 14 CHAPTERS, the moon and both strips fit (their height follows their width) */
     set(reel, 'justify-self', 'center'); set(reel, 'margin-left', 0); set(reel, 'margin-right', 0); set(moon, 'margin-bottom', 0);
     for (let i = 0; i < 4; i++) { const h2 = L(reel).bottom - L(row).top, w = reel.offsetWidth, want = Math.max(vw * .4, Math.min(vw, w * (1 + (U - h2) / reel.offsetHeight))); if (Math.abs(want - w) < 1) break; set(reel, 'width', want); }
+    /* r5 Dec 19 (Sandy): the moon is the biggest circle on this screen: every chapter tile stays smaller than the moon (strip back to its earlier size or smaller) */
+    { const pic = reel.querySelector('.ms-pic'), sk = q('.ms-sky'); for (let i = 0; pic && sk && i < 3; i++) { const maxPic = sk.offsetWidth * .78; if (pic.offsetWidth <= maxPic + .5) break; set(reel, 'width', reel.offsetWidth * maxPic / pic.offsetWidth); } }
     const gap = (a, b, el, d0) => { const d = d0 - (L(b).top - L(a).bottom); if (Math.abs(d) > .5) set(el, 'margin-top', num(el, 'margin-top') + d); };
     gap(row, reel, reel, G * .8);
     /* 3: the squares as big as fits under the line (never wider than the strips) */
