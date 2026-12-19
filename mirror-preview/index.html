@@ -4696,17 +4696,24 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
   // Grab any cluster and throw it; it glides, then finds its way home. Points never settle on the writing.
   (function mirTri() {
     let cv = null, g, W, H, HH, pts = [], cl = [], links = [], seams = [], last = 0, mx = -1e4, my = -1e4, drag = null, boxes = [], noClick = false;
-    let fly = null, ov = null, og = null, calmT = -1e9, edge = 1;   // edge: just below the thin line along the top of the eye; nothing is ever drawn above it   // the hand-off from the opening: its pieces travel on a screen overlay until they land
+    let fly = null, ov = null, og = null, calmT = -1e9, edge = 1, lowA = null, noGo = [];   // edge: just below the thin line along the top of the eye; nothing is ever drawn above it   // the hand-off from the opening: its pieces travel on a screen overlay until they land
     const near = (x, y, r = 30) => { let best = null, bd = r; for (const p of pts) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } } return best; };
     const measure = () => {   // the canvas runs from the top of the eye to the bottom of the first statement
       const st = cv.parentElement, hero = st.querySelector('.mir-hero'), first = (f => f && f.getClientRects().length ? f : null)(SV.querySelector('.mir-first')), sr = st.getBoundingClientRect();   /* r4: only while it shows */
       W = sr.width; HH = hero.getBoundingClientRect().height; H = first ? first.getBoundingClientRect().bottom - sr.top : HH; edge = hero.getBoundingClientRect().top - sr.top + 1;
+      /* r7 Dec 19 (Sandy): more clusters below the eye, round "14 CHAPTERS" and to the right of the moon; they stop just under that row */
+      lowA = null; const mrow = innerWidth > 760 && SV.classList.contains('ms-screens') ? SV.querySelector('.ms-moon-row') : null;
+      if (mrow) { const rr = mrow.getBoundingClientRect(), ch = mrow.querySelector('.ms-ch'), sk = mrow.querySelector('.ms-sky'), cr0 = ch.getBoundingClientRect(), kr = sk.getBoundingClientRect();
+        H = rr.bottom - sr.top + 30; const yT = cr0.top - sr.top + cr0.height / 2, yM = kr.top - sr.top + kr.height / 2, yU = (HH + (rr.top - sr.top)) / 2, l = cr0.left - sr.left, rgt = kr.right - sr.left;
+        lowA = [[W * .1, yU], [W * .9, yU], [W * .32, yU + 40], [W * .68, yU - 30], [l - Math.min(220, l * .5), yT], [rgt + Math.min(240, (W - rgt) * .45), yM], [W * .06, yM + 60], [W * .94, yT + 70]];
+        noGo = [[cr0.left - sr.left - 40, cr0.top - sr.top - 40, cr0.right - sr.left + 40, cr0.bottom - sr.top + 40], [kr.left - sr.left - 50, kr.top - sr.top - 50, kr.right - sr.left + 50, kr.bottom - sr.top + 70]]; } else noGo = [];
       const dpr = Math.min(2, devicePixelRatio || 1); cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
       boxes = first ? [...first.querySelectorAll('p')].map(el => { const r = el.getBoundingClientRect(), x0 = r.left + (r.width - Math.min(r.width, el.scrollWidth)) / 2;
         const rg = document.createRange(); rg.selectNodeContents(el); const tr = rg.getBoundingClientRect();
         return [tr.left - sr.left - 28, tr.top - sr.top - 22, tr.right - sr.left + 28, tr.bottom - sr.top + 22]; }) : [];
     };
     const home = (q, t) => {
+      if (q.kind === 'low') { q.a += q.sp * t; const A = lowA && lowA[q.n % lowA.length]; if (!A) return [W / 2, HH / 2]; return [A[0] + Math.cos(q.a) * 46, A[1] + Math.sin(q.a * 1.3) * 26]; }   // r7: drift slowly round its own spot
       if (q.kind === 'orbit') { q.a += q.sp * t; return [W / 2 + Math.cos(q.a) * W * .43 * q.r, HH / 2 + Math.sin(q.a) * HH * .47 * q.r]; }
       q.a += q.sp * t;   // wanderers: up and down the side, from beside the eye to beside the words
       const T = HH * .55, B = (boxes.length ? Math.min(...boxes.map(b => b[1])) : H) - 30, M = (T + B) / 2, top = q.band ? M + 30 : T, bot = q.band ? B : M - 30, y = (top + bot) / 2 + Math.sin(q.a) * (bot - top) / 2;
@@ -4739,10 +4746,11 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
       cv = c; g = c.getContext('2d'); measure(); scale();
       fly = null; if (ov) { ov.remove(); ov = null; }
       const hand = innerWidth >= 760 && mirHand && performance.now() - mirHand.t0 < 1500 && mirHand.pts.length ? mirHand : null; mirHand = null;
-      const F = hand || freshField(), src = F.pts, groups = innerWidth < 760 ? chunkUp(src, 18).filter(g => g.length >= 3).sort((u, v) => u.length - v.length).slice(0, 11)   /* Oct 25: two more clusters on the phone */ : chunkUp(src, 10), N = groups.length, cr = cv.getBoundingClientRect();
+      const F = hand || freshField(), src = F.pts, groups = innerWidth < 760 ? chunkUp(src, 18).filter(g => g.length >= 3).sort((u, v) => u.length - v.length).slice(0, 11)   /* Oct 25: two more clusters on the phone */ : chunkUp(src, lowA ? 18 : 10), N = groups.length, cr = cv.getBoundingClientRect();
       // the pieces become the page's clusters: some orbit the eye (starting round its upper half, so they land in view), the rest wander the sides
-      const nw = N >= 8 ? 4 : N >= 5 ? 2 : 0, no = N - nw, slots = [], spd = innerWidth < 760 ? 3.4 : 1;   // phone: livelier, so the triangles visibly travel round the eye
+      const nl = lowA ? Math.min(8, Math.max(0, N - 10)) : 0, nw = N - nl >= 8 ? 4 : N - nl >= 5 ? 2 : 0, no = N - nw - nl, slots = [], spd = innerWidth < 760 ? 3.4 : 1;   // phone: livelier, so the triangles visibly travel round the eye
       for (let k = 0; k < no; k++) slots.push({ kind: 'orbit', a: Math.PI + (k + .5) * 2 * Math.PI / no, sp: spd * 0.035, r: .9 + (k % 2) * .06, ox: 0, oy: 0 });   // one ring: evenly spaced, all turning together, so they keep their distance
+      for (let k = 0; k < nl; k++) slots.push({ kind: 'low', n: k, a: k * 1.7, sp: spd * 0.05 * (k % 2 ? 1 : -1), ox: 0, oy: 0 });
       for (let k = 0; k < nw; k++) slots.push({ kind: 'wander', side: k % 2 ? 1 : -1, band: k >> 1, a: -Math.PI / 2, sp: spd * 0.14, ox: 0, oy: 0 });   // the sides mirror each other, each in its own lane
       const pieces = groups.map(ix => { let x = 0, y = 0; ix.forEach(i => { x += src[i].x; y += src[i].y; }); return { ix, x: x / ix.length, y: y / ix.length }; });
       const pairs = []; pieces.forEach((pc, i) => slots.forEach((s, j) => { const [hx, hy] = home(s, 0); pairs.push([(hx + cr.left - pc.x) ** 2 + (hy + cr.top - pc.y) ** 2, i, j]); }));
@@ -4790,7 +4798,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
     const tick = now => {
       requestAnimationFrame(tick);
       const c = document.querySelector('.mir-tri'); if (!c) { cv = null; if (ov) { ov.remove(); ov = null; fly = null; } return; }
-      if (c !== cv) setup(c); else if (now % 1000 < 20) measure();
+      if (c !== cv) setup(c); else if (now % 1000 < 20) { measure(); if (lowA && !fly && !drag && !cl.some(q => q.kind === 'low')) setup(c); }
       if (Math.abs(c.parentElement.getBoundingClientRect().width - W) > 2) { if (fly) measure(); else setup(c); }
       const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
       cl.forEach((q, k) => {
@@ -4827,6 +4835,12 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
           if (m === dl) { p.x = x0; p.vx = -Math.abs(p.vx); } else if (m === dr) { p.x = x1; p.vx = Math.abs(p.vx); } else if (m === du) { p.y = y0; p.vy = -Math.abs(p.vy); } else { p.y = y1; p.vy = Math.abs(p.vy); }
         }
         const dm = held ? .75 : .9; p.vx *= dm; p.vy *= dm; p.x += p.vx * dt; p.y += p.vy * dt;
+      }
+      if (!fly) {   /* r7 Dec 19 (Sandy: no clumping): points of a piece never pile on one spot; they ease apart to a third of the triangle edge */
+        const mn = E * .34;
+        for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { const A = pts[i], B = pts[j]; if (A.k !== B.k) continue; let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
+          if (d >= mn) continue; if (d < .01) { dx = Math.random() - .5; dy = Math.random() - .5; d = Math.hypot(dx, dy); } const m = (mn - d) * .5 * Math.min(1, dt * 8) / d; A.x -= dx * m; A.y -= dy * m; B.x += dx * m; B.y += dy * m; }
+        cl.forEach(q => { for (const [x0, y0, x1, y1] of noGo) { if (q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, dx = q.x - cx || 1, dy = q.y - cy, d = Math.hypot(dx, dy); q.ox += dx / d * 60 * dt; q.oy += dy / d * 60 * dt; } } });
       }
       const dpr = Math.min(2, devicePixelRatio || 1);
       g.clearRect(0, 0, W, H);
@@ -5686,7 +5700,9 @@ function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v
   if (want && snd.paused && !clk.paused && !snd.seeking) { elVol = 0; try { snd.currentTime = clk.currentTime; } catch (e) {} snd.muted = false; const q = snd.play(); if (q) q.catch(() => {}); }
   elVol += (target - elVol) * (1 - Math.exp(-dtS * 3)); if (Math.abs(target - elVol) < 0.003) elVol = target;
   if (!snd.paused) elSetVol(snd, Math.max(0, Math.min(1, elVol)));
-  if (!want && !snd.paused && (elVol < 0.02 || lvl === 0 || document.hidden || EL_IOS)) { if (EL_IOS && elVol > 0.02 && lvl > 0 && !document.hidden) { /* iPhone: let the 1 s fade try first */ if (!snd.__offT) snd.__offT = nowT; if (nowT - snd.__offT > 1000) { snd.pause(); snd.__offT = 0; } } else { snd.pause(); snd.__offT = 0; } }
+  /* Dec 19 (Sandy: murmurations stuck): the beat is off on the preview, so the birds video plays on silently with the other three instead of being paused */
+  if (!want && snd.closest && snd.closest('#section-view.ms-screens')) { snd.muted = true; if (snd.paused && !clk.paused) { try { snd.currentTime = clk.currentTime; } catch (e) {} const q = snd.play(); if (q) q.catch(() => {}); } }
+  else if (!want && !snd.paused && (elVol < 0.02 || lvl === 0 || document.hidden || EL_IOS)) { if (EL_IOS && elVol > 0.02 && lvl > 0 && !document.hidden) { /* iPhone: let the 1 s fade try first */ if (!snd.__offT) snd.__offT = nowT; if (nowT - snd.__offT > 1000) { snd.pause(); snd.__offT = 0; } } else { snd.pause(); snd.__offT = 0; } }
   if (want) snd.__offT = 0;
   if (clk.paused || !clk.duration) return;
   const D = clk.duration || 22.5225, t0 = clk.currentTime;
@@ -6568,6 +6584,19 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 1 / 4; }
 #ms-dr-fade { position: fixed; inset: 0; background: #000; opacity: 0; z-index: 2147483000; transition: opacity .9s ease; pointer-events: none; }
 @media (max-width: 760px) { #section-view .ms-dr-sec { padding: 50px 0 70px; } #section-view .ms-dr-row { gap: 14px; } #section-view .ms-dr-sky { width: 44vw; } #section-view .ms-dr-click { font-size: 10px; letter-spacing: .22em; } }
 @media (prefers-reduced-motion: reduce) { #section-view .ms-dr-glow, #section-view .ms-dr-click { animation: none; } }
+/* r7: the four elementals sit in a film strip like the 14 chapters (sprocket rows above and below) */
+html body #section-view.ms-screens .ms-el-spr { display: block; height: 12px; grid-column: 1 / -1; background: repeating-linear-gradient(90deg, rgba(242,244,247,.22) 0 16px, transparent 16px 30px); -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); opacity: .7; margin-inline: calc(var(--ms-cg, 24px) * -1.2); }
+html body #section-view.ms-screens .ms-el-spr.t { grid-row: 1; margin-bottom: calc(var(--ms-cg, 24px) * .7); }
+html body #section-view.ms-screens .ms-el-spr.b { grid-row: 4; margin-top: calc(var(--ms-cg, 24px) * .7); }
+html body #section-view.ms-screens .ms-el-lab.l1 { grid-area: 2 / 1; } html body #section-view.ms-screens .ms-el-lab.l2 { grid-area: 2 / 2; } html body #section-view.ms-screens .ms-el-lab.l3 { grid-area: 2 / 3; } html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 2 / 4; }
+html body #section-view.ms-screens .el-vids video:nth-of-type(1) { grid-area: 3 / 1; } html body #section-view.ms-screens .el-vids video:nth-of-type(2) { grid-area: 3 / 2; } html body #section-view.ms-screens .el-vids video:nth-of-type(3) { grid-area: 3 / 3; } html body #section-view.ms-screens .el-vids video:nth-of-type(4) { grid-area: 3 / 4; }
+.ms-el-spr { display: none; }
+#section-view .ms-dr-sec { margin: 0 !important; }
+html body #section-view .ms-dr-sky { width: calc(clamp(118px, 11.5vw, 200px) * 1.12); }   /* r7 (Sandy): the dome is the moon's size */
+html body #section-view .ms-ch.ms-dr-go { text-align: center; }
+html body #section-view .ms-moon-row.ms-dr-row { padding-bottom: 0; }
+html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); letter-spacing: .24em; padding-left: .24em; }
+
 /* r6 Dec 19 (Sandy): chapter tiles show only number and name, no asset description */
 #section-view .ms-lab small { display: none !important; }
 </style>
@@ -6731,40 +6760,54 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 1 / 4; }
       vids = fr && fr.querySelector('.el-vids'), close = q('.mir-sing.mir-close'), gal = q('.mir-galaxy'), gv = gal && gal.querySelector('video');
     if (!hero || !row || !reel || !wind || !vids || !close || !gv) return null;
     SV.classList.add('ms-screens');
+    /* r7 Dec 19 (Sandy): the elementals are a film strip with their title UNDER it; the galaxy line drops under the galaxy */
+    { const tp = el => { while (el.parentElement && el.parentElement !== SV && !el.parentElement.classList.contains('sv-body')) el = el.parentElement; return el; };
+      const fT = tp(fr), wT = tp(wind), gT = tp(gal), cT = tp(close);
+      if (fT.nextElementSibling !== wT && fT !== wT) fT.after(wT);
+      if (gT.nextElementSibling !== cT && gT !== cT) gT.after(cT);
+      if (!vids.querySelector('.ms-el-spr')) vids.insertAdjacentHTML('afterbegin', '<i class="ms-el-spr t" aria-hidden="true"></i><i class="ms-el-spr b" aria-hidden="true"></i>'); }
     if (!vids.querySelector('.ms-el-lab')) vids.insertAdjacentHTML('afterbegin', ['Murmurations', 'Cymatics', 'Fractals', 'Kaleidoscopes'].map((t, i) => `<b class="ms-el-lab l${i + 1}">${t}</b>`).join(''));
     const bar = document.querySelector('.chrome .top'), T = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0, A = innerHeight - T, U = A * .9, G = Math.max(22, Math.min(60, A * .045)), vw = SV.clientWidth;
     [wind, close].forEach(w => set(w, 'top', 0));
+    const gap = (a, b, el, d0) => { const d = d0 - (L(b).top - L(a).bottom); if (Math.abs(d) > .5) set(el, 'margin-top', num(el, 'margin-top') + d); };
+
     /* 1: the eye's outer circle (1544/2400 of its picture) fills 90% of the screen's height */
     const pic = hero.querySelector('.mir-par img'), ring = () => (pic ? pic.offsetWidth : hero.offsetWidth * 1.05) * 1544 / 2400;
     const hw = Math.min(vw + 150, U / (ring() / hero.offsetWidth)); if (Math.abs(hw - hero.offsetWidth) > 1) SV.style.setProperty('--ms-hw', hw.toFixed(1) + 'px');
     /* 2: the strips narrow until 14 CHAPTERS, the moon and both strips fit (their height follows their width) */
     set(reel, 'justify-self', 'center'); set(reel, 'margin-left', 0); set(reel, 'margin-right', 0); set(moon, 'margin-bottom', 0);
-    for (let i = 0; i < 4; i++) { const h2 = L(reel).bottom - L(row).top, w = reel.offsetWidth, want = Math.max(vw * .4, Math.min(vw, w * (1 + (U - h2) / reel.offsetHeight))); if (Math.abs(want - w) < 1) break; set(reel, 'width', want); }
+    const drs0 = q('.ms-dr-sec'), drr0 = q('.ms-dr-row'), ch0 = row.querySelector('.ms-ch'), dch = drr0 && drr0.querySelector('.ms-ch');
+    if (dch && ch0) { set(dch, 'width', ch0.offsetWidth); }   /* same title box as 14 CHAPTERS, so the dome lands at the moon's x */
+    if (drs0) { set(drs0, 'margin-top', 0); gap(reel, drr0, drs0, G * .8); }
+    gap(row, reel, reel, G * .8);
+    for (let i = 0; i < 6; i++) { const h2 = (drr0 ? L(drr0).bottom : L(reel).bottom) - L(row).top, w = reel.offsetWidth, want = Math.max(vw * .26, Math.min(vw, w * (1 + (U - h2) / reel.offsetHeight))); if (Math.abs(want - w) < 1) break; set(reel, 'width', want); }
     /* r5 Dec 19 (Sandy): the moon is the biggest circle on this screen: every chapter tile stays smaller than the moon (strip back to its earlier size or smaller) */
     { const pic = reel.querySelector('.ms-pic'), sk = q('.ms-sky'); for (let i = 0; pic && sk && i < 3; i++) { const maxPic = sk.offsetWidth * .78; if (pic.offsetWidth <= maxPic + .5) break; set(reel, 'width', reel.offsetWidth * maxPic / pic.offsetWidth); } }
-    const gap = (a, b, el, d0) => { const d = d0 - (L(b).top - L(a).bottom); if (Math.abs(d) > .5) set(el, 'margin-top', num(el, 'margin-top') + d); };
     gap(row, reel, reel, G * .8);
+    if (drs0) gap(reel, drr0, drs0, G * .8);
     /* 3: the squares as big as fits under the line (never wider than the strips) */
     const wb = wind.querySelector('.mir-big') || wind, lab = vids.querySelector('.ms-el-lab'), lh = lab.offsetHeight, lg = Math.round(lh * .8), rg = Math.round(G * .7), cg = Math.round(G * .7);
     const rg0 = document.createRange(); rg0.selectNodeContents(wb); const tw = rg0.getBoundingClientRect().width || wb.offsetWidth;   /* r6 (Sandy): one row of four, as wide as the title's words */
-    const sq = Math.floor(Math.max(80, Math.min((U - (L(wb).bottom - L(wb).top) - G - (lh + lg)), (tw - 3 * cg) / 4)));
+    const sq = Math.floor(Math.max(80, Math.min((U - (L(wb).bottom - L(wb).top) - G - (lh + lg) - 2 * (12 + Math.round(G * .5))), (tw - 3 * cg) / 4)));
     [['--ms-sq', sq], ['--ms-lg', lg], ['--ms-rg', rg], ['--ms-cg', cg]].forEach(([k, v]) => { if (SV.style.getPropertyValue(k) !== v + 'px') SV.style.setProperty(k, v + 'px'); });
-    gap(wb, vids, fr, G);
+    set(fr, 'margin-top', num(fr, 'margin-top'));   /* positioned by its screen below */
+    gap(vids, wb, wind, G);
     /* 4: the galaxy as wide as fits under its line */
     const cb = close.querySelector('.mir-big') || close;
     set(gal, 'width', Math.min(vw, (U - (L(cb).bottom - L(cb).top) - G) * 16 / 9)); set(gal, 'justify-self', 'center'); set(gal, 'margin-left', 0); set(gal, 'margin-right', 0);
-    gap(cb, gv, gal, G);
+    gap(gv, cb, close, G);
     /* each screen's content centred in its own window-height, top to bottom */
     const drs = q('.ms-dr-sec'), drr = q('.ms-dr-row');   /* Dec 19: the Demo Reel dome is screen 3 */
-    const groups = drs ? [[stage, hero, hero], [moon, row, reel], [drs, drr, drr], [wind, wb, vids], [close, cb, gv]] : [[stage, hero, hero], [moon, row, reel], [wind, wb, vids], [close, cb, gv]];
+    /* r7 Dec 19 (Sandy): DEMO REEL mirrors 14 CHAPTERS on the same screen: strip -> DEMO REEL is the same gap as 14 CHAPTERS -> strip, the dome sits where the moon sits, at the moon's size */
+    const groups = drs ? [[stage, hero, hero], [moon, row, drr], [fr, vids, wb], [gal, gv, cb]] : [[stage, hero, hero], [moon, row, reel], [fr, vids, wb], [gal, gv, cb]];
     groups.forEach(([first, a, b], k) => { const t = L(a).top, want = T + k * A + (A - (L(b).bottom - t)) / 2, d = want - t; if (Math.abs(d) > .5) set(first, 'margin-top', num(first, 'margin-top') + d); });
-    set(gal, 'margin-bottom', Math.max(0, T + groups.length * A - L(gal).bottom));   // room to scroll the last screen fully into place
+    set(close, 'margin-bottom', Math.max(0, T + groups.length * A - L(close).bottom));   // room to scroll the last screen fully into place
     /* the report: each content box against its screen (above / below / left / right, px) */
-    const hc = L(hero), hcy = (hc.top + hc.bottom) / 2, rr = ring(), box = [[hcy - rr / 2, hcy + rr / 2, hero], [L(row).top, L(reel).bottom, reel], [L(wb).top, L(vids).bottom, vids], [L(cb).top, L(gv).bottom, gv]];
-    const names = drs ? ['1 eye', '2 chapters+moon', '4 elementals', '5 galaxy'] : ['1 eye', '2 chapters+moon', '3 elementals', '4 galaxy']; const kk = k => (drs && k >= 2 ? k + 1 : k);
+    const hc = L(hero), hcy = (hc.top + hc.bottom) / 2, rr = ring(), box = [[hcy - rr / 2, hcy + rr / 2, hero], [L(row).top, drr ? L(drr).bottom : L(reel).bottom, reel], [L(vids).top, L(wb).bottom, vids], [L(gv).top, L(cb).bottom, gv]];
+    const names = ['1 eye', '2 chapters+moon+demo reel', '3 elementals', '4 galaxy']; const kk = k => k;
     last = box.map(([t, b, el], k) => { const r = el.getBoundingClientRect(), sv = SV.getBoundingClientRect(), lft = k === 0 ? (r.left + r.right) / 2 - rr / 2 - sv.left : r.left - sv.left, rgt = k === 0 ? sv.left + vw - ((r.left + r.right) / 2 + rr / 2) : sv.left + vw - r.right;
       return { screen: names[k], above: +(t - (T + kk(k) * A)).toFixed(1), below: +((T + (kk(k) + 1) * A) - b).toFixed(1), left: +lft.toFixed(1), right: +rgt.toFixed(1) }; });
-    if (drs) { const dt = L(drr).top, db = L(drr).bottom; last.push({ screen: '3 demo reel dome', above: +(dt - (T + 2 * A)).toFixed(1), below: +((T + 3 * A) - db).toFixed(1) }); }
+    
     last.extra = { T: +T.toFixed(1), A: +A.toFixed(1), sq, reelW: +reel.offsetWidth.toFixed(1), galW: +gal.offsetWidth.toFixed(1), gridW: +vids.offsetWidth.toFixed(1) };
     return last; };
   window.__msScreens = () => (run(), last);
@@ -6786,13 +6829,22 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 1 / 4; }
     scene.add(new T3.Mesh(geo, mat));
     const rim = new T3.Mesh(new T3.TorusGeometry(1.0, .0045, 6, 256), new T3.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: .75, blending: T3.AdditiveBlending, depthWrite: false })); rim.rotation.x = Math.PI / 2; scene.add(rim);
     const lab = cv.parentNode.querySelector('.ms-dr-click'), z = new T3.Vector3();
-    const fit = () => { const w = cv.clientWidth, d = Math.min(2, devicePixelRatio || 1); if (w && cv.width !== Math.round(w * d)) { R.setPixelRatio(d); R.setSize(w, w, false); } };
+    const fit = () => { const w = cv.clientWidth, d = cv.__suck ? Math.min(1, devicePixelRatio || 1) : Math.min(2, devicePixelRatio || 1); if (w && cv.width !== Math.round(w * d)) { R.setPixelRatio(d); R.setSize(w, w, false); } };
     const MAX = 50 * Math.PI / 180, D = 9, P = 16;   /* far away with a narrow lens: straight under, it reads like the dome master */   /* tilt from straight under (0) to 50 degrees off the vertical (Sandy's screenshot angle, never side-on), one slow breath every 16 s */
     const t0 = performance.now(); let vis = true;
     new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cv);
     const frame = () => { requestAnimationFrame(frame); if (!vis) return; fit();
-      const u = (performance.now() - t0) / 1000 / P, a = MAX * (.5 - .5 * Math.cos(u * Math.PI * 2));   /* eased: it rests a moment at each end */
-      cam.position.set(0, -Math.cos(a) * D + .45 * Math.sin(a), Math.sin(a) * D); cam.up.set(0, Math.sin(a), Math.cos(a)); cam.lookAt(0, .45 * Math.sin(a), 0);
+      const u = (performance.now() - t0) / 1000 / P; let a = MAX * (.5 - .5 * Math.cos(u * Math.PI * 2));   /* eased: it rests a moment at each end */
+      let Dz = D;
+      if (cv.__suck) {   /* r7 Dec 19 (Sandy): clicked: the dome eases back to the dome-master view, grows to fill the screen, and we are pulled up into it until all is dark */
+        const t = (performance.now() - cv.__suck) / 1000, sm = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x));
+        a = cv.__a0 * (1 - sm(t / .8));
+        const e2 = sm((t - .55) / 1.2), r0 = cv.__r0, S = Math.max(innerWidth, innerHeight) * 1.04, L0 = (innerWidth - S) / 2, T0 = (innerHeight - S) / 2;
+        cv.style.left = (r0.left + (L0 - r0.left) * e2) + 'px'; cv.style.top = (r0.top + (T0 - r0.top) * e2) + 'px'; cv.style.width = cv.style.height = (r0.width + (S - r0.width) * e2) + 'px';
+        const k = Math.max(0, Math.min(1, (t - 1.05) / 1.75)); Dz = D - (D + 1.6) * k * k * k;   /* accelerating: the walls rush past, then the dark */
+      } else cv.__a = a;
+      cam.position.set(0, -Math.cos(a) * Dz + .45 * Math.sin(a), Math.sin(a) * Dz); cam.up.set(0, Math.sin(a), Math.cos(a)); cam.lookAt(0, .45 * Math.sin(a) - (Dz < 0 ? 0 : 0), 0);
+      if (Dz < .2) cam.lookAt(0, 10, 0);
       R.render(scene, cam);
       if (lab) { const P2 = v => (v.project(cam), [(v.x * .5 + .5) * 100, (-v.y * .5 + .5) * 100]), ap = P2(z.set(0, .98, 0)), og = P2(z.set(0, 0, 0)), e = Math.min(1, Math.max(0, (a * 180 / Math.PI - 30) / 20)), w = .38 * e * e * (3 - 2 * e);
         lab.style.left = (ap[0] + w * (og[0] - ap[0])).toFixed(2) + '%'; lab.style.top = (ap[1] + w * (og[1] - ap[1])).toFixed(2) + '%'; }   /* stays in the open centre at every angle */ };
@@ -6800,10 +6852,26 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 1 / 4; }
   const look = () => { document.querySelectorAll('#section-view .ms-dr-3d').forEach(boot); };
   setInterval(look, 500);
 })();
-/* the Demo Reel opens its own page: the screen fades to black first */
-document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('#section-view .ms-dr-go'); if (!g) return; e.preventDefault();
+/* r7 Dec 19 (Sandy): clicking the Demo Reel: "click here" bursts into tiny pieces and blasts away, the dome eases back to the dome-master view,
+   grows to take over the whole screen and pulls us up into it; the walls rush past, all goes dark, and the Demo Reel page fades in from black. Always the same way. */
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('#section-view .ms-dr-go'); if (!g) return; e.preventDefault(); e.stopPropagation();
+  const row = g.closest('.ms-dr-row') || document, cv = row.querySelector('.ms-dr-3d'), lab = row.querySelector('.ms-dr-click');
+  const go = () => { location.href = '/mirror-preview/demo-reel/'; };
   let f = document.getElementById('ms-dr-fade'); if (!f) { f = document.createElement('div'); f.id = 'ms-dr-fade'; document.body.appendChild(f); }
-  requestAnimationFrame(() => { f.style.opacity = '1'; f.style.pointerEvents = 'auto'; }); setTimeout(() => { location.href = '/mirror-preview/demo-reel/'; }, 950); }, true);
-addEventListener('pageshow', () => { const f = document.getElementById('ms-dr-fade'); if (f) { f.style.opacity = '0'; f.style.pointerEvents = 'none'; } });
+  if (!cv || !cv.__on || matchMedia('(prefers-reduced-motion: reduce)').matches) { requestAnimationFrame(() => { f.style.opacity = '1'; f.style.pointerEvents = 'auto'; }); setTimeout(go, 950); return; }
+  if (cv.__suck) return;
+  if (lab) { const r = lab.getBoundingClientRect(), txt = lab.textContent; lab.style.visibility = 'hidden';   /* the letters burst out from where they are */
+    const box = document.createElement('div'); box.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:10001;pointer-events:none;display:flex;justify-content:center;align-items:center;white-space:pre;font:${getComputedStyle(lab).font};letter-spacing:${getComputedStyle(lab).letterSpacing};color:#fff;text-shadow:0 0 10px rgba(170,205,255,.9)`;
+    [...txt].forEach(ch => { const s = document.createElement('span'); s.textContent = ch; s.style.display = 'inline-block'; box.appendChild(s);
+      const an = Math.random() * Math.PI * 2, d = 60 + Math.random() * 140; s.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(an) * d}px, ${Math.sin(an) * d}px) scale(${.2 + Math.random() * .5})`, opacity: 0 }], { duration: 650 + Math.random() * 350, easing: 'cubic-bezier(.12,.75,.3,1)', fill: 'forwards' }); });
+    document.body.appendChild(box); setTimeout(() => box.remove(), 1400); }
+  const r0 = cv.getBoundingClientRect(); cv.__r0 = { left: r0.left, top: r0.top, width: r0.width }; cv.__a0 = cv.__a || 0; cv.dataset.suck = 1;
+  f.style.transition = 'opacity 1.2s ease'; f.style.zIndex = '9998'; requestAnimationFrame(() => { f.style.opacity = '1'; f.style.pointerEvents = 'auto'; });   /* the page falls away to black behind the dome */
+  cv.style.cssText = `position:fixed;left:${r0.left}px;top:${r0.top}px;width:${r0.width}px;height:${r0.width}px;z-index:9999;pointer-events:none;inset:auto`; document.body.appendChild(cv);
+  cv.__suck = performance.now();
+  setTimeout(go, 2950); }, true);
+addEventListener('pageshow', e => { if (document.querySelector('canvas.ms-dr-3d[data-suck]')) { location.reload(); return; } const f = document.getElementById('ms-dr-fade'); if (f) { f.style.opacity = '0'; f.style.pointerEvents = 'none'; } });
+/* fetch the Demo Reel page ahead of time, so it opens right after the dive */
+addEventListener('load', () => setTimeout(() => { ['/mirror-preview/demo-reel/', '/mirror-preview/demo-reel/ex_intro.jpg', '/mirror-preview/demo-reel/hive_top.jpg'].forEach(h => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.appendChild(l); }); }, 2500));
 </script>
 </html>
