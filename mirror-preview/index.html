@@ -6458,6 +6458,10 @@ html body #section-view .mir-sing.mir-top.st-top-desk { border-top: 1px solid rg
   width: fit-content !important; max-width: calc(100% - 32px) !important; margin-inline: auto !important; justify-self: center !important; padding-inline: clamp(14px, 2.4vw, 40px) !important; box-sizing: border-box !important; }
 @media (max-width: 760px) { html body #section-view .mir-sing.mir-top.st-top-desk { width: calc(100% - 32px) !important; } }   /* phone: the header text sits in overlay spans, so fit-content collapsed the lines to 60 px; the lines run the text's width plus a little */
 
+/* Dec 19 (Sandy): The Mirror opens without "A world you inhabit" / "A single living thing you move through": both lines off (kept in the code, hidden) */
+html body #section-view:has(.mir-title3d):not(:has(.st-stage)) .mir-sing.mir-top,
+html body #section-view:has(.mir-title3d):not(:has(.st-stage)) .mir-open-ph { display: none !important; }
+
 /* The Mirror: the montage, 14 chapters on film strips */
 #section-view .ms-reel { width: var(--vw, 100vw); justify-self: start; margin: clamp(4px, 1.4vh, 20px) 0 0 calc((100% - var(--vw, 100vw)) / 2); display: grid; gap: 18px; }
 #section-view .ms-fs { width: 100%; }
