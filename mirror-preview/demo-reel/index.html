@@ -136,6 +136,9 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 
 .exs .im { position: relative; }
 .exs .im img { mix-blend-mode: screen; }   /* the black round each dome drops out */
+#gl::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1.5px; height: 10px; translate: -50% 0; background: rgba(223,232,255,.8); pointer-events: none; z-index: 2; }   /* r8 (Sandy): the frame's tick, bottom centre: the rim tick lines up with it at Reset */
+.exs.has3 .im img { visibility: hidden; }
+.exs .dome3 { position: absolute; z-index: 2; pointer-events: none; }
 .exs .im.cyc img { position: absolute; inset: 0; margin: auto; opacity: 0; transition: opacity 1.2s ease; }
 .exs .im.cyc img.on { opacity: 1; }
 /* one panel */
@@ -162,7 +165,7 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 
 <section id="about">
   <div class="slide">
-    <div class="head"><h1>Demo Reel</h1></div>
+    <div class="head"><h1>Explainer</h1></div>
     <div class="fs in">
       <div class="sprockets" aria-hidden="true"></div>
       <div class="row"><div class="panel" id="ex"></div></div>
@@ -185,10 +188,8 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
           <div class="side">
             <h3>Dome viewer</h3>
             <ol>
-              <li>Press play, or click the dome, to play and pause the reel, with sound.</li>
-              <li>Drag to tilt the dome and look at it from any side. The small tick on the rim marks the top of the dome master.</li>
-              <li>Scroll or pinch to move closer, all the way inside, where the audience sits.</li>
-              <li>When the ring of fire appears, the viewer tilts to the side by itself so you can see the sun bring the ceiling down. After that, move it freely.</li>
+              <li>Drag to tilt the dome.</li>
+              <li>Zoom in and out.</li>
             </ol>
             <div class="ctl">
               <button type="button" id="pp">Play</button>
@@ -255,10 +256,10 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   const vt = new T3.VideoTexture(v); vt.minFilter = T3.LinearFilter; vt.magFilter = T3.LinearFilter;
   const mat = new T3.MeshBasicMaterial({ map: still, side: T3.DoubleSide });
   const geo = new T3.SphereGeometry(1, 192, 96, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(-1, 1, 1);   /* reads the right way round from inside */
-  scene.add(new T3.Mesh(geo, mat));
+  { const dm = new T3.Mesh(geo, mat); dm.rotation.y = Math.PI / 2; scene.add(dm); }   /* r8 (Sandy): the dome master's bottom faces the viewer, so the tick sits at 6 o'clock */
   const rim = new T3.Mesh(new T3.TorusGeometry(1.0, .004, 6, 256), new T3.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: .7 })); rim.rotation.x = Math.PI / 2; scene.add(rim);
   /* r6: a tiny tick on the rim at the top of the dome master (the reel's front), so up and down can be found */
-  const tk = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(-1.012, 0, 0), new T3.Vector3(-1.085, 0, 0)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .55 })); scene.add(tk);
+  const tk = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(0, 0, -1.008), new T3.Vector3(0, 0, -1.042)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .8 })); scene.add(tk);
   const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = .3; ctl.maxDistance = 4.2; ctl.rotateSpeed = .6; ctl.zoomSpeed = .8; ctl.autoRotate = false;
   ctl.target.set(0, .3, 0);
   /* the starting view: from below and to the side, so it reads as a dome */
@@ -295,14 +296,14 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 (() => {
   const D = '/mirror-preview/demo-reel/';
   const S = [
-    { k: 'Hive · Torus · Tunnel', t: 'Living Geometry', img: 'ex_d16.jpg', imgs: ['ex_d16.jpg', 'ex_d22.jpg', 'ex_d28.jpg', 'ex_d84.jpg', 'ex_d92.jpg'], s: 'Exact sacred geometry: grid, torus, walls, tunnel.', p: ['Sacred geometry opens the film: one exact pattern becomes a grid, a torus, the walls and a tunnel, all locked to the beat.'] },
-    { k: 'Fascia', t: 'Clockwork', img: 'ex_d64.jpg', s: 'Fascia bands that move together like gears.', p: ['Bands I call fascia move together like gears in a clock, stretching and pulsing with the music.'] },
-    { k: 'The Blue Jewel', t: 'Space', img: 'ex_d112.jpg', s: 'The Earth, a perfect sphere overhead.', p: ['The Earth overhead: a perfect sphere wrapped in NASA satellite imagery.'] },
-    { k: 'Whale', t: 'Creatures Built in Code', img: 'ex_whale.jpg', s: 'A 16-metre humpback built in code.', p: ['A 16-metre humpback built entirely in code, with no models or textures.'] },
-    { k: 'The Sun', t: 'The Low Ceiling', img: 'ex_sun.jpg', cls: 'sun', s: 'The sun brings the sky down over the audience.', p: ['The ring of fire closes and the sun fills the dome, bringing the sky down over the audience. The viewer tilts to the side by itself so you can see it.'] },
-    { k: 'Cymatics', t: 'Shaping Sound', img: 'ex_d268.jpg', s: '447 cymatic patterns in golden sand.', p: ['447 cymatic patterns from real Chladni plate physics, shifting in golden sand.'] },
-    { k: 'K-Patterns', t: 'Real Nature at the Center', img: 'ex_d284.jpg', s: 'Real flowers where the dome doesn’t warp.', p: ['Real flowers at the zenith, the one spot on the dome with no warping.'] },
-    { k: 'Terrain from real data', t: 'Real Places, Flyovers', img: 'ex_places.jpg', s: 'Squamish, from real elevation and satellite data.', p: ['Squamish and Howe Sound, flown from real elevation and satellite data.'] }
+    { k: 'Hive · Torus · Tunnel', t: 'Living Geometry', img: 'ex3_geometry.jpg', s: 'Exact sacred geometry: grid, torus, walls, tunnel.', p: ['Sacred geometry opens the film: one exact pattern becomes a grid, a torus, the walls and a tunnel, all locked to the beat.'] },
+    { k: 'Fascia', t: 'Clockwork', img: 'ex3_clockwork.jpg', s: 'Fascia bands that move together like gears.', p: ['Bands I call fascia move together like gears in a clock, stretching and pulsing with the music.'] },
+    { k: 'The Blue Jewel', t: 'Space', img: 'ex3_space.jpg', s: 'The Earth, a perfect sphere overhead.', p: ['The Earth overhead: a perfect sphere wrapped in NASA satellite imagery.'] },
+    { k: 'Whale', t: 'Creatures Built in Code', img: 'ex3_whale.jpg', s: 'A 16-metre humpback built in code.', p: ['A 16-metre humpback built entirely in code, with no models or textures.'] },
+    { k: 'The Sun', t: 'The Low Ceiling', img: 'ex3_sun.jpg', s: 'An illusion only a dome can give.', p: ['An effect you can only feel in a dome: the sun fills the whole sky, and the ceiling seems to come down over the audience.'] },
+    { k: 'Cymatics', t: 'Shaping Sound', img: 'ex3_sound.jpg', s: '447 cymatic patterns in golden sand.', p: ['447 cymatic patterns from real Chladni plate physics, shifting in golden sand.'] },
+    { k: 'K-Patterns', t: 'Real Nature at the Center', img: 'ex3_nature.jpg', s: 'Real flowers where the dome doesn’t warp.', p: ['Real flowers at the zenith, the one spot on the dome with no warping.'] },
+    { k: 'Terrain from real data', t: 'Real Places, Flyovers', img: 'ex3_places.jpg', flat: 1, s: 'Squamish, from real elevation and satellite data.', p: ['Squamish and Howe Sound, flown from real elevation and satellite data.'] }
   ];
   const box = document.getElementById('ex'); if (!box) return;
   const mode = new URLSearchParams(location.search).get('ex') === 'panel' ? 'panel' : 'slides';
@@ -315,14 +316,50 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   box.classList.add('exs');
   box.innerHTML = S.map((o, i) => `<div class="st${i ? '' : ' on'}" aria-hidden="${i ? 'true' : 'false'}">${tx(o, 'h3')}<div class="im${o.imgs ? ' cyc' : ''}">${(o.imgs || [o.img]).map((m, j) => `<img src="${D + m}" alt=""${j ? '' : ' class="on"'}>`).join('')}</div></div>`).join('')
     + `<button type="button" class="arw prev" aria-label="Previous slide"></button><button type="button" class="arw next" aria-label="Next slide"></button><div class="dots">${S.map((o, i) => `<button type="button" aria-label="Slide ${i + 1}: ${o.t}"${i ? '' : ' class="on"'}></button>`).join('')}<span id="exn">1 / ${S.length}</span></div>`;
-  /* r7 (Sandy): Living Geometry changes picture about every 4 s, like the story arc (a soft crossfade, nothing moves) */
-  box.querySelectorAll('.im.cyc').forEach(c => { const im = [...c.querySelectorAll('img')]; let k = 0; setInterval(() => { im[k].classList.remove('on'); k = (k + 1) % im.length; im[k].classList.add('on'); }, 4000); });
   const st = [...box.querySelectorAll('.st')], dots = [...box.querySelectorAll('.dots button')], n = document.getElementById('exn'); let cur = 0;
-  const show = i => { cur = (i + S.length) % S.length; st.forEach((e, j) => { e.classList.toggle('on', j === cur); e.setAttribute('aria-hidden', j === cur ? 'false' : 'true'); }); dots.forEach((d, j) => d.classList.toggle('on', j === cur)); n.textContent = (cur + 1) + ' / ' + S.length; };
+  let show = i => { cur = (i + S.length) % S.length; st.forEach((e, j) => { e.classList.toggle('on', j === cur); e.setAttribute('aria-hidden', j === cur ? 'false' : 'true'); }); dots.forEach((d, j) => d.classList.toggle('on', j === cur)); n.textContent = (cur + 1) + ' / ' + S.length; };
   box.querySelector('.prev').addEventListener('click', () => show(cur - 1)); box.querySelector('.next').addEventListener('click', () => show(cur + 1));
   dots.forEach((d, j) => d.addEventListener('click', () => show(j)));
   addEventListener('keydown', e => { const r = box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
   let sx = null; box.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true }); box.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+  /* r8 Dec 19 (Sandy): every picture is one live dome, the same size on every slide: it starts flat (dome-master view), eases to the slanted view,
+     eases back to flat, then crossfades to the next, about 4 s each, on its own. The last one (Squamish) shows on the dome, then flattens out into a perfect square. Nothing turns. */
+  const T3 = window.THREE, cvx = document.createElement('canvas'); if (!T3) return;
+  let rd; try { rd = new T3.WebGLRenderer({ canvas: cvx, antialias: true, alpha: true }); } catch (e) { return; }
+  cvx.className = 'dome3'; box.appendChild(cvx); box.classList.add('has3');
+  rd.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  const sc = new T3.Scene(), cam = new T3.PerspectiveCamera(30, 1, .1, 50), ld = new T3.TextureLoader();
+  const tx3 = S.map(o => { const t = ld.load(D + o.img); t.anisotropy = 8; t.minFilter = T3.LinearMipmapLinearFilter; return t; });
+  const NG = 96, pos = [], idx = [];
+  for (let j = 0; j <= NG; j++) for (let i = 0; i <= NG; i++) pos.push(i / NG * 2 - 1, j / NG * 2 - 1, 0);
+  for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) { const a = j * (NG + 1) + i, b = a + 1, c = a + NG + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+  const U = { tA: { value: tx3[0] }, tB: { value: tx3[0] }, mixF: { value: 0 }, k: { value: 0 }, fade: { value: 1 } };
+  const mat = new T3.ShaderMaterial({ uniforms: U, side: T3.DoubleSide, transparent: true,
+    vertexShader: `uniform float k; varying vec2 vU; void main(){ vec2 a = position.xy; vec2 dc = vec2(a.x*sqrt(1.0-a.y*a.y*.5), a.y*sqrt(1.0-a.x*a.x*.5)); float r = min(1.0, length(dc)), th = r*1.5707963, ph = atan(dc.y, dc.x);
+      vec3 dome = vec3(sin(th)*cos(ph), 1.0-cos(th), -sin(th)*sin(ph)); vec3 fl = vec3(a.x*.9, .0, -a.y*.9); vec3 p = mix(dome, fl, k);
+      vU = mix(.5 + dc*.5, .5 + a*.5, k); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+    fragmentShader: `uniform sampler2D tA, tB; uniform float mixF, fade, k; varying vec2 vU; void main(){ vec3 c = mix(texture2D(tA, vU).rgb, texture2D(tB, vU).rgb, mixF); gl_FragColor = vec4(c*fade, fade); }` });
+  sc.add(new T3.Mesh(geo, mat));
+  const ez = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x)), TILT = 45 * Math.PI / 180;
+  let t0 = performance.now(), from = 0, lastK = 0, vis = true;
+  const DUR = i => S[i].flat ? 6.5 : 4;
+  show = (i => { const old = show; return j => { from = cur; lastK = U.k.value; old(j); t0 = performance.now(); }; })(show);
+  const place = () => { const im = box.querySelector('.st.on .im') || box.querySelector('.im'), br = box.getBoundingClientRect(), r = im.getBoundingClientRect(); const w = Math.max(10, r.width), h = Math.max(10, r.height);
+    if (cvx.__w !== w || cvx.__h !== h) { rd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cvx.__w = w; cvx.__h = h; }
+    cvx.style.left = (r.left - br.left) + 'px'; cvx.style.top = (r.top - br.top) + 'px'; cvx.style.width = w + 'px'; cvx.style.height = h + 'px'; };
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(box);
+  (function fr() { requestAnimationFrame(fr); if (!vis || document.hidden) { t0 += 16; return; }
+    place(); const t = (performance.now() - t0) / 1000, o = S[cur];
+    if (t > DUR(cur)) { show(cur + 1); return; }
+    U.tB.value = tx3[cur]; U.tA.value = tx3[from]; let e = 0, k = 0, fade = 1;
+    if (o.flat) { e = TILT * (ez((t - .5) / 1.2) - ez((t - 3.1) / 1.2)); k = ez((t - 1.6) / 1.3); }
+    else e = TILT * (ez((t - .5) / 1.3) - ez((t - 2.3) / 1.3));
+    if (lastK > .01) { U.mixF.value = 1; fade = ez(t / .5); } else U.mixF.value = ez(t / .5);   /* from the square, a quick fade instead of a crossfade */
+    U.k.value = k; U.fade.value = fade;
+    const el = Math.PI / 2 - e, Dd = 1.06 / Math.tan(15 * Math.PI / 180) / Math.min(1, cam.aspect), ty = .5 * (1 - k);
+    cam.position.set(0, ty + Dd * Math.sin(el), Dd * Math.cos(el)); cam.up.set(0, Math.cos(el), -Math.sin(el)); cam.lookAt(0, ty, 0);
+    rd.render(sc, cam); })();
 })();
 /* the track's cover, from Spotify's public page info */
 fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/5vh0G0Kq0fGWvKzC4cEJOp').then(r => r.json()).then(j => { if (j.thumbnail_url) document.getElementById('cv').src = j.thumbnail_url; }).catch(() => {});

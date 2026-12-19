@@ -6661,7 +6661,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
           let px = x, py = y; for (let j = 1; j <= 6; j++) { const tt = Math.max(0, tb - j * .035), [qx, qy] = at(p, tt);   // the fading trail
             g.strokeStyle = 'hsla(' + hue + ',100%,' + lit + '%,' + (A * .55 * (1 - j / 7)).toFixed(3) + ')'; g.lineWidth = p.w; g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke(); px = qx; py = qy; }
           g.fillStyle = 'hsla(' + hue + ',100%,' + Math.min(80, lit + 10) + '%,' + A.toFixed(3) + ')'; g.beginPath(); g.arc(x, y, p.w * 1.1, 0, 7); g.fill(); } }
-      if (!navd && t >= END - 1.1) { navd = true; if (!window.__msStay) location.href = STORY; }   // Dec 19 (Sandy: the page took too long to open): start loading the chapters page while the sparks still fade
+      if (!navd && t >= .45) {   /* r9f: load the chapters page while the sparks fly */ navd = true; if (!window.__msStay) location.href = STORY; }   // Dec 19 (Sandy: the page took too long to open): start loading the chapters page while the sparks still fade
       if (t >= END) { if (!left) { g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); leave(); } return; }
       requestAnimationFrame(frame);
     })();

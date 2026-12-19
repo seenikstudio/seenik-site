@@ -4,8 +4,8 @@
 <base href="/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
 <meta name="robots" content="noindex,nofollow">
-<script>if(/[?&]story=1/.test(location.search)){document.documentElement.className+=" story-in";if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#worlds");setTimeout(function(){document.documentElement.classList.add("story-go")},1800);}</script>
-<style>html.story-in,html.story-in body{background:#000!important}html.story-in::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;transition:opacity .55s ease,visibility 0s .55s}html.story-go::after{opacity:0;visibility:hidden}</style>
+<script>if(/[?&]story=1/.test(location.search)){document.documentElement.className+=" story-in";if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#worlds");setTimeout(function(){document.documentElement.classList.add("story-go")},900);}</script>
+<style>html.story-in,html.story-in body{background:#000!important}html.story-in::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;transition:opacity .35s ease,visibility 0s .35s}html.story-go::after{opacity:0;visibility:hidden}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Seenik Dome Immersion</title>
@@ -6496,7 +6496,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
     w.dataset.ok = 1;
     const go = () => { if (w._on) return; w._on = 1; show(w, 0); };
     const a = au(w); if (a) a.addEventListener('ws-start', () => { if (w._hold) hold(w, false); if (!w._man) { w._on = 1; show(w, 0); } });
-    if (/[?&]story=1/.test(location.search)) setTimeout(() => { const s = w.closest('section'); if (s) s.scrollIntoView({ block: 'start' }); const sv = document.getElementById('section-view'); if (sv) sv.scrollTop -= 110; go(); setTimeout(() => document.documentElement.classList.add('story-go'), 60); }, 200);   /* Mirror r9e (Sandy): the chapters page appears right after the moon's burst, no black wait */
+    if (/[?&]story=1/.test(location.search)) setTimeout(() => { const s = w.closest('section'); if (s) s.scrollIntoView({ block: 'start' }); const sv = document.getElementById('section-view'); if (sv) sv.scrollTop -= 110; go(); document.documentElement.classList.add('story-go'); }, 0);   /* Mirror r9e (Sandy): the chapters page appears right after the moon's burst, no black wait */
     /* leaving the panel and coming back resets it to the 4-second auto-advance */
     new IntersectionObserver(es => { const v = es.some(x => x.isIntersecting);
       if (v && !w._on) go();
