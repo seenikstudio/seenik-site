@@ -268,7 +268,7 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   let tw = null; const go = (to, btn) => { const a = { p: cam.position.clone(), t: ctl.target.clone(), f: cam.fov }, t0 = performance.now(); tw = k => { const e = Math.min(1, (k - t0) / 1600), s = e * e * (3 - 2 * e); cam.position.lerpVectors(a.p, to.p, s); ctl.target.lerpVectors(a.t, to.t, s); cam.fov = a.f + (to.f - a.f) * s; cam.updateProjectionMatrix(); if (e >= 1) tw = null; };
     inside.setAttribute('aria-pressed', btn === inside ? 'true' : 'false'); };
   inside.addEventListener('click', () => go(inside.getAttribute('aria-pressed') === 'true' ? OUT : IN, inside.getAttribute('aria-pressed') === 'true' ? null : inside));
-  master.addEventListener('click', () => go(OUT, null));   /* r6: Reset = back to the starting side view */
+  master.addEventListener('click', () => go(TOP, null));   /* r8 (Sandy): Reset = the flat dome-master view, tick at 6 o'clock */   /* r6: Reset = back to the starting side view */
   ctl.addEventListener('start', () => { tw = null; });
   /* wide field of view when close: inside the dome it feels like sitting under it */
   ctl.addEventListener('change', () => { if (tw) return; const d = cam.position.distanceTo(ctl.target), f = d < .9 ? 40 + (1 - d / .9) * 60 : 40; if (Math.abs(f - cam.fov) > .3) { cam.fov = f; cam.updateProjectionMatrix(); } });
