@@ -6634,7 +6634,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     const cl = x => Math.max(0, Math.min(1, x)), ease = x => (x = cl(x), x * x * (3 - 2 * x));
     const K = 2.2, Dm = Math.max(Math.hypot(X, Y), Math.hypot(W - X, Y), Math.hypot(X, H - Y), Math.hypot(W - X, H - Y)), base = Dm * 1.3 * K, grav = H * .14;   /* r9 (Sandy): HUGE, it blows right off the edges of the whole window */   // drag and a slight gravity: the sparks slow, then droop
     const S = []; for (let i = 0; i < 760; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, c = Math.sqrt(1 - u * u), sp = base * (.75 + Math.random() * .25);   // a sphere of sparks, seen from the front
-      S.push({ vx: Math.cos(a) * c * sp, vy: Math.sin(a) * c * sp, life: 1.3 + Math.random() * .5, hue: 38 + Math.random() * 14, lit: 64 + Math.random() * 28, w: 1.6 + Math.random() * 1.6, ph: Math.random() * 99 }); }
+      S.push({ vx: Math.cos(a) * c * sp, vy: Math.sin(a) * c * sp, life: 1.3 + Math.random() * .5, hue: 38 + Math.random() * 14, lit: 50 + Math.random() * 20, w: 1.6 + Math.random() * 1.6, ph: Math.random() * 99 }); }
     const at = (p, t) => { const f = (1 - Math.exp(-K * t)) / K, sp = Math.hypot(p.vx, p.vy) || 1, r0 = R * .85; return [X + p.vx / sp * r0 + p.vx * f, Y + p.vy / sp * r0 + (p.vy + grav / K) * f - grav * t / K]; };   /* r9d (Sandy): sparks leave from the moon's edge, so they never pile into a blinding white centre */
     const t0 = performance.now(); let left = false;
     let navd = false; const leave = () => { left = true; document.documentElement.style.background = '#000'; document.body.style.background = '#000'; if (!navd && !window.__msStay) location.href = STORY; navd = true; };   // black first, so no white frame shows
@@ -6646,7 +6646,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
       if (mA > 0) {   // the moon stays, swells a touch, and fades as the sparks leave it
         if (vid && vid.readyState >= 2) { g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = mA; g.beginPath(); g.arc(X, Y, R * .83 * sc, 0, 7); g.clip(); g.fillStyle = '#000'; g.fill();   // the moon fills 82% of its video
           g.globalCompositeOperation = 'lighter'; g.drawImage(vid, X - R * sc, Y - R * sc, 2 * R * sc, 2 * R * sc); g.restore(); }
-        const gl = g.createRadialGradient(X, Y, R * .7 * sc, X, Y, R * 2.1 * sc); gl.addColorStop(0, 'rgba(255,246,228,' + (.22 * mA).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(255,246,228,0)');   // its glow, over the moon's edge
+        const gl = g.createRadialGradient(X, Y, R * .7 * sc, X, Y, R * 2.1 * sc); gl.addColorStop(0, 'rgba(255,246,228,0)'); gl.addColorStop(1, 'rgba(255,246,228,0)');   // its glow, over the moon's edge
         g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.beginPath(); g.arc(X, Y, R * 2.1 * sc, 0, 7); g.fill(); }
       const tb = t - BURST;
       if (!reduce && tb >= 0) {
@@ -6660,7 +6660,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
           const hue = p.hue - 10 * k, lit = p.lit - 22 * k, [x, y] = at(p, tb);
           let px = x, py = y; for (let j = 1; j <= 6; j++) { const tt = Math.max(0, tb - j * .035), [qx, qy] = at(p, tt);   // the fading trail
             g.strokeStyle = 'hsla(' + hue + ',100%,' + lit + '%,' + (A * .55 * (1 - j / 7)).toFixed(3) + ')'; g.lineWidth = p.w; g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke(); px = qx; py = qy; }
-          g.fillStyle = 'hsla(' + hue + ',100%,' + Math.min(96, lit + 12) + '%,' + A.toFixed(3) + ')'; g.beginPath(); g.arc(x, y, p.w * 1.1, 0, 7); g.fill(); } }
+          g.fillStyle = 'hsla(' + hue + ',100%,' + Math.min(80, lit + 10) + '%,' + A.toFixed(3) + ')'; g.beginPath(); g.arc(x, y, p.w * 1.1, 0, 7); g.fill(); } }
       if (!navd && t >= END - 1.1) { navd = true; if (!window.__msStay) location.href = STORY; }   // Dec 19 (Sandy: the page took too long to open): start loading the chapters page while the sparks still fade
       if (t >= END) { if (!left) { g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); leave(); } return; }
       requestAnimationFrame(frame);
