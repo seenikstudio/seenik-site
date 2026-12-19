@@ -4705,7 +4705,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
       lowA = null; const mrow = innerWidth > 760 && SV.classList.contains('ms-screens') ? SV.querySelector('.ms-moon-row') : null;
       if (mrow) { const rr = mrow.getBoundingClientRect(), ch = mrow.querySelector('.ms-ch'), sk = mrow.querySelector('.ms-sky'), cr0 = ch.getBoundingClientRect(), kr = sk.getBoundingClientRect();
         H = rr.bottom - sr.top + 30; const yT = cr0.top - sr.top + cr0.height / 2, yM = kr.top - sr.top + kr.height / 2, yU = (HH + (rr.top - sr.top)) / 2, l = cr0.left - sr.left, rgt = kr.right - sr.left;
-        lowA = [[W * .1, yU], [W * .9, yU], [W * .32, yU + 40], [W * .68, yU - 30], [l - Math.min(300, l * .62), yT - 40], [rgt + Math.min(240, (W - rgt) * .45), yM], [W * .06, yM + 60], [W * .94, yT + 70]];
+        lowA = [[W * .1, yU], [W * .9, yU], [l + cr0.width / 2, cr0.top - sr.top - 85], [W * .68, yU - 30], [l - Math.min(300, l * .62), yT - 40], [rgt + Math.min(240, (W - rgt) * .45), yM], [W * .06, yM + 60], [W * .94, yT + 70]];
         noGo = [[cr0.left - sr.left - 40, cr0.top - sr.top - 40, cr0.right - sr.left + 40, cr0.bottom - sr.top + 40], [kr.left - sr.left - 50, kr.top - sr.top - 50, kr.right - sr.left + 50, kr.bottom - sr.top + 70], [-9999, rr.bottom - sr.top - 6, W + 9999, rr.bottom - sr.top + 9999]]; } else noGo = [];   /* r9: and never over the film strip */
       const dpr = Math.min(2, devicePixelRatio || 1); cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
       boxes = first ? [...first.querySelectorAll('p')].map(el => { const r = el.getBoundingClientRect(), x0 = r.left + (r.width - Math.min(r.width, el.scrollWidth)) / 2;
@@ -4842,7 +4842,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
         const mn = E * .34;
         for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { const A = pts[i], B = pts[j]; if (A.k !== B.k) continue; let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
           if (d >= mn) continue; if (d < .01) { dx = Math.random() - .5; dy = Math.random() - .5; d = Math.hypot(dx, dy); } const m = (mn - d) * .5 * Math.min(1, dt * 8) / d; A.x -= dx * m; A.y -= dy * m; B.x += dx * m; B.y += dy * m; }
-        cl.forEach(q => { const r = (q.rad || 0) + 16; for (const [x0, y0, x1, y1] of noGo) { const nx = Math.max(x0, Math.min(x1, q.x)), ny = Math.max(y0, Math.min(y1, q.y)); if (Math.hypot(q.x - nx, q.y - ny) < r) { const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, dx = q.x - cx || 1, dy = (q.y - cy) * .35, d = Math.hypot(dx, dy); q.ox += dx / d * 140 * dt; q.oy += dy / d * 140 * dt; } } });   /* r9 (Sandy): no cluster ever sits on the words or the moon, its whole spread counts, not just its centre */
+        cl.forEach(q => { const r = (q.rad || 0) + 16; for (const [x0, y0, x1, y1] of noGo) { const nx = Math.max(x0, Math.min(x1, q.x)), ny = Math.max(y0, Math.min(y1, q.y)); if (Math.hypot(q.x - nx, q.y - ny) < r) { const inside = q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1, dx = inside ? q.x - (x0 + x1) / 2 || 1 : q.x - nx, dy = inside ? (q.y - (y0 + y1) / 2) * .35 : q.y - ny, d = Math.hypot(dx, dy) || 1; q.ox += dx / d * 140 * dt; q.oy += dy / d * 140 * dt; } } });   /* r9 (Sandy): no cluster ever sits on the words or the moon, its whole spread counts, not just its centre */
       }
       const dpr = Math.min(2, devicePixelRatio || 1);
       g.clearRect(0, 0, W, H);
@@ -6797,7 +6797,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     const drH = drr0 ? (L(drr0).bottom - L(drr0).top) + G * .8 : 0;   /* r8: DEMO REEL + dome sit over the strip on this screen */
     const sq = Math.floor(Math.max(80, Math.min((U - (L(wb).bottom - L(wb).top) - G - (lh + lg) - 2 * (12 + Math.round(G * .5)) - drH), (reel.offsetWidth - 3 * cg - 2.4 * cg) / 4)));   /* r8: the elementals strip is as wide as the chapters strips */
     [['--ms-sq', sq], ['--ms-lg', lg], ['--ms-rg', rg], ['--ms-cg', cg]].forEach(([k, v]) => { if (SV.style.getPropertyValue(k) !== v + 'px') SV.style.setProperty(k, v + 'px'); });
-    gap(vids, wb, wind, G * 2);   /* r9 (Sandy): double the space under the elementals strip */
+    gap(vids, wb, wind, G * 2.17);   /* r9 (Sandy): double the space under the elementals strip */
     /* 4: the galaxy as wide as fits under its line */
     const cb = close.querySelector('.mir-big') || close;
     set(gal, 'width', Math.min(vw, (U - (L(cb).bottom - L(cb).top) - G) * 16 / 9)); set(gal, 'justify-self', 'center'); set(gal, 'margin-left', 0); set(gal, 'margin-right', 0);
