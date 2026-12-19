@@ -105,6 +105,45 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 #phone { padding-top: 227px; align-items: start; }
 .back { display: none; }
 @media (max-width: 860px) { .chrome { padding: 14px 16px 0; } .site-nav { top: 72px; width: calc(100vw - 32px); } .site-nav a { font-size: 11px; letter-spacing: .12em; padding: 12px 0; } #reel, #phone { padding-top: 150px; } }
+
+/* Dec 19 r6 (Sandy): the explainer comes first, built from her Demo Reel Explainer deck (her images, simpler words), in the order each thing appears in the reel, plus the new Low Ceiling (sun) slide.
+   Two versions to compare: ?ex=slides (default, a slideshow) and ?ex=panel (one panel). */
+#about { padding-top: 227px; align-items: start; }
+#reel { padding-top: 110px; }
+#phone { padding-top: 70px; }
+.exk { font: 400 11px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: #f2b35b; }
+.ex-t { margin: 0; font: 500 clamp(24px, 2.5vw, 38px)/1.15 'Ubuntu', system-ui, sans-serif; color: var(--fg); }
+.ex-p { margin: 0; font: 400 clamp(12.5px, 1.02vw, 15px)/1.7 var(--mono); color: var(--muted); }
+.ex-p strong { color: var(--fg); font-weight: 400; }
+.ex-by { font: 400 11px/1.4 var(--mono); letter-spacing: .14em; color: rgba(242,244,247,.45); }
+/* slideshow */
+.exs { padding: 0; }
+.exs .st { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 56px); align-items: center; padding: clamp(36px, 4.2vw, 64px) clamp(56px, 6vw, 92px); opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s linear .7s; }
+.exs .st.on { opacity: 1; visibility: visible; transition: opacity .7s ease, visibility 0s; }
+.exs .tx { display: grid; gap: clamp(12px, 1.8vh, 20px); align-content: center; }
+.exs .im { height: 100%; min-height: 0; display: grid; place-items: center; }
+.exs .im img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 10px; }
+.exs .im img.round { border-radius: 50%; }
+.exs .arw { position: absolute; top: 50%; translate: 0 -50%; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.35); color: var(--fg); cursor: pointer; display: grid; place-items: center; }
+.exs .arw:hover { background: rgba(255,255,255,.12); }
+.exs .arw::before { content: ""; width: 9px; height: 9px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
+.exs .prev { left: 14px; } .exs .prev::before { rotate: 45deg; margin-left: 4px; }
+.exs .next { right: 14px; } .exs .next::before { rotate: -135deg; margin-right: 4px; }
+.exs .dots { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 3; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.exs .dots button { width: 7px; height: 7px; padding: 0; border-radius: 50%; border: 0; background: rgba(255,255,255,.28); cursor: pointer; }
+.exs .dots button.on { background: #fff; box-shadow: 0 0 8px rgba(200,225,255,.8); }
+.exs .dots span { margin-left: 10px; font: 400 10.5px/1 var(--mono); letter-spacing: .16em; color: var(--muted); }
+/* one panel */
+.exp { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); align-items: center; }
+.exp .tx { display: grid; gap: clamp(12px, 1.8vh, 18px); align-content: center; }
+.exp .gr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); align-content: center; }
+.exp .tile { display: grid; gap: 7px; align-content: start; }
+.exp .tile img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); display: block; background: #000; }
+.exp .tile b { font: 500 13px/1.2 'Ubuntu', system-ui, sans-serif; color: var(--fg); }
+.exp .tile b i { font: 400 10px/1 var(--mono); font-style: normal; color: #f2b35b; letter-spacing: .14em; margin-right: 6px; }
+.exp .tile small { font: 400 10.5px/1.45 var(--mono); color: var(--muted); }
+.exp .tile.sun img { object-fit: cover; object-position: 96% 50%; }
+@media (max-width: 860px) { #about { padding-top: 150px; } .exs { aspect-ratio: auto; min-height: 640px; } .exs .st { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding: 28px 22px 56px; } .exp { grid-template-columns: 1fr; } .exp .gr { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
 <body>
@@ -116,9 +155,20 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   <a class="top-contact" href="/mirror-preview/#contact">Contact</a>
 </div></header>
 
-<section id="reel">
+<section id="about">
   <div class="slide">
     <div class="head"><h1>Demo Reel</h1></div>
+    <div class="fs in">
+      <div class="sprockets" aria-hidden="true"></div>
+      <div class="row"><div class="panel" id="ex"></div></div>
+      <div class="sprockets" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<section id="reel">
+  <div class="slide">
+    <div class="head"><h2>Dome Viewer</h2></div>
     <div class="fs in">
       <div class="sprockets" aria-hidden="true"></div>
       <div class="row">
@@ -130,14 +180,15 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
           <div class="side">
             <h3>Dome viewer</h3>
             <ol>
-              <li>Press play to watch the demo reel, with sound.</li>
-              <li>Drag to tilt the dome and look at it from any side.</li>
+              <li>Press play, or click the dome, to play and pause the reel, with sound.</li>
+              <li>Drag to tilt the dome and look at it from any side. The small tick on the rim marks the top of the dome master.</li>
               <li>Scroll or pinch to move closer, all the way inside, where the audience sits.</li>
+              <li>When the ring of fire appears, the viewer tilts to the side by itself so you can see the sun bring the ceiling down. After that, move it freely.</li>
             </ol>
             <div class="ctl">
               <button type="button" id="pp">Play</button>
               <button type="button" id="inside" aria-pressed="false">Inside the dome</button>
-              <button type="button" id="master" aria-pressed="false">Dome master</button>
+              <button type="button" id="master">Reset</button>
             </div>
             <div><div class="bar" id="bar" aria-hidden="true"><i><b id="pr"></b></i></div><span class="time" id="tm">0:00 / 5:17</span></div>
             <div class="rule" aria-hidden="true"></div>
@@ -151,13 +202,11 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
       </div>
       <div class="sprockets" aria-hidden="true"></div>
     </div>
-    <a class="down" href="#phone">In the dome</a>
   </div>
 </section>
 
 <section id="phone">
   <div class="slide">
-    <div class="head"><h2>In the Dome</h2></div>
     <div class="fs in">
       <div class="sprockets" aria-hidden="true"></div>
       <div class="row">
@@ -203,15 +252,17 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   const geo = new T3.SphereGeometry(1, 192, 96, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(-1, 1, 1);   /* reads the right way round from inside */
   scene.add(new T3.Mesh(geo, mat));
   const rim = new T3.Mesh(new T3.TorusGeometry(1.0, .004, 6, 256), new T3.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: .7 })); rim.rotation.x = Math.PI / 2; scene.add(rim);
-  const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = .02; ctl.maxDistance = 4.2; ctl.rotateSpeed = .6; ctl.zoomSpeed = .8; ctl.autoRotate = false;
+  /* r6: a tiny tick on the rim at the top of the dome master (the reel's front), so up and down can be found */
+  const tk = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(-1.012, 0, 0), new T3.Vector3(-1.085, 0, 0)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .55 })); scene.add(tk);
+  const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = .3; ctl.maxDistance = 4.2; ctl.rotateSpeed = .6; ctl.zoomSpeed = .8; ctl.autoRotate = false;
   ctl.target.set(0, .3, 0);
   /* the starting view: from below and to the side, so it reads as a dome */
   const OUT = { p: new T3.Vector3(0, -1.75, 2.95), t: new T3.Vector3(0, .3, 0), f: 40 }, IN = { p: new T3.Vector3(0, .02, .03), t: new T3.Vector3(0, .5, 0), f: 100 }, TOP = { p: new T3.Vector3(0, -3.6, .001), t: new T3.Vector3(0, .3, 0), f: 34 };
   cam.position.copy(OUT.p); cam.fov = OUT.f; cam.updateProjectionMatrix();
   let tw = null; const go = (to, btn) => { const a = { p: cam.position.clone(), t: ctl.target.clone(), f: cam.fov }, t0 = performance.now(); tw = k => { const e = Math.min(1, (k - t0) / 1600), s = e * e * (3 - 2 * e); cam.position.lerpVectors(a.p, to.p, s); ctl.target.lerpVectors(a.t, to.t, s); cam.fov = a.f + (to.f - a.f) * s; cam.updateProjectionMatrix(); if (e >= 1) tw = null; };
-    [inside, master].forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false')); };
+    inside.setAttribute('aria-pressed', btn === inside ? 'true' : 'false'); };
   inside.addEventListener('click', () => go(inside.getAttribute('aria-pressed') === 'true' ? OUT : IN, inside.getAttribute('aria-pressed') === 'true' ? null : inside));
-  master.addEventListener('click', () => go(master.getAttribute('aria-pressed') === 'true' ? OUT : TOP, master.getAttribute('aria-pressed') === 'true' ? null : master));
+  master.addEventListener('click', () => go(OUT, null));   /* r6: Reset = back to the starting side view */
   ctl.addEventListener('start', () => { tw = null; });
   /* wide field of view when close: inside the dome it feels like sitting under it */
   ctl.addEventListener('change', () => { if (tw) return; const d = cam.position.distanceTo(ctl.target), f = d < .9 ? 40 + (1 - d / .9) * 60 : 40; if (Math.abs(f - cam.fov) > .3) { cam.fov = f; cam.updateProjectionMatrix(); } });
@@ -220,6 +271,12 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   const play = () => { if (v.paused) { if (!pv.paused) pv.pause(); mat.map = vt; mat.needsUpdate = true; v.play().catch(() => {}); } else v.pause(); };
   document.getElementById('bigPlay').addEventListener('click', play); pp.addEventListener('click', play);
+  /* r6: a click or tap on the dome plays and pauses; a drag only tilts */
+  let dn = null; cv.addEventListener('pointerdown', e => { dn = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+  cv.addEventListener('pointerup', e => { if (dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) < 6 && performance.now() - dn.t < 350) play(); dn = null; });
+  /* r6: when the ring of fire appears (189 s), tilt to the side view so the low ceiling shows; then the visitor is free again */
+  let lastT = 0; v.addEventListener('timeupdate', () => { const t = v.currentTime; if (lastT < 188.4 && t >= 188.4 && t < 196) go(OUT, null); lastT = t; });
+  v.addEventListener('seeked', () => { lastT = v.currentTime; });
   v.addEventListener('play', () => { viewer.classList.add('on'); pp.textContent = 'Pause'; }); v.addEventListener('pause', () => { pp.textContent = 'Play'; }); v.addEventListener('ended', () => { viewer.classList.remove('on'); pp.textContent = 'Play'; });
   v.addEventListener('timeupdate', () => { pr.style.width = (v.duration ? v.currentTime / v.duration * 100 : 0) + '%'; tm.textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration || 316.8); });
   bar.addEventListener('click', e => { const b = bar.getBoundingClientRect(); if (v.duration) { v.currentTime = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * v.duration; mat.map = vt; mat.needsUpdate = true; } });
@@ -227,6 +284,39 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   const ph = document.getElementById('ph'), scr = document.getElementById('scr');
   scr.addEventListener('click', () => { if (pv.paused) { if (!v.paused) v.pause(); pv.play().catch(() => {}); } else pv.pause(); });
   pv.addEventListener('play', () => ph.classList.add('on')); pv.addEventListener('pause', () => ph.classList.remove('on')); pv.addEventListener('ended', () => ph.classList.remove('on'));
+})();
+
+/* r6: the explainer, from Sandy's Demo Reel Explainer deck, in the order each thing appears in the reel */
+(() => {
+  const D = '/mirror-preview/demo-reel/';
+  const S = [
+    { k: 'The Mirror', t: 'Demo Reel', img: 'ex_intro.jpg', p: ['Five minutes from my first big asset-building session for The Mirror. Every piece was made for the dome, timed to the music, and tested in a VR headset as if sitting under it.', '<strong>How:</strong> built in code, real footage and Blender, with Claude, one asset at a time.', '<strong>What’s to come:</strong> this block-in maps the whole feature, so a team of artists can take it to full cinematic quality from fall 2027.'], by: 'Sandy Heidebrecht, Creative Director' },
+    { k: 'Hive · Torus · Tunnel', t: 'Living Geometry', img: 'ex_geometry.jpg', round: 1, s: 'Exact sacred geometry: grid, torus, walls, tunnel.', p: ['Sacred geometry opens the film as the building blocks of life.', 'Every line is mathematically exact, so one pattern can fill the grid, wrap into a torus, peel onto the walls or stretch into a tunnel, with size, speed and depth locked to the beat.'] },
+    { k: 'Fascia', t: 'Clockwork', img: 'ex_clockwork.jpg', round: 1, s: 'Fascia bands that move together like gears.', p: ['The dome is round, so motion can move together like gears in a clock.', 'I call these bands fascia: stretchy, organic shapes that connect, stretch and pulse with the music.'] },
+    { k: 'The Blue Jewel', t: 'Space', img: 'ex_space.jpg', s: 'The Earth, a perfect sphere overhead.', p: ['The Earth hangs overhead as a perfect sphere, wrapped in NASA satellite imagery.', 'Ray-traced, so it never warps on the curve of the dome.'] },
+    { k: 'Whale', t: 'Creatures Built in Code', img: 'ex_whale.jpg', s: 'A 16-metre humpback built in code.', p: ['A 16-metre humpback glides over the audience.', 'Built entirely in code, with no models or textures, and five rounds of direction on its angle and muscles until it felt alive.'] },
+    { k: 'The Sun', t: 'The Low Ceiling', img: 'ex_sun.jpg', cls: 'sun', s: 'The sun brings the sky down over the audience.', p: ['A ring of fire closes and the sun fills the dome. It shows how a dome can create a low ceiling: the sky seems to come down over the audience.', 'You only notice it from the side, so when the ring of fire appears, the dome viewer tilts to the side by itself. After that, move it any way you like.'] },
+    { k: 'Cymatics', t: 'Shaping Sound', img: 'ex_sound.jpg', round: 1, s: '447 cymatic patterns in golden sand.', p: ['447 cymatic patterns from real Chladni plate physics.', 'Golden sand shifts between patterns on the inner and outer bands and at the zenith. The falling snow is one of my favourites.'] },
+    { k: 'K-Patterns', t: 'Real Nature at the Center', img: 'ex_nature.jpg', round: 1, s: 'Real flowers where the dome doesn’t warp.', p: ['Real flowers and plants from licensed footage, kaleidoscoped or set at the zenith, the one spot on the dome with no warping.', 'Real earth imagery that 3D effects can’t replicate.'] },
+    { k: 'Terrain from real data', t: 'Real Places, Flyovers', img: 'ex_places.jpg', s: 'Squamish, from real elevation and satellite data.', p: ['Squamish and Howe Sound, built from real elevation and satellite data, the mountains raised to read overhead.', 'Any real place can be flown this way.'] }
+  ];
+  const box = document.getElementById('ex'); if (!box) return;
+  const mode = new URLSearchParams(location.search).get('ex') === 'panel' ? 'panel' : 'slides';
+  const tx = (o, h) => `<div class="tx"><span class="exk">${o.k}</span><${h} class="ex-t">${o.t}</${h}>${o.p.map(x => `<p class="ex-p">${x}</p>`).join('')}${o.by ? `<span class="ex-by">${o.by}</span>` : ''}</div>`;
+  if (mode === 'panel') {
+    box.classList.add('exp');
+    box.innerHTML = tx(S[0], 'h3') + `<div class="gr">${S.slice(1).map((o, i) => `<div class="tile ${o.cls || ''}"><img src="${D + o.img}" alt="" loading="lazy"><b><i>${String(i + 1).padStart(2, '0')}</i>${o.t}</b><small>${o.s}</small></div>`).join('')}</div>`;
+    return;
+  }
+  box.classList.add('exs');
+  box.innerHTML = S.map((o, i) => `<div class="st${i ? '' : ' on'}" aria-hidden="${i ? 'true' : 'false'}">${tx(o, 'h3')}<div class="im"><img src="${D + o.img}" alt="" class="${o.round ? 'round' : ''}" ${i ? 'loading="lazy"' : ''}></div></div>`).join('')
+    + `<button type="button" class="arw prev" aria-label="Previous slide"></button><button type="button" class="arw next" aria-label="Next slide"></button><div class="dots">${S.map((o, i) => `<button type="button" aria-label="Slide ${i + 1}: ${o.t}"${i ? '' : ' class="on"'}></button>`).join('')}<span id="exn">1 / ${S.length}</span></div>`;
+  const st = [...box.querySelectorAll('.st')], dots = [...box.querySelectorAll('.dots button')], n = document.getElementById('exn'); let cur = 0;
+  const show = i => { cur = (i + S.length) % S.length; st.forEach((e, j) => { e.classList.toggle('on', j === cur); e.setAttribute('aria-hidden', j === cur ? 'false' : 'true'); }); dots.forEach((d, j) => d.classList.toggle('on', j === cur)); n.textContent = (cur + 1) + ' / ' + S.length; };
+  box.querySelector('.prev').addEventListener('click', () => show(cur - 1)); box.querySelector('.next').addEventListener('click', () => show(cur + 1));
+  dots.forEach((d, j) => d.addEventListener('click', () => show(j)));
+  addEventListener('keydown', e => { const r = box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
+  let sx = null; box.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true }); box.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
 })();
 /* the track's cover, from Spotify's public page info */
 fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/5vh0G0Kq0fGWvKzC4cEJOp').then(r => r.json()).then(j => { if (j.thumbnail_url) document.getElementById('cv').src = j.thumbnail_url; }).catch(() => {});
