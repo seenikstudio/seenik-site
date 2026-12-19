@@ -4,8 +4,8 @@
 <base href="/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
 <meta name="robots" content="noindex,nofollow">
-<script>if(/[?&]story=1/.test(location.search)){document.documentElement.className+=" story-in";if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#worlds");setTimeout(function(){document.documentElement.classList.add("story-go")},900);}</script>
-<style>html.story-in,html.story-in body{background:#000!important}html.story-in::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;transition:opacity .35s ease,visibility 0s .35s}html.story-go::after{opacity:0;visibility:hidden}</style>
+<script>if(/[?&]story=1/.test(location.search)){document.documentElement.className+=" story-in";if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#worlds");setTimeout(function(){document.documentElement.classList.add("story-go")},1800);}</script>
+<style>html.story-in,html.story-in body{background:#000!important}html.story-in::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;transition:opacity .55s ease,visibility 0s .55s}html.story-go::after{opacity:0;visibility:hidden}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Seenik Dome Immersion</title>
@@ -6313,7 +6313,7 @@ function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v
 #section-view .wleaf3 { display: flex; align-items: center; justify-content: center; gap: clamp(30px, 4.6vw, 84px); margin: 0; width: auto; position: relative; z-index: 3; }
 #section-view .wsnd-t { font: 400 clamp(24px, 3.3vw, 56px)/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .041em; text-transform: uppercase; color: #f4f6fb; text-shadow: 0 0 22px rgba(205,222,255,.28), 0 2px 14px rgba(0,0,0,.7); transition: opacity 1.2s; }
 #section-view .wleaf3.on .wsnd-t { opacity: .35; }
-#section-view .wleaf3-c { position: relative; display: block; width: clamp(118px, 11.5vw, 200px); aspect-ratio: 1; animation: wsnowFloat 7.4s ease-in-out infinite; }
+#section-view .wleaf3-c { position: relative; display: block; width: calc(0.94 * clamp(118px, 11.5vw, 200px)); aspect-ratio: 1; animation: wsnowFloat 7.4s ease-in-out infinite; }
 @keyframes wsnowFloat { 0%, 100% { translate: 0 -4px; } 50% { translate: 0 4px; } }
 @media (max-width: 760px) { #section-view .wleaf3 { gap: 20px; } #section-view .wsnd-t { font-size: 5.6vw; } #section-view .wleaf3-c { width: 22vw; } }
 #section-view .wcred { text-align: center; font: 400 10px/1.4 var(--mono); letter-spacing: .12em; color: rgba(255,255,255,.32); margin: 40px 0 30px; }
@@ -6496,7 +6496,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
     w.dataset.ok = 1;
     const go = () => { if (w._on) return; w._on = 1; show(w, 0); };
     const a = au(w); if (a) a.addEventListener('ws-start', () => { if (w._hold) hold(w, false); if (!w._man) { w._on = 1; show(w, 0); } });
-    if (/[?&]story=1/.test(location.search)) setTimeout(() => { const s = w.closest('section'); if (s) s.scrollIntoView({ block: 'start' }); const sv = document.getElementById('section-view'); if (sv) sv.scrollTop -= 110; go(); document.documentElement.classList.add('story-go'); }, 0);   /* Mirror r9e (Sandy): the chapters page appears right after the moon's burst, no black wait */
+    if (/[?&]story=1/.test(location.search)) setTimeout(() => { const s = w.closest('section'); if (s) s.scrollIntoView({ block: 'start' }); const sv = document.getElementById('section-view'); if (sv) sv.scrollTop -= 110; go(); setTimeout(() => document.documentElement.classList.add('story-go'), 60); }, 200);   /* Mirror r9e (Sandy): the chapters page appears right after the moon's burst, no black wait */
     /* leaving the panel and coming back resets it to the 4-second auto-advance */
     new IntersectionObserver(es => { const v = es.some(x => x.isIntersecting);
       if (v && !w._on) go();
@@ -6515,7 +6515,7 @@ setInterval(() => { if (document.querySelector('#section-view .wsong')) { const 
 /* live Melting Snowflake icon (Sandy Dec 19, Plan B; the leaf + ladybug was aborted): mounts when the chapters page is open */
 let busy = false;
 setInterval(async () => { const c = document.querySelector('#section-view .wleaf3-c'); if (!c || c._m || busy) return; busy = true; c._m = 1;
-  try { const { mountSnow } = await import('/worlds-preview/w/snow/snowicon.js?v=3'); c.closest('.wleaf3')._ico = mountSnow(c, { k: 1.9 }); } catch (e) { console.error('snow', e); }
+  try { const { mountSnow } = await import('/worlds-preview/w/snow/snowicon.js?v=6'); c.closest('.wleaf3')._ico = mountSnow(c, {}); } catch (e) { console.error('snow', e); }
   busy = false; }, 400);
 </script>
 </html>

@@ -6313,7 +6313,7 @@ function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v
 #section-view .wleaf3 { display: flex; align-items: center; justify-content: center; gap: clamp(30px, 4.6vw, 84px); margin: 0; width: auto; position: relative; z-index: 3; }
 #section-view .wsnd-t { font: 400 clamp(24px, 3.3vw, 56px)/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .041em; text-transform: uppercase; color: #f4f6fb; text-shadow: 0 0 22px rgba(205,222,255,.28), 0 2px 14px rgba(0,0,0,.7); transition: opacity 1.2s; }
 #section-view .wleaf3.on .wsnd-t { opacity: .35; }
-#section-view .wleaf3-c { position: relative; display: block; width: clamp(118px, 11.5vw, 200px); aspect-ratio: 1; animation: wsnowFloat 7.4s ease-in-out infinite; }
+#section-view .wleaf3-c { position: relative; display: block; width: calc(0.94 * clamp(118px, 11.5vw, 200px)); aspect-ratio: 1; animation: wsnowFloat 7.4s ease-in-out infinite; }
 @keyframes wsnowFloat { 0%, 100% { translate: 0 -4px; } 50% { translate: 0 4px; } }
 @media (max-width: 760px) { #section-view .wleaf3 { gap: 20px; } #section-view .wsnd-t { font-size: 5.6vw; } #section-view .wleaf3-c { width: 22vw; } }
 #section-view .wcred { text-align: center; font: 400 10px/1.4 var(--mono); letter-spacing: .12em; color: rgba(255,255,255,.32); margin: 40px 0 30px; }
@@ -6515,7 +6515,7 @@ setInterval(() => { if (document.querySelector('#section-view .wsong')) { const 
 /* live Melting Snowflake icon (Sandy Dec 19, Plan B; the leaf + ladybug was aborted): mounts when the chapters page is open */
 let busy = false;
 setInterval(async () => { const c = document.querySelector('#section-view .wleaf3-c'); if (!c || c._m || busy) return; busy = true; c._m = 1;
-  try { const { mountSnow } = await import('/worlds-preview/w/snow/snowicon.js?v=3'); c.closest('.wleaf3')._ico = mountSnow(c, { k: 1.9 }); } catch (e) { console.error('snow', e); }
+  try { const { mountSnow } = await import('/worlds-preview/w/snow/snowicon.js?v=6'); c.closest('.wleaf3')._ico = mountSnow(c, {}); } catch (e) { console.error('snow', e); }
   busy = false; }, 400);
 </script>
 </html>

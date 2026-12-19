@@ -134,7 +134,7 @@ vec3 scene(vec2 p){
   vec3 col=mix(bg, ice, inside);
   // a soft glow that hugs the crystal's arms, plus a gentle halo (fades as it melts and bursts)
   float gk=(1.0-0.5*melt)*(uB>=0.0?1.0-ease(uB/0.3):1.0);
-  col+=vec3(0.32,0.42,1.0)*0.30*exp(-max(f.x,0.0)*14.0)*gk + vec3(0.25,0.33,0.85)*0.10*exp(-dot(q,q)/0.55)*gk;
+  col+=vec3(0.32,0.42,1.0)*0.34*exp(-max(f.x,0.0)*32.0)*gk + vec3(0.25,0.33,0.85)*0.08*exp(-dot(q,q)/0.22)*gk;
   // water beads on the melting arms
   vec2 g2=q*9.0; vec2 id2=floor(g2); vec2 fr2=fract(g2)-.5;
   vec2 o2=(hash22(id2+3.3)-.5)*0.55; vec2 cq=(id2+.5+o2)/9.0;
@@ -168,12 +168,12 @@ vec3 scene(vec2 p){
   // the burst: the drop splashes away, droplets fly out (perfect circles) and a thin ripple ring spreads and fades
   if(uB>=0.0){
     float b=uB, R0=0.22;
-    float rr=R0+1.25*(1.0-exp(-b*3.2));                 // fast out, then slowing
+    float rr=R0+0.85*(1.0-exp(-b*3.2));                 // fast out, then slowing
     float life=1.0-ease(b/0.75);
     float ang=atan(q.y,q.x);
     for(int k=0;k<16;k++){
       float fk=float(k); float a=fk*TAU/16.0+0.25*(hash11(fk*3.1)-.5);
-      float sp=0.75+0.5*hash11(fk*7.7);
+      float sp=0.75+0.25*hash11(fk*7.7);
       vec2 cen=vec2(cos(a),sin(a))*(R0+(rr-R0)*sp);
       float r=(0.05+0.035*hash11(fk*1.3))*(1.0-0.6*ease(b/0.75));
       float d=length(q-cen);
@@ -182,7 +182,7 @@ vec3 scene(vec2 p){
       vec3 dl=dropTint*0.12+vec3(0.6,0.7,1.0)*0.25*smoothstep(0.55,1.0,length(lp))+vec3(1.)*pow(max(dot(reflect(-L,bn),V),0.),60.)*1.4;
       col=mix(col, dl, m);
     }
-    float rp=R0+1.0*(1.0-exp(-b*2.4));
+    float rp=R0+0.86*(1.0-exp(-b*2.4));
     col+=vec3(0.55,0.65,1.0)*0.35*exp(-pow((dq-rp)/0.012,2.0))*life;
     col+=vec3(0.7,0.8,1.0)*0.6*exp(-dq*dq/0.02)*exp(-b*10.0);   // a soft flash where the drop was, gone at once
   }
@@ -193,13 +193,14 @@ void main(){
   vec2 p=(gl_FragCoord.xy/uRes*2.0-1.0)*uK;
   vec3 col=scene(p);
   col=toSRGB(tonemap(col));
+  col*=smoothstep(1.0,0.94,length(gl_FragCoord.xy/uRes*2.0-1.0));   // nothing ever reaches past the moon-size circle
   float a=clamp(max(col.r,max(col.g,col.b))*1.25,0.0,1.0);
   gl_FragColor=vec4(col,a);   // premultiplied: black = see-through
 }`;
 const VERT = `attribute vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;
 const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 export function mountSnow(host, o = {}) {
-  const K = o.k || 1.75;                        // canvas = K x the flake's size, room for the splash
+  const K = 1, KF = o.kf || 1.22;               // canvas = exactly the icon box (moon size); flake tips at 1/KF of it, glow and splash stay inside
   const cv = document.createElement('canvas'); cv.className = 'wsnow-cv';
   Object.assign(cv.style, { position: 'absolute', left: '50%', top: '50%', width: (K * 100) + '%', height: (K * 100) + '%', transform: 'translate(-50%,-50%)', pointerEvents: 'none' });
   host.appendChild(cv);
@@ -221,7 +222,7 @@ export function mountSnow(host, o = {}) {
       c = s < 1.0 ? 8 + 16 * (s / 1.0) : 24 + 3.5 * ease((s - 1.0) / 0.35);   // melts in 1 s, the drop gathers
       if (s > 1.35) b = s - 1.35;                                               // then bursts and splashes away
       if (s > 2.3 && globalThis.__snowS == null) { stop(); return; } }
-    gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uC, c); gl.uniform1f(uL, sec * BPS); gl.uniform1f(uB, b); gl.uniform1f(uK, K);
+    gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uC, c); gl.uniform1f(uL, sec * BPS); gl.uniform1f(uB, b); gl.uniform1f(uK, KF);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   requestAnimationFrame(frame);
