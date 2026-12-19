@@ -6406,23 +6406,28 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
     w.querySelectorAll('.wst-c').forEach(e => e.classList.toggle('on', +e.dataset.i === i));
     w.querySelectorAll('.wst-s').forEach(e => e.classList.toggle('on', +e.dataset.i === i));
     w.querySelector('.wst-line i').style.width = (i / 3 * 100) + '%';
-    clearTimeout(w._t); w._t = setTimeout(() => show(w, i + 1), DWELL);
+    clearTimeout(w._t); if (!w._man) w._t = setTimeout(() => show(w, i + 1), DWELL);
   };
   const bakka = () => document.querySelector('.wpl[data-sp="' + BAKKA + '"]');
   const music = on => { const b = bakka(); if (b && b.classList.contains('on') !== on) b.click(); };
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('.wst-s'); if (!t) return;
-    show(t.closest('.wst'), +t.dataset.i);
+    const w = t.closest('.wst'); w._man = 1; show(w, +t.dataset.i); /* Sandy: once someone clicks, they control it */
   });
   const init = () => document.querySelectorAll('.wst:not([data-ok])').forEach(w => {
     w.dataset.ok = 1;
     const go = () => { if (w._on) return; w._on = 1; show(w, 0); };
     if (/[?&]story=1/.test(location.search)) setTimeout(() => { const s = w.closest('section'); if (s) s.scrollIntoView({ block: 'start' }); const sv = document.getElementById('section-view'); if (sv) sv.scrollTop -= 110; go(); music(true); setTimeout(() => document.documentElement.classList.add('story-go'), 150); }, 900);
-    else new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting)) { go(); o.disconnect(); } }, { threshold: .4 }).observe(w);
+    /* leaving the panel and coming back resets it to the 4-second auto-advance */
+    new IntersectionObserver(es => { const v = es.some(x => x.isIntersecting);
+      if (v && !w._on) go();
+      else if (v && w._away) { w._away = 0; w._man = 0; show(w, +w.dataset.i + 1); }
+      else if (!v && w._on) w._away = 1; }, { threshold: .4 }).observe(w);
   });
   const same = () => { const ref = document.querySelector('.wpanel:not(.warc-panel)'); if (!ref) return;
     document.querySelectorAll('.wpanel.warc-panel').forEach(p => { const h = ref.getBoundingClientRect().height; if (h > 200 && Math.abs(p.offsetHeight - h) > 1) p.style.height = h + 'px'; }); };
   setInterval(same, 700); addEventListener('resize', same);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) document.querySelectorAll('.wst[data-run]').forEach(w => { if (w._man) { w._man = 0; show(w, +w.dataset.i + 1); } }); });
   new MutationObserver(init).observe(document.documentElement, { childList: true, subtree: true }); init();
 })();
 
