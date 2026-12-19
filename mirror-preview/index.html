@@ -6785,7 +6785,9 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     gap(row, reel, reel, G * .8);
     for (let i = 0; i < 6; i++) { const h2 = L(reel).bottom - L(row).top, w = reel.offsetWidth, want = Math.max(vw * .4, Math.min(vw, w * (1 + (U - h2) / reel.offsetHeight))); if (Math.abs(want - w) < 1) break; set(reel, 'width', want); }
     /* r5 Dec 19 (Sandy): the moon is the biggest circle on this screen: every chapter tile stays smaller than the moon (strip back to its earlier size or smaller) */
-    { const pic = reel.querySelector('.ms-pic'), sk = q('.ms-sky'); for (let i = 0; pic && sk && i < 3; i++) { const maxPic = sk.offsetWidth * .78; if (pic.offsetWidth <= maxPic + .5) break; set(reel, 'width', reel.offsetWidth * maxPic / pic.offsetWidth); } }
+    /* r9 Dec 19 (Sandy): both film strips exactly as wide as "Experience the power of the elemental forces" (title size unchanged); never taller than the screen allows */
+    if (!/[?&]strip=old/.test(location.search)) { const wt = wind.querySelector('.mir-big') || wind, rgT = document.createRange(); rgT.selectNodeContents(wt); const twT = rgT.getBoundingClientRect().width || wt.offsetWidth; if (twT > 100 && Math.abs(reel.offsetWidth - Math.min(twT, reel.offsetWidth * 1.4)) > .5) set(reel, 'width', Math.min(twT, reel.offsetWidth * 1.4)); }
+    { const pic = reel.querySelector('.ms-pic'), sk = q('.ms-sky'); for (let i = 0; pic && sk && i < 3; i++) { const maxPic = sk.offsetWidth * (/[?&]strip=old/.test(location.search) ? .78 : .97); if (pic.offsetWidth <= maxPic + .5) break; set(reel, 'width', reel.offsetWidth * maxPic / pic.offsetWidth); } }
     gap(row, reel, reel, G * .8);
     /* 3: the squares as big as fits under the line (never wider than the strips) */
     const wb = wind.querySelector('.mir-big') || wind, lab = vids.querySelector('.ms-el-lab'), lh = lab.offsetHeight, lg = Math.round(lh * .8), rg = Math.round(G * .7), cg = Math.round(G * .7);
