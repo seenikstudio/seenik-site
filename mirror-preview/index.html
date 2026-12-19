@@ -6592,8 +6592,10 @@ html body #section-view.ms-screens .ms-el-lab.l1 { grid-area: 2 / 1; } html body
 html body #section-view.ms-screens .el-vids video:nth-of-type(1) { grid-area: 3 / 1; } html body #section-view.ms-screens .el-vids video:nth-of-type(2) { grid-area: 3 / 2; } html body #section-view.ms-screens .el-vids video:nth-of-type(3) { grid-area: 3 / 3; } html body #section-view.ms-screens .el-vids video:nth-of-type(4) { grid-area: 3 / 4; }
 .ms-el-spr { display: none; }
 #section-view .ms-dr-sec { margin: 0 !important; }
+html body #section-view.ms-screens .mir-close .mir-big.lz, html body #section-view.ms-screens .mir-wind .mir-big.lz { opacity: 1 !important; transform: none !important; }   /* r8: the galaxy line shows under the galaxy */
 html body #section-view .ms-dr-sky { width: calc(clamp(118px, 11.5vw, 200px) * 1.12); }   /* r7 (Sandy): the dome is the moon's size */
-html body #section-view .ms-ch.ms-dr-go { text-align: center; }
+html body #section-view .ms-ch.ms-dr-go { text-align: center; display: inline-block; }
+html body #section-view .ms-dr-row { position: relative; }
 html body #section-view .ms-moon-row.ms-dr-row { padding-bottom: 0; }
 html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); letter-spacing: .24em; padding-left: .24em; }
 
@@ -6747,7 +6749,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
    Screen n sits exactly one window-height (minus the menu bar) below screen n-1. Phones scroll as before. window.__msScreens() reports the fit. */
 (() => {
   const SV = document.getElementById('section-view'); if (!SV) return;
-  const PROPS = ['margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'width', 'justify-self', 'top'];
+  const PROPS = ['margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'width', 'justify-self', 'top', 'left', 'font-size', 'line-height', 'letter-spacing', 'padding', 'height'];
   let touched = new Set(), last = null;
   const set = (el, p, v) => { const val = typeof v === 'number' ? v.toFixed(1) + 'px' : v; if (el.style.getPropertyValue(p) !== val) el.style.setProperty(p, val, 'important'); touched.add(el); };
   const num = (el, p) => { const v = parseFloat(el.style.getPropertyValue(p)); return isNaN(v) ? parseFloat(getComputedStyle(el).getPropertyValue(p)) || 0 : v; };
@@ -6777,20 +6779,20 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     /* 2: the strips narrow until 14 CHAPTERS, the moon and both strips fit (their height follows their width) */
     set(reel, 'justify-self', 'center'); set(reel, 'margin-left', 0); set(reel, 'margin-right', 0); set(moon, 'margin-bottom', 0);
     const drs0 = q('.ms-dr-sec'), drr0 = q('.ms-dr-row'), ch0 = row.querySelector('.ms-ch'), dch = drr0 && drr0.querySelector('.ms-ch');
-    if (dch && ch0) { set(dch, 'width', ch0.offsetWidth); }   /* same title box as 14 CHAPTERS, so the dome lands at the moon's x */
-    if (drs0) { set(drs0, 'margin-top', 0); gap(reel, drr0, drs0, G * .8); }
+    if (dch && ch0) { const cs = getComputedStyle(ch0); ['font-size', 'line-height', 'letter-spacing', 'padding'].forEach(k => set(dch, k, cs.getPropertyValue(k))); set(dch, 'width', ch0.offsetWidth); set(dch, 'height', ch0.offsetHeight); }   /* r8: DEMO REEL is set exactly like 14 CHAPTERS */
+    { const mk0 = q('.ms-sky'), dk0 = drr0 && drr0.querySelector('.ms-dr-sky'); if (mk0 && dk0) set(dk0, 'width', mk0.offsetWidth / .873); }   /* the dome's rim spans the moon's width */   /* same title box as 14 CHAPTERS, so the dome lands at the moon's x */
     gap(row, reel, reel, G * .8);
-    for (let i = 0; i < 6; i++) { const h2 = (drr0 ? L(drr0).bottom : L(reel).bottom) - L(row).top, w = reel.offsetWidth, want = Math.max(vw * .26, Math.min(vw, w * (1 + (U - h2) / reel.offsetHeight))); if (Math.abs(want - w) < 1) break; set(reel, 'width', want); }
+    for (let i = 0; i < 6; i++) { const h2 = L(reel).bottom - L(row).top, w = reel.offsetWidth, want = Math.max(vw * .4, Math.min(vw, w * (1 + (U - h2) / reel.offsetHeight))); if (Math.abs(want - w) < 1) break; set(reel, 'width', want); }
     /* r5 Dec 19 (Sandy): the moon is the biggest circle on this screen: every chapter tile stays smaller than the moon (strip back to its earlier size or smaller) */
     { const pic = reel.querySelector('.ms-pic'), sk = q('.ms-sky'); for (let i = 0; pic && sk && i < 3; i++) { const maxPic = sk.offsetWidth * .78; if (pic.offsetWidth <= maxPic + .5) break; set(reel, 'width', reel.offsetWidth * maxPic / pic.offsetWidth); } }
     gap(row, reel, reel, G * .8);
-    if (drs0) gap(reel, drr0, drs0, G * .8);
     /* 3: the squares as big as fits under the line (never wider than the strips) */
     const wb = wind.querySelector('.mir-big') || wind, lab = vids.querySelector('.ms-el-lab'), lh = lab.offsetHeight, lg = Math.round(lh * .8), rg = Math.round(G * .7), cg = Math.round(G * .7);
     const rg0 = document.createRange(); rg0.selectNodeContents(wb); const tw = rg0.getBoundingClientRect().width || wb.offsetWidth;   /* r6 (Sandy): one row of four, as wide as the title's words */
-    const sq = Math.floor(Math.max(80, Math.min((U - (L(wb).bottom - L(wb).top) - G - (lh + lg) - 2 * (12 + Math.round(G * .5))), (tw - 3 * cg) / 4)));
+    const drH = drr0 ? (L(drr0).bottom - L(drr0).top) + G * .8 : 0;   /* r8: DEMO REEL + dome sit over the strip on this screen */
+    const sq = Math.floor(Math.max(80, Math.min((U - (L(wb).bottom - L(wb).top) - G - (lh + lg) - 2 * (12 + Math.round(G * .5)) - drH), (reel.offsetWidth - 3 * cg - 2.4 * cg) / 4)));   /* r8: the elementals strip is as wide as the chapters strips */
     [['--ms-sq', sq], ['--ms-lg', lg], ['--ms-rg', rg], ['--ms-cg', cg]].forEach(([k, v]) => { if (SV.style.getPropertyValue(k) !== v + 'px') SV.style.setProperty(k, v + 'px'); });
-    set(fr, 'margin-top', num(fr, 'margin-top'));   /* positioned by its screen below */
+    if (drr0) gap(drr0, vids, fr, G * .8);   /* r8 (Sandy): DEMO REEL -> strip is the same gap as 14 CHAPTERS -> strip */
     gap(vids, wb, wind, G);
     /* 4: the galaxy as wide as fits under its line */
     const cb = close.querySelector('.mir-big') || close;
@@ -6799,12 +6801,15 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     /* each screen's content centred in its own window-height, top to bottom */
     const drs = q('.ms-dr-sec'), drr = q('.ms-dr-row');   /* Dec 19: the Demo Reel dome is screen 3 */
     /* r7 Dec 19 (Sandy): DEMO REEL mirrors 14 CHAPTERS on the same screen: strip -> DEMO REEL is the same gap as 14 CHAPTERS -> strip, the dome sits where the moon sits, at the moon's size */
-    const groups = drs ? [[stage, hero, hero], [moon, row, drr], [fr, vids, wb], [gal, gv, cb]] : [[stage, hero, hero], [moon, row, reel], [fr, vids, wb], [gal, gv, cb]];
+    const groups = drs ? [[stage, hero, hero], [moon, row, reel], [drs, drr, wb], [gal, gv, cb]] : [[stage, hero, hero], [moon, row, reel], [fr, vids, wb], [gal, gv, cb]];
     groups.forEach(([first, a, b], k) => { const t = L(a).top, want = T + k * A + (A - (L(b).bottom - t)) / 2, d = want - t; if (Math.abs(d) > .5) set(first, 'margin-top', num(first, 'margin-top') + d); });
+    if (drs && drr) {   /* r8 (Sandy): screen 3 copies screen 2 exactly: DEMO REEL at the height of 14 CHAPTERS, the dome on the moon's x */
+      const dch2 = drr.querySelector('.ms-ch'), ch2 = row.querySelector('.ms-ch'), off = L(ch2).top - (T + A), d = (T + 2 * A + off) - L(dch2).top; if (Math.abs(d) > .5) set(drs, 'margin-top', num(drs, 'margin-top') + d);
+      const mk = q('.ms-sky'), dk = drr.querySelector('.ms-dr-sky'); if (mk && dk) { const a = mk.getBoundingClientRect(), b = dk.getBoundingClientRect(), dx = (a.left + a.width / 2) - (b.left + b.width / 2); if (Math.abs(dx) > .5) set(drr, 'left', num(drr, 'left') + dx); } }
     set(close, 'margin-bottom', Math.max(0, T + groups.length * A - L(close).bottom));   // room to scroll the last screen fully into place
     /* the report: each content box against its screen (above / below / left / right, px) */
-    const hc = L(hero), hcy = (hc.top + hc.bottom) / 2, rr = ring(), box = [[hcy - rr / 2, hcy + rr / 2, hero], [L(row).top, drr ? L(drr).bottom : L(reel).bottom, reel], [L(vids).top, L(wb).bottom, vids], [L(gv).top, L(cb).bottom, gv]];
-    const names = ['1 eye', '2 chapters+moon+demo reel', '3 elementals', '4 galaxy']; const kk = k => k;
+    const hc = L(hero), hcy = (hc.top + hc.bottom) / 2, rr = ring(), box = [[hcy - rr / 2, hcy + rr / 2, hero], [L(row).top, L(reel).bottom, reel], [drr ? L(drr).top : L(vids).top, L(wb).bottom, vids], [L(gv).top, L(cb).bottom, gv]];
+    const names = ['1 eye', '2 chapters+moon', '3 demo reel+elementals', '4 galaxy']; const kk = k => k;
     last = box.map(([t, b, el], k) => { const r = el.getBoundingClientRect(), sv = SV.getBoundingClientRect(), lft = k === 0 ? (r.left + r.right) / 2 - rr / 2 - sv.left : r.left - sv.left, rgt = k === 0 ? sv.left + vw - ((r.left + r.right) / 2 + rr / 2) : sv.left + vw - r.right;
       return { screen: names[k], above: +(t - (T + kk(k) * A)).toFixed(1), below: +((T + (kk(k) + 1) * A) - b).toFixed(1), left: +lft.toFixed(1), right: +rgt.toFixed(1) }; });
     
@@ -6823,13 +6828,13 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
   const boot = cv => { if (cv.__on) return; cv.__on = true; need().then(() => {
     const T3 = window.THREE, R = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setClearColor(0, 0);
     const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(14.5, 1, .1, 100);
-    const tex = new T3.TextureLoader().load('/mirror-preview/demo-reel/hive_top.jpg'); tex.anisotropy = 8;   /* the picture is the dome half only (zenith to horizon); three's half-sphere maps it whole */
+    const tex = new T3.TextureLoader().load('/mirror-preview/demo-reel/hive_top_hi.jpg'); tex.anisotropy = 16;   /* r8: the reel's own frame at full web size (2560 wide), so the dive stays crisp */   /* the picture is the dome half only (zenith to horizon); three's half-sphere maps it whole */
     const mat = new T3.MeshBasicMaterial({ map: tex, side: T3.DoubleSide, transparent: true, blending: T3.AdditiveBlending, depthWrite: false, color: new T3.Color(1.9, 1.9, 2.1) });
     const geo = new T3.SphereGeometry(1, 128, 48, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(-1, 1, 1);   /* reads the right way round from under the dome, as the audience sees it */
     scene.add(new T3.Mesh(geo, mat));
     const rim = new T3.Mesh(new T3.TorusGeometry(1.0, .0045, 6, 256), new T3.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: .75, blending: T3.AdditiveBlending, depthWrite: false })); rim.rotation.x = Math.PI / 2; scene.add(rim);
     const lab = cv.parentNode.querySelector('.ms-dr-click'), z = new T3.Vector3();
-    const fit = () => { const w = cv.clientWidth, d = cv.__suck ? Math.min(1, devicePixelRatio || 1) : Math.min(2, devicePixelRatio || 1); if (w && cv.width !== Math.round(w * d)) { R.setPixelRatio(d); R.setSize(w, w, false); } };
+    const fit = () => { const w = cv.clientWidth, d = cv.__suck ? Math.min(1.5, devicePixelRatio || 1) : Math.min(2, devicePixelRatio || 1); if (w && cv.width !== Math.round(w * d)) { R.setPixelRatio(d); R.setSize(w, w, false); } };
     const MAX = 50 * Math.PI / 180, D = 9, P = 16;   /* far away with a narrow lens: straight under, it reads like the dome master */   /* tilt from straight under (0) to 50 degrees off the vertical (Sandy's screenshot angle, never side-on), one slow breath every 16 s */
     const t0 = performance.now(); let vis = true;
     new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cv);
@@ -6863,7 +6868,7 @@ document.addEventListener('click', e => { const g = e.target.closest && e.target
   if (lab) { const r = lab.getBoundingClientRect(), txt = lab.textContent; lab.style.visibility = 'hidden';   /* the letters burst out from where they are */
     const box = document.createElement('div'); box.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:10001;pointer-events:none;display:flex;justify-content:center;align-items:center;white-space:pre;font:${getComputedStyle(lab).font};letter-spacing:${getComputedStyle(lab).letterSpacing};color:#fff;text-shadow:0 0 10px rgba(170,205,255,.9)`;
     [...txt].forEach(ch => { const s = document.createElement('span'); s.textContent = ch; s.style.display = 'inline-block'; box.appendChild(s);
-      const an = Math.random() * Math.PI * 2, d = 60 + Math.random() * 140; s.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(an) * d}px, ${Math.sin(an) * d}px) scale(${.2 + Math.random() * .5})`, opacity: 0 }], { duration: 650 + Math.random() * 350, easing: 'cubic-bezier(.12,.75,.3,1)', fill: 'forwards' }); });
+      const an = Math.random() * Math.PI * 2, d = 90 + Math.random() * 180; s.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(an) * d}px, ${Math.sin(an) * d}px) scale(${.2 + Math.random() * .5})`, opacity: 0 }], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.12,.75,.3,1)', fill: 'forwards' }); });
     document.body.appendChild(box); setTimeout(() => box.remove(), 1400); }
   const r0 = cv.getBoundingClientRect(); cv.__r0 = { left: r0.left, top: r0.top, width: r0.width }; cv.__a0 = cv.__a || 0; cv.dataset.suck = 1;
   f.style.transition = 'opacity 1.2s ease'; f.style.zIndex = '9998'; requestAnimationFrame(() => { f.style.opacity = '1'; f.style.pointerEvents = 'auto'; });   /* the page falls away to black behind the dome */
@@ -6872,6 +6877,6 @@ document.addEventListener('click', e => { const g = e.target.closest && e.target
   setTimeout(go, 2950); }, true);
 addEventListener('pageshow', e => { if (document.querySelector('canvas.ms-dr-3d[data-suck]')) { location.reload(); return; } const f = document.getElementById('ms-dr-fade'); if (f) { f.style.opacity = '0'; f.style.pointerEvents = 'none'; } });
 /* fetch the Demo Reel page ahead of time, so it opens right after the dive */
-addEventListener('load', () => setTimeout(() => { ['/mirror-preview/demo-reel/', '/mirror-preview/demo-reel/ex_intro.jpg', '/mirror-preview/demo-reel/hive_top.jpg'].forEach(h => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.appendChild(l); }); }, 2500));
+addEventListener('load', () => setTimeout(() => { ['/mirror-preview/demo-reel/', '/mirror-preview/demo-reel/ex_intro.jpg', '/mirror-preview/demo-reel/hive_top.jpg', '/mirror-preview/demo-reel/ex_d16.jpg'].forEach(h => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.appendChild(l); }); }, 2500));
 </script>
 </html>
