@@ -6630,7 +6630,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     const X = r.left + r.width / 2, Y = r.top + r.height / 2, R = r.width / 2, W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
     const cv = fwCv = document.createElement('canvas'); cv.id = 'ms-fw'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); document.body.appendChild(cv);
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, FADE = .4, BURST = .4, END = reduce ? .8 : 2.1;   /* r9d (Sandy): fast, and flows straight into the chapters page */
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, FADE = .3, BURST = 0, END = reduce ? .8 : 1.9;   /* r9e (Sandy): the burst starts on the click itself, no pause */   /* r9d (Sandy): fast, and flows straight into the chapters page */
     const cl = x => Math.max(0, Math.min(1, x)), ease = x => (x = cl(x), x * x * (3 - 2 * x));
     const K = 2.2, Dm = Math.max(Math.hypot(X, Y), Math.hypot(W - X, Y), Math.hypot(X, H - Y), Math.hypot(W - X, H - Y)), base = Dm * 1.3 * K, grav = H * .14;   /* r9 (Sandy): HUGE, it blows right off the edges of the whole window */   // drag and a slight gravity: the sparks slow, then droop
     const S = []; for (let i = 0; i < 760; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, c = Math.sqrt(1 - u * u), sp = base * (.75 + Math.random() * .25);   // a sphere of sparks, seen from the front
@@ -6642,19 +6642,19 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
       const t = (performance.now() - t0) / 1000;
       g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
       g.fillStyle = 'rgba(0,0,0,' + ease(t / FADE).toFixed(3) + ')'; g.fillRect(0, 0, W, H);   // everything else fades to black
-      const mA = reduce ? 1 - ease(t / FADE) : 1 - ease((t - BURST) / .45), sc = reduce ? 1 : 1 + .06 * ease((t - .2) / .2);
+      const mA = reduce ? 1 - ease(t / FADE) : 1 - ease((t - BURST) / .45), sc = 1;
       if (mA > 0) {   // the moon stays, swells a touch, and fades as the sparks leave it
         if (vid && vid.readyState >= 2) { g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = mA; g.beginPath(); g.arc(X, Y, R * .83 * sc, 0, 7); g.clip(); g.fillStyle = '#000'; g.fill();   // the moon fills 82% of its video
           g.globalCompositeOperation = 'lighter'; g.drawImage(vid, X - R * sc, Y - R * sc, 2 * R * sc, 2 * R * sc); g.restore(); }
         const gl = g.createRadialGradient(X, Y, R * .7 * sc, X, Y, R * 2.1 * sc); gl.addColorStop(0, 'rgba(255,246,228,' + (.22 * mA).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(255,246,228,0)');   // its glow, over the moon's edge
         g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.beginPath(); g.arc(X, Y, R * 2.1 * sc, 0, 7); g.fill(); }
       const tb = t - BURST;
-      if (!reduce && tb > 0) {
+      if (!reduce && tb >= 0) {
         g.globalCompositeOperation = 'lighter';
         const fl = 0;   /* r9d (Sandy): no white bloom at the moon, it would blind people */ if (fl > .01) { const f = g.createRadialGradient(X, Y, 0, X, Y, R * 3.2); f.addColorStop(0, 'rgba(255,226,170,' + fl.toFixed(3) + ')'); f.addColorStop(1, 'rgba(255,226,170,0)'); g.fillStyle = f; g.beginPath(); g.arc(X, Y, R * 3.2, 0, 7); g.fill(); }   // a small soft bloom at the moon, never the screen
         g.lineCap = 'round';
         for (const p of S) { if (tb > p.life) continue; const k = tb / p.life;
-          let A = cl(tb / .12) * (k < .55 ? 1 : 1 - ease((k - .55) / .45));
+          let A = cl(tb / .06) * (k < .55 ? 1 : 1 - ease((k - .55) / .45));
           if (k > .6) A *= .45 + .55 * Math.pow(.5 + .5 * Math.sin(tb * 43 + p.ph), 2);   // the crackle: they glitter as they go
           if (A < .01) continue;
           const hue = p.hue - 10 * k, lit = p.lit - 22 * k, [x, y] = at(p, tb);
