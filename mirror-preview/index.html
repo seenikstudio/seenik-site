@@ -6520,8 +6520,8 @@ html body #section-view:has(.mir-title3d):not(:has(.st-stage)) .mir-open-ph { di
   text-shadow: 0 0 10px rgba(255,248,230,.55), 0 0 22px rgba(205,222,255,.35); animation: msBeginGlow 5.2s ease-in-out infinite; padding-left: .32em;
   position: absolute; top: calc(100% + clamp(14px, 1.6vw, 24px)); left: 50%; translate: -50% 0; white-space: nowrap; }
 @keyframes msBeginGlow { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
-#section-view .ms-sky { animation: msMoonFloat 7.4s ease-in-out infinite; }   /* Sandy, Dec 19: the moon floats: a very gentle drift up and down, never a turn */
-@keyframes msMoonFloat { 0%, 100% { translate: 0 -4px; } 50% { translate: 0 4px; } }
+#section-view .ms-sky { animation: msMoonFloat 7.4s ease-in-out infinite; will-change: transform; backface-visibility: hidden; }   /* r9h (Sandy: tiny jerks): on its own GPU layer, so it glides in sub-pixel steps instead of jumping a whole pixel */   /* Sandy, Dec 19: the moon floats: a very gentle drift up and down, never a turn */
+@keyframes msMoonFloat { 0%, 100% { transform: translate3d(0, -4px, 0) rotate(.001deg); } 50% { transform: translate3d(0, 4px, 0) rotate(.001deg); } }
 @media (prefers-reduced-motion: reduce) { #section-view .ms-glow, #section-view .ms-begin, #section-view .ms-sky { animation: none; } }
 #ms-fw { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483000; display: block; background: transparent; cursor: default; }   /* r4: the moon's firework (msFirework below) */
 
