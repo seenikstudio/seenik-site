@@ -4,7 +4,7 @@
 <base href="/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
 <meta name="robots" content="noindex,nofollow">
-<script>if(/[?&]story=1/.test(location.search)){document.documentElement.className+=" story-in";setTimeout(function(){document.documentElement.classList.add("story-go")},7000);}</script>
+<script>if(/[?&]story=1/.test(location.search)){document.documentElement.className+=" story-in";if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#worlds");setTimeout(function(){document.documentElement.classList.add("story-go")},7000);}</script>
 <style>html.story-in,html.story-in body{background:#000!important}html.story-in::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;transition:opacity 1.4s ease,visibility 0s 1.4s}html.story-go::after{opacity:0;visibility:hidden}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -6170,12 +6170,12 @@ function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v
 @property --wb { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
 #section-view .wst { position: relative; width: 100%; height: 100%; box-sizing: border-box; background: #000; overflow: hidden; border-radius: 17px;
   display: grid; grid-template-rows: auto 1fr auto; --wa: 0%; --wb: 100%; padding: clamp(36px, 5vh, 60px) 0 clamp(34px, 4.5vh, 54px);
-  transition: --wa 2.4s cubic-bezier(.45,.05,.25,1), --wb 2.4s cubic-bezier(.45,.05,.25,1); }
+  transition: --wa 1.4s cubic-bezier(.45,.05,.25,1), --wb 1.4s cubic-bezier(.45,.05,.25,1); }
 #section-view .wst-top { position: relative; height: clamp(120px, 15vh, 150px); }
 #section-view .wst-c { position: absolute; inset: 0; padding: 0 4%; display: grid; align-content: center; justify-items: center; text-align: center; gap: 18px;
-  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 1.4s ease, transform 1.6s cubic-bezier(.2,.7,.2,1); }
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
 #section-view .wst:not([data-run]) .wst-c { opacity: 0 !important; transition: none !important; }
-#section-view .wst-c.on { opacity: 1; transform: none; transition-delay: 1s; }
+#section-view .wst-c.on { opacity: 1; transform: none; transition-delay: .5s; }
 #section-view .wst-h { font: 400 clamp(20px, 2vw, 30px)/1.2 var(--mono, "IBM Plex Mono", monospace); letter-spacing: .24em; text-transform: uppercase; color: #fff; text-shadow: 0 0 20px rgba(255,236,190,.3); white-space: nowrap; }
 #section-view .wst-h em { font-style: normal; font-size: .58em; letter-spacing: .44em; color: #e9cf95; vertical-align: .12em; margin-left: .3em; }
 #section-view .wst-d { font: 400 clamp(13px, 1.1vw, 16px)/1.5 var(--mono, "IBM Plex Mono", monospace); letter-spacing: .04em; color: #c9cdd6; white-space: nowrap; }
@@ -6189,7 +6189,7 @@ function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v
 #section-view .wst-tl { position: relative; margin: 0 2%; display: grid; grid-template-columns: repeat(4, 1fr); }
 #section-view .wst-line { position: absolute; left: 12.5%; right: 12.5%; top: 13px; height: 2px; background: rgba(226,191,114,.28); border-radius: 2px; }
 #section-view .wst-line i { position: absolute; left: 0; top: -1px; height: 4px; width: 0; border-radius: 3px; background: linear-gradient(90deg, rgba(226,191,114,.5), #ffe3a3);
-  box-shadow: 0 0 14px 2px rgba(226,191,114,.75); transition: width 2.4s cubic-bezier(.45,.05,.25,1); }
+  box-shadow: 0 0 14px 2px rgba(226,191,114,.75); transition: width 1.4s cubic-bezier(.45,.05,.25,1); }
 #section-view .wst-s { all: unset; cursor: pointer; position: relative; display: grid; justify-items: center; gap: 12px; padding-bottom: 4px; }
 #section-view .wst-s i { width: 28px; height: 28px; border-radius: 50%; position: relative; z-index: 1;
   background: radial-gradient(circle at 34% 30%, #fff6dc 0, #e6c27a 22%, #a27a35 58%, #4a3410 100%);
@@ -6397,7 +6397,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 
 /* The 14 Chapters story panel: whole arc, one part glows at a time with its words above; loops */
 (() => {
-  const DWELL = 10000; /* 16 counts of Bakka per part */
+  const DWELL = 3750; /* 6 counts of Bakka (96 BPM) per part: Sandy Dec 19, 4 s */
   const BAKKA = '3RY8J0TRf2lCMLHqQ7k7an';
   const R = [[0, 27], [24, 52], [49, 77], [74, 100]]; /* each part's stretch of the arc, in % (slide's 4 columns) */
   const show = (w, i) => {
