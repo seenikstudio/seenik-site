@@ -6358,6 +6358,7 @@ html body #section-view:has(.st-stage) .lz.lz-fold.lz-in { transform: none !impo
 /* r2 (Sandy): the thin line above and below goes ONLY on the Studio's top header; its spacing is set by msCentre below */
 html body #section-view .mir-sing.mir-top.st-top-desk { border-top: 1px solid rgba(255,255,255,.22) !important; border-bottom: 1px solid rgba(255,255,255,.22) !important;
   width: fit-content !important; max-width: calc(100% - 32px) !important; margin-inline: auto !important; justify-self: center !important; padding-inline: clamp(14px, 2.4vw, 40px) !important; box-sizing: border-box !important; }
+@media (max-width: 760px) { html body #section-view .mir-sing.mir-top.st-top-desk { width: calc(100% - 32px) !important; } }   /* phone: the header text sits in overlay spans, so fit-content collapsed the lines to 60 px; the lines run the text's width plus a little */
 
 /* The Mirror: the montage, 14 chapters on film strips */
 #section-view .ms-reel { width: var(--vw, 100vw); justify-self: start; margin: clamp(-130px, -11vh, -50px) 0 0 calc((100% - var(--vw, 100vw)) / 2); display: grid; gap: 18px; }
@@ -6462,10 +6463,16 @@ html body #section-view .st-pier img, html body #section-view .st-photo img { ou
   const strip = 6;   /* the film-strip edge: 6 px inside the picture's frame (see the sprockets CSS) */
   const set = (el, prop, v) => el.style.setProperty(prop, v.toFixed(1) + 'px', 'important');
   const px = (el, prop) => parseFloat(el.style.getPropertyValue(prop)) || parseFloat(getComputedStyle(el)[prop.replace(/-(\w)/g, (_, c) => c.toUpperCase())]) || 0;
+  const logoFrac = () => innerWidth <= 760 ? 1 - .123 : .858;   /* where the Seenik logo visibly ends, faint glow included: the site's own measured values (phone gap script / Oct 25 desktop centring) */
+  const topEdge = A => {   /* the lowest visible thing in the top block: the contact form, or the logo's wing if it hangs lower */
+    const fm = A.querySelector('form'); let b = vis(fm) ? box(fm).bottom : -Infinity; const lo = A.querySelector('.st-logo');
+    if (vis(lo)) { const r = lo.getBoundingClientRect(), cp = getComputedStyle(lo).clipPath, m = cp && cp.match(/inset\(([\d.]+)%\s+[\d.]+%\s+([\d.]+)%/), clip = m ? 1 - parseFloat(m[2]) / 100 : 1;
+      b = Math.max(b, r.top + (r.bottom - r.top) * Math.min(logoFrac(), clip)); }
+    return isFinite(b) ? b : box(A).bottom; };
   const studio = () => {
     const pairs = [ ['.st-top', '.st-ground', '.st-fern'], ['.st-fern', '.st-stage .st-say:not(.st-based)', '.st-photo'], ['.st-photo', '.st-based', '.st-pier'] ].map(([a, w, b]) => [SV.querySelector(a), SV.querySelector(w), SV.querySelector(b)]);
     const gaps = ([A, W, B]) => { if (!vis(A) || !vis(W) || !vis(B)) return null; const c = caps(W); if (!c) return null;
-      const ab = box(A).bottom - (A.matches('.st-top') ? 0 : strip), bt = box(B).top + strip; return { above: c.top - ab, below: bt - c.bottom }; };
+      const ab = A.matches('.st-top') ? topEdge(A) : box(A).bottom - strip, bt = box(B).top + strip; return { above: c.top - ab, below: bt - c.bottom }; };
     const ref = gaps(pairs[2]); if (!ref) return [];
     const out = [];
     pairs.forEach((pr, i) => { const g = gaps(pr); if (!g) return; out.push({ line: pr[1].textContent.trim().replace(/\s+/g, ' ').slice(0, 44), above: +g.above.toFixed(1), below: +g.below.toFixed(1), ref: i === 2 });
