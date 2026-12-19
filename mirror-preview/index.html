@@ -4288,8 +4288,8 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
     SV.addEventListener('click', e => { const t = e.target.closest('.gdot:not(.fold), .reel-txt h3'); if (!t || innerWidth > 760) return; const r = t.closest('.reel-txt'); if (!r) return; const on = r.classList.toggle('open'); const d = r.querySelector('.gdot'); if (d) d.setAttribute('aria-expanded', on); });
     const EL_V = n => `<video src="preview/space-img/el-${n === 'murmuration' ? 'murmuration-beat' : n}.mp4?v=beat" muted loop playsinline preload="auto" aria-hidden="true"></video>`;   // Nov 2: phone plays the beat too (birds video), started together by elStart   // Oct 25: the four elementals are videos
     const quads = () => SV.querySelectorAll('.fr.mir-wide:not(.mir-lined)').forEach(f => { if (f.querySelector('.el4')) return; const src = f.querySelector('img').src;   // the four elementals: one picture, shown as two rows of two
-      const X = [25, 1179, 409, 792];   // top: murmurations, kaleidoscope; bottom: cymatics, fractals — the pictures tell it, no names   // each picture's square inside the 1540 x 462 image (333 px), without the label strip
-      const VN = ['murmuration', 'kaleidoscope', 'cymatics', 'fractal'];
+      const X = [25, 409, 792, 1179];   // r4 Dec 19 (Sandy): top: murmurations, cymatics; bottom: fractals, kaleidoscopes (as on desktop) — the pictures tell it, no names   // each picture's square inside the 1540 x 462 image (333 px), without the label strip
+      const VN = ['murmuration', 'cymatics', 'fractal', 'kaleidoscope'];
       f.insertAdjacentHTML('beforeend', `<span class="el4">${X.map((x, k) => `<i style="background-image:url('${src}');background-position:${(x / (1540 - 333) * 100).toFixed(3)}% ${(89 / (462 - 333) * 100).toFixed(3)}%">${EL_V(VN[k])}</i>`).join('')}</span>`); });
     const caps = () => SV.querySelectorAll('.mir-thru .mir-small, .st-say .mir-big, .st-based .mir-big, .mir-wind .mir-big, .mir-close .mir-big, .mir-top .mir-big, .mir-top .mir-small, .st-ground .mir-big, .mir-first .mir-big, .mir-first .mir-small').forEach(el => { if (el.classList.contains('evcap')) return;
       const t = el.textContent.replace(/\s+/g, ' ').trim(); el.innerHTML = `<span class="dk">${el.innerHTML}</span>` + (t.length <= 30 || el.closest('.mir-top:not(.st-top-say)') || el.matches('.mir-first .mir-big') ? `<span class="ev-ph one">${t}</span>` : (() => { const w = t.split(' '); let best = null; for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), d = Math.abs(a.length - b.length); if (!best || d < best[0]) best = [d, a, b]; } return `<span class="ev-ph">${best[1]}</span><span class="ev-ph">${best[2]}</span>`; })()); el.classList.add('evcap'); });
@@ -4697,7 +4697,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
     let fly = null, ov = null, og = null, calmT = -1e9, edge = 1;   // edge: just below the thin line along the top of the eye; nothing is ever drawn above it   // the hand-off from the opening: its pieces travel on a screen overlay until they land
     const near = (x, y, r = 30) => { let best = null, bd = r; for (const p of pts) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } } return best; };
     const measure = () => {   // the canvas runs from the top of the eye to the bottom of the first statement
-      const st = cv.parentElement, hero = st.querySelector('.mir-hero'), first = SV.querySelector('.mir-first'), sr = st.getBoundingClientRect();
+      const st = cv.parentElement, hero = st.querySelector('.mir-hero'), first = (f => f && f.getClientRects().length ? f : null)(SV.querySelector('.mir-first')), sr = st.getBoundingClientRect();   /* r4: only while it shows */
       W = sr.width; HH = hero.getBoundingClientRect().height; H = first ? first.getBoundingClientRect().bottom - sr.top : HH; edge = hero.getBoundingClientRect().top - sr.top + 1;
       const dpr = Math.min(2, devicePixelRatio || 1); cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
       boxes = first ? [...first.querySelectorAll('p')].map(el => { const r = el.getBoundingClientRect(), x0 = r.left + (r.width - Math.min(r.width, el.scrollWidth)) / 2;
@@ -6502,9 +6502,7 @@ html body #section-view:has(.mir-title3d):not(:has(.st-stage)) .mir-open-ph { di
 #section-view .ms-sky { animation: msMoonFloat 7.4s ease-in-out infinite; }   /* Sandy, Dec 19: the moon floats: a very gentle drift up and down, never a turn */
 @keyframes msMoonFloat { 0%, 100% { translate: 0 -4px; } 50% { translate: 0 4px; } }
 @media (prefers-reduced-motion: reduce) { #section-view .ms-glow, #section-view .ms-begin, #section-view .ms-sky { animation: none; } }
-#ms-burst { position: fixed; z-index: 99999; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, #fff 0, rgba(225,236,255,.95) 30%, rgba(150,185,255,.55) 58%, rgba(10,14,30,.98) 74%, #000 100%);
-  transform: scale(.2); opacity: 1; transition: transform .8s cubic-bezier(.5,0,.3,1), opacity .7s ease; }
+#ms-fw { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483000; display: block; background: transparent; cursor: default; }   /* r4: the moon's firework (msFirework below) */
 
 /* The Studio: film-strip edges on the pictures; no feathered edge */
 html body #section-view .st-stage .st-fern, html body #section-view .st-photo, html body #section-view .st-pier {
@@ -6520,6 +6518,29 @@ html body #section-view .st-stage .st-fern::after, html body #section-view .st-p
 html body #section-view .st-photo > canvas, html body #section-view .st-pier > canvas { top: 30px !important; bottom: auto !important; height: calc(100% - 60px) !important; }
 html body #section-view .st-stage .mir-sing.st-say:not(.st-based) { translate: none !important; margin-top: 0 !important; padding-top: clamp(50px, 8vh, 110px) !important; margin-bottom: clamp(50px, 8vh, 100px) !important; }   /* the words float in the space between the pictures */
 html body #section-view .st-pier img, html body #section-view .st-photo img { outline: 0 !important; -webkit-mask: none !important; mask: none !important; }
+/* r4 Dec 19 (Sandy): "Every visual flows from the music" is gone (kept in the code, hidden) */
+html body #section-view:has(.mir-title3d):not(:has(.st-stage)) .mir-sing.mir-first { display: none !important; }
+/* r4 Dec 19 (Sandy): The Mirror, desktop, is FOUR screens; each fills the window under the menu bar, its content centred (msScreens below sets the sizes) */
+#section-view.ms-screens .sv-body { row-gap: 0 !important; }
+html body #section-view.ms-screens .mir-stage .mir-hero { --hw: var(--ms-hw, calc(100vw + 150px)); }   /* the eye, sized so its outer circle fits the screen */
+/* screen 3: the four elementals as two rows of two perfect squares, each name above its picture: Murmurations, Cymatics / Fractals, Kaleidoscopes */
+html body #section-view.ms-screens .fr.mir-wide:not(.mir-lined) { aspect-ratio: auto !important; height: auto !important; width: auto !important; max-width: none !important; justify-self: center !important;
+  margin-left: auto !important; margin-right: auto !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; -webkit-mask: none !important; mask: none !important; cursor: default; }
+html body #section-view.ms-screens .fr.mir-wide:not(.mir-lined) > img, html body #section-view.ms-screens .el-names,
+html body #section-view.ms-screens .fr.mir-wide:not(.mir-lined)::before, html body #section-view.ms-screens .fr.mir-wide:not(.mir-lined)::after { display: none !important; }
+html body #section-view.ms-screens .el-vids { position: static !important; inset: auto !important; display: grid !important; grid-template-columns: repeat(2, var(--ms-sq, 260px)); column-gap: var(--ms-cg, 24px); justify-content: center; }
+html body #section-view.ms-screens .el-vids video { position: static !important; left: auto !important; top: auto !important; width: var(--ms-sq, 260px) !important; height: var(--ms-sq, 260px) !important; }
+html body #section-view.ms-screens .el-vids video:nth-of-type(1) { grid-area: 2 / 1; }
+html body #section-view.ms-screens .el-vids video:nth-of-type(2) { grid-area: 2 / 2; }
+html body #section-view.ms-screens .el-vids video:nth-of-type(3) { grid-area: 4 / 1; }
+html body #section-view.ms-screens .el-vids video:nth-of-type(4) { grid-area: 4 / 2; }
+.ms-el-lab { display: none; }
+html body #section-view.ms-screens .ms-el-lab { display: block; font: 300 clamp(11px, .85vw, 16px)/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .38em; padding-left: .38em; text-transform: uppercase;
+  color: rgba(242,244,247,.6); text-shadow: 0 1px 8px rgba(0,0,0,.8); text-align: center; white-space: nowrap; margin-bottom: var(--ms-lg, 12px); }   /* the same quiet names as before */
+html body #section-view.ms-screens .ms-el-lab.l1 { grid-area: 1 / 1; }
+html body #section-view.ms-screens .ms-el-lab.l2 { grid-area: 1 / 2; }
+html body #section-view.ms-screens .ms-el-lab.l3 { grid-area: 3 / 1; margin-top: var(--ms-rg, 20px); }
+html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 3 / 2; margin-top: var(--ms-rg, 20px); }
 @media (max-width: 760px) {
   #section-view .ms-reel { width: 100%; margin-left: 0; }
   #section-view .ms-row { flex-wrap: wrap !important; gap: 14px 10px !important; justify-content: center !important; }
@@ -6542,14 +6563,52 @@ html body #section-view .st-pier img, html body #section-view .st-photo img { ou
     document.querySelectorAll('#section-view .ms-pic video:not([data-vio])').forEach(v => { v.dataset.vio = 1; vio.observe(v); });
   };
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); scan();
-  /* the moon (or its words): a glow expands from the moon to fill the screen, then the chapters page opens on its story panel (#wstory, the top of the worlds page) */
+  /* r4 Dec 19 (Sandy): clicking the moon (or its words): everything else fades to black, the moon bursts into ONE big firework of warm gold and white
+     sparks that fly out in a sphere, droop a little and glitter as they fade; then, on pure black, the chapters page opens on its story panel.
+     Never a white flash or a full-screen fill: sparks, not a wash. Nothing turns. Reduced motion: a plain fade to black. */
+  const STORY = '/worlds-preview/?story=1';
+  let going = false, fwCv = null;
+  addEventListener('pageshow', () => { if (fwCv) { fwCv.remove(); fwCv = null; } going = false; document.documentElement.style.background = ''; document.body.style.background = ''; });   // coming back: the page is whole again
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('.ms-moon-go'); if (!b) return; e.preventDefault(); e.stopPropagation();
-    const m = document.querySelector('#section-view .ms-sky') || b, r = m.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-    const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 2 / 40 * 1.1;
-    const o = document.createElement('div'); o.id = 'ms-burst'; o.style.left = x + 'px'; o.style.top = y + 'px'; document.body.appendChild(o);
-    requestAnimationFrame(() => requestAnimationFrame(() => { o.style.transform = 'scale(' + far.toFixed(1) + ')'; }));
-    setTimeout(() => { location.href = '/worlds-preview/?story=1'; }, 820);
+    const b = e.target.closest && e.target.closest('.ms-moon-go'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (going) return; going = true;
+    const sky = document.querySelector('#section-view .ms-sky'), vid = sky && sky.querySelector('video'), r = (sky || b).getBoundingClientRect();
+    const X = r.left + r.width / 2, Y = r.top + r.height / 2, R = r.width / 2, W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    const cv = fwCv = document.createElement('canvas'); cv.id = 'ms-fw'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); document.body.appendChild(cv);
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, FADE = .6, BURST = .62, END = reduce ? .8 : 2.4;
+    const cl = x => Math.max(0, Math.min(1, x)), ease = x => (x = cl(x), x * x * (3 - 2 * x));
+    const K = 2.2, base = Math.min(W, H) * .42 * K, grav = H * .1;   // drag and a slight gravity: the sparks slow, then droop
+    const S = []; for (let i = 0; i < 420; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, c = Math.sqrt(1 - u * u), sp = base * (.8 + Math.random() * .2);   // a sphere of sparks, seen from the front
+      S.push({ vx: Math.cos(a) * c * sp, vy: Math.sin(a) * c * sp, life: 1.3 + Math.random() * .5, hue: 38 + Math.random() * 14, lit: 64 + Math.random() * 28, w: 1 + Math.random() * .8, ph: Math.random() * 99 }); }
+    const at = (p, t) => { const f = (1 - Math.exp(-K * t)) / K; return [X + p.vx * f, Y + (p.vy + grav / K) * f - grav * t / K]; };
+    const t0 = performance.now(); let left = false;
+    const leave = () => { left = true; document.documentElement.style.background = '#000'; document.body.style.background = '#000'; if (!window.__msStay) location.href = STORY; };   // black first, so no white frame shows
+    (function frame() {
+      const t = (performance.now() - t0) / 1000;
+      g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+      g.fillStyle = 'rgba(0,0,0,' + ease(t / FADE).toFixed(3) + ')'; g.fillRect(0, 0, W, H);   // everything else fades to black
+      const mA = reduce ? 1 - ease(t / FADE) : 1 - ease((t - BURST) / .45), sc = reduce ? 1 : 1 + .06 * ease((t - .35) / .27);
+      if (mA > 0) {   // the moon stays, swells a touch, and fades as the sparks leave it
+        if (vid && vid.readyState >= 2) { g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = mA; g.beginPath(); g.arc(X, Y, R * .83 * sc, 0, 7); g.clip(); g.fillStyle = '#000'; g.fill();   // the moon fills 82% of its video
+          g.globalCompositeOperation = 'lighter'; g.drawImage(vid, X - R * sc, Y - R * sc, 2 * R * sc, 2 * R * sc); g.restore(); }
+        const gl = g.createRadialGradient(X, Y, R * .7 * sc, X, Y, R * 2.1 * sc); gl.addColorStop(0, 'rgba(255,246,228,' + (.22 * mA).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(255,246,228,0)');   // its glow, over the moon's edge
+        g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.beginPath(); g.arc(X, Y, R * 2.1 * sc, 0, 7); g.fill(); }
+      const tb = t - BURST;
+      if (!reduce && tb > 0) {
+        g.globalCompositeOperation = 'lighter';
+        const fl = Math.exp(-tb / .18) * .45; if (fl > .01) { const f = g.createRadialGradient(X, Y, 0, X, Y, R * 1.7); f.addColorStop(0, 'rgba(255,236,200,' + fl.toFixed(3) + ')'); f.addColorStop(1, 'rgba(255,236,200,0)'); g.fillStyle = f; g.beginPath(); g.arc(X, Y, R * 1.7, 0, 7); g.fill(); }   // a small soft bloom at the moon, never the screen
+        g.lineCap = 'round';
+        for (const p of S) { if (tb > p.life) continue; const k = tb / p.life;
+          let A = cl(tb / .05) * (k < .55 ? 1 : 1 - ease((k - .55) / .45));
+          if (k > .6) A *= .45 + .55 * Math.pow(.5 + .5 * Math.sin(tb * 43 + p.ph), 2);   // the crackle: they glitter as they go
+          if (A < .01) continue;
+          const hue = p.hue - 10 * k, lit = p.lit - 22 * k, [x, y] = at(p, tb);
+          let px = x, py = y; for (let j = 1; j <= 6; j++) { const tt = Math.max(0, tb - j * .035), [qx, qy] = at(p, tt);   // the fading trail
+            g.strokeStyle = 'hsla(' + hue + ',100%,' + lit + '%,' + (A * .55 * (1 - j / 7)).toFixed(3) + ')'; g.lineWidth = p.w; g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke(); px = qx; py = qy; }
+          g.fillStyle = 'hsla(' + hue + ',100%,' + Math.min(96, lit + 12) + '%,' + A.toFixed(3) + ')'; g.beginPath(); g.arc(x, y, p.w * 1.1, 0, 7); g.fill(); } }
+      if (t >= END) { if (!left) { g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); leave(); } return; }
+      requestAnimationFrame(frame);
+    })();
   }, true);
 })();
 </script>
@@ -6625,9 +6684,64 @@ html body #section-view .st-pier img, html body #section-view .st-photo img { ou
     sts.forEach(x => { x.w.style.setProperty('position', 'relative', 'important'); const cur = parseFloat(x.w.style.getPropertyValue('top')) || 0; if (Math.abs(cur - x.off) > .5) set(x.w, 'top', x.off);
       if (x.A != null) out.push({ line: x.w.textContent.trim().replace(/\s+/g, ' ').slice(0, 44), above: +((x.t + x.off) - x.A).toFixed(1), below: +(x.B - (x.b + x.off)).toFixed(1) }); });
     return out; };
-  const run = () => { if (!SV.classList.contains('on')) return []; return SV.querySelector('.st-stage') ? studio() : SV.querySelector('.mir-stage') ? mirror() : []; };
+  const run = () => { if (!SV.classList.contains('on')) return []; return SV.querySelector('.st-stage') ? studio() : SV.querySelector('.mir-stage') ? (innerWidth > 760 ? [] : mirror()) : []; };   /* r4: desktop Mirror = msScreens */
   window.__msMeasure = run;
   setInterval(run, 300); addEventListener('resize', run);
+})();
+</script>
+<script>
+/* r4 Dec 19 (Sandy): The Mirror on desktop is FOUR screens. Each one fills the window under the menu bar exactly, with its content centred both ways
+   and scaled down to fit a short window: 1) the Mirror eye with its title, 2) 14 CHAPTERS + the moon + "begin here" over the two film strips of 7,
+   3) EXPERIENCE THE POWER OF THE ELEMENTAL FORCES over the four elementals in two rows of two squares, 4) the galaxy with its line.
+   Screen n sits exactly one window-height (minus the menu bar) below screen n-1. Phones scroll as before. window.__msScreens() reports the fit. */
+(() => {
+  const SV = document.getElementById('section-view'); if (!SV) return;
+  const PROPS = ['margin-top', 'margin-bottom', 'margin-left', 'margin-right', 'width', 'justify-self', 'top'];
+  let touched = new Set(), last = null;
+  const set = (el, p, v) => { const val = typeof v === 'number' ? v.toFixed(1) + 'px' : v; if (el.style.getPropertyValue(p) !== val) el.style.setProperty(p, val, 'important'); touched.add(el); };
+  const num = (el, p) => { const v = parseFloat(el.style.getPropertyValue(p)); return isNaN(v) ? parseFloat(getComputedStyle(el).getPropertyValue(p)) || 0 : v; };
+  const L = el => { let y = 0; for (let e = el; e && e !== SV; e = e.offsetParent) y += e.offsetTop; return { top: y, bottom: y + el.offsetHeight }; };   // layout position: entrances (scale) never move it
+  const off = () => { if (!SV.classList.contains('ms-screens')) return; SV.classList.remove('ms-screens'); SV.style.removeProperty('--ms-hw'); touched.forEach(el => PROPS.forEach(p => el.style.removeProperty(p))); touched = new Set(); };
+  const run = () => {
+    const q = s => SV.querySelector(s);
+    if (!(SV.classList.contains('on') && innerWidth > 760 && q('.mir-stage') && !q('.st-stage'))) { off(); return null; }
+    const stage = q('.mir-stage'), hero = q('.mir-hero'), moon = q('.ms-moon-sec'), row = q('.ms-moon-row'), reel = q('.ms-reel'), wind = q('.mir-sing.mir-wind'), fr = q('.fr.mir-wide:not(.mir-lined)'),
+      vids = fr && fr.querySelector('.el-vids'), close = q('.mir-sing.mir-close'), gal = q('.mir-galaxy'), gv = gal && gal.querySelector('video');
+    if (!hero || !row || !reel || !wind || !vids || !close || !gv) return null;
+    SV.classList.add('ms-screens');
+    if (!vids.querySelector('.ms-el-lab')) vids.insertAdjacentHTML('afterbegin', ['Murmurations', 'Cymatics', 'Fractals', 'Kaleidoscopes'].map((t, i) => `<b class="ms-el-lab l${i + 1}">${t}</b>`).join(''));
+    const bar = document.querySelector('.chrome .top'), T = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0, A = innerHeight - T, U = A * .9, G = Math.max(22, Math.min(60, A * .045)), vw = SV.clientWidth;
+    [wind, close].forEach(w => set(w, 'top', 0));
+    /* 1: the eye's outer circle (1544/2400 of its picture) fills 90% of the screen's height */
+    const pic = hero.querySelector('.mir-par img'), ring = () => (pic ? pic.offsetWidth : hero.offsetWidth * 1.05) * 1544 / 2400;
+    const hw = Math.min(vw + 150, U / (ring() / hero.offsetWidth)); if (Math.abs(hw - hero.offsetWidth) > 1) SV.style.setProperty('--ms-hw', hw.toFixed(1) + 'px');
+    /* 2: the strips narrow until 14 CHAPTERS, the moon and both strips fit (their height follows their width) */
+    set(reel, 'justify-self', 'center'); set(reel, 'margin-left', 0); set(reel, 'margin-right', 0); set(moon, 'margin-bottom', 0);
+    for (let i = 0; i < 4; i++) { const h2 = L(reel).bottom - L(row).top, w = reel.offsetWidth, want = Math.max(vw * .4, Math.min(vw, w * (1 + (U - h2) / reel.offsetHeight))); if (Math.abs(want - w) < 1) break; set(reel, 'width', want); }
+    const gap = (a, b, el, d0) => { const d = d0 - (L(b).top - L(a).bottom); if (Math.abs(d) > .5) set(el, 'margin-top', num(el, 'margin-top') + d); };
+    gap(row, reel, reel, G * .8);
+    /* 3: the squares as big as fits under the line (never wider than the strips) */
+    const wb = wind.querySelector('.mir-big') || wind, lab = vids.querySelector('.ms-el-lab'), lh = lab.offsetHeight, lg = Math.round(lh * .8), rg = Math.round(G * .7), cg = Math.round(G * .7);
+    const sq = Math.floor(Math.max(80, Math.min((U - (L(wb).bottom - L(wb).top) - G - 2 * (lh + lg) - rg) / 2, (reel.offsetWidth - cg) / 2)));
+    [['--ms-sq', sq], ['--ms-lg', lg], ['--ms-rg', rg], ['--ms-cg', cg]].forEach(([k, v]) => { if (SV.style.getPropertyValue(k) !== v + 'px') SV.style.setProperty(k, v + 'px'); });
+    gap(wb, vids, fr, G);
+    /* 4: the galaxy as wide as fits under its line */
+    const cb = close.querySelector('.mir-big') || close;
+    set(gal, 'width', Math.min(vw, (U - (L(cb).bottom - L(cb).top) - G) * 16 / 9)); set(gal, 'justify-self', 'center'); set(gal, 'margin-left', 0); set(gal, 'margin-right', 0);
+    gap(cb, gv, gal, G);
+    /* each screen's content centred in its own window-height, top to bottom */
+    const groups = [[stage, hero, hero], [moon, row, reel], [wind, wb, vids], [close, cb, gv]];
+    groups.forEach(([first, a, b], k) => { const t = L(a).top, want = T + k * A + (A - (L(b).bottom - t)) / 2, d = want - t; if (Math.abs(d) > .5) set(first, 'margin-top', num(first, 'margin-top') + d); });
+    set(gal, 'margin-bottom', Math.max(0, T + 4 * A - L(gal).bottom));   // room to scroll the last screen fully into place
+    /* the report: each content box against its screen (above / below / left / right, px) */
+    const hc = L(hero), hcy = (hc.top + hc.bottom) / 2, rr = ring(), box = [[hcy - rr / 2, hcy + rr / 2, hero], [L(row).top, L(reel).bottom, reel], [L(wb).top, L(vids).bottom, vids], [L(cb).top, L(gv).bottom, gv]];
+    const names = ['1 eye', '2 chapters+moon', '3 elementals', '4 galaxy'];
+    last = box.map(([t, b, el], k) => { const r = el.getBoundingClientRect(), sv = SV.getBoundingClientRect(), lft = k === 0 ? (r.left + r.right) / 2 - rr / 2 - sv.left : r.left - sv.left, rgt = k === 0 ? sv.left + vw - ((r.left + r.right) / 2 + rr / 2) : sv.left + vw - r.right;
+      return { screen: names[k], above: +(t - (T + k * A)).toFixed(1), below: +((T + (k + 1) * A) - b).toFixed(1), left: +lft.toFixed(1), right: +rgt.toFixed(1) }; });
+    last.extra = { T: +T.toFixed(1), A: +A.toFixed(1), sq, reelW: +reel.offsetWidth.toFixed(1), galW: +gal.offsetWidth.toFixed(1), gridW: +vids.offsetWidth.toFixed(1) };
+    return last; };
+  window.__msScreens = () => (run(), last);
+  setInterval(run, 250); addEventListener('resize', run);
 })();
 </script>
 </html>
