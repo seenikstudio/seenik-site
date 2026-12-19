@@ -6586,6 +6586,8 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 1 / 4; }
      sparks that fly out in a sphere, droop a little and glitter as they fade; then, on pure black, the chapters page opens on its story panel.
      Never a white flash or a full-screen fill: sparks, not a wash. Nothing turns. Reduced motion: a plain fade to black. */
   const STORY = '/worlds-preview/chapters.html?story=1#worlds';
+  /* Dec 19: fetch the chapters page ahead of time, so it opens right after the firework */
+  addEventListener('load', () => setTimeout(() => { ['/worlds-preview/chapters.html?story=1', '/worlds-preview/arc_band_full.jpg'].forEach(h => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.appendChild(l); }); }, 1500));
   let going = false, fwCv = null;
   addEventListener('pageshow', () => { if (fwCv) { fwCv.remove(); fwCv = null; } going = false; document.documentElement.style.background = ''; document.body.style.background = ''; });   // coming back: the page is whole again
   document.addEventListener('click', e => {
@@ -6601,7 +6603,7 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 1 / 4; }
       S.push({ vx: Math.cos(a) * c * sp, vy: Math.sin(a) * c * sp, life: 1.3 + Math.random() * .5, hue: 38 + Math.random() * 14, lit: 64 + Math.random() * 28, w: 1 + Math.random() * .8, ph: Math.random() * 99 }); }
     const at = (p, t) => { const f = (1 - Math.exp(-K * t)) / K; return [X + p.vx * f, Y + (p.vy + grav / K) * f - grav * t / K]; };
     const t0 = performance.now(); let left = false;
-    const leave = () => { left = true; document.documentElement.style.background = '#000'; document.body.style.background = '#000'; if (!window.__msStay) location.href = STORY; };   // black first, so no white frame shows
+    let navd = false; const leave = () => { left = true; document.documentElement.style.background = '#000'; document.body.style.background = '#000'; if (!navd && !window.__msStay) location.href = STORY; navd = true; };   // black first, so no white frame shows
     (function frame() {
       const t = (performance.now() - t0) / 1000;
       g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
@@ -6625,6 +6627,7 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 1 / 4; }
           let px = x, py = y; for (let j = 1; j <= 6; j++) { const tt = Math.max(0, tb - j * .035), [qx, qy] = at(p, tt);   // the fading trail
             g.strokeStyle = 'hsla(' + hue + ',100%,' + lit + '%,' + (A * .55 * (1 - j / 7)).toFixed(3) + ')'; g.lineWidth = p.w; g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke(); px = qx; py = qy; }
           g.fillStyle = 'hsla(' + hue + ',100%,' + Math.min(96, lit + 12) + '%,' + A.toFixed(3) + ')'; g.beginPath(); g.arc(x, y, p.w * 1.1, 0, 7); g.fill(); } }
+      if (!navd && t >= END - 1.1) { navd = true; if (!window.__msStay) location.href = STORY; }   // Dec 19 (Sandy: the page took too long to open): start loading the chapters page while the sparks still fade
       if (t >= END) { if (!left) { g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); leave(); } return; }
       requestAnimationFrame(frame);
     })();
