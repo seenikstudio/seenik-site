@@ -252,7 +252,7 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   if (!T3) return;
   const R = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setClearColor(0, 0);
   const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(40, 1, .01, 100);
-  const still = new T3.TextureLoader().load('/mirror-preview/demo-reel/hive_top.jpg');   /* before play: the reel's opening hive */
+  const still = new T3.TextureLoader().load('/mirror-preview/demo-reel/hive_top_clean.jpg');   /* before play: the reel's opening hive */
   const vt = new T3.VideoTexture(v); vt.minFilter = T3.LinearFilter; vt.magFilter = T3.LinearFilter;
   const mat = new T3.MeshBasicMaterial({ map: still, side: T3.DoubleSide });
   const geo = new T3.SphereGeometry(1, 192, 96, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(-1, 1, 1);   /* reads the right way round from inside */

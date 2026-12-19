@@ -6839,7 +6839,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
   const boot = cv => { if (cv.__on) return; cv.__on = true; need().then(() => {
     const T3 = window.THREE, R = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setClearColor(0, 0);
     const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(14.5, 1, .1, 100);
-    const tex = new T3.TextureLoader().load('/mirror-preview/demo-reel/hive_top_hi.jpg'); tex.anisotropy = 16;   /* r8: the reel's own frame at full web size (2560 wide), so the dive stays crisp */   /* the picture is the dome half only (zenith to horizon); three's half-sphere maps it whole */
+    const tex = new T3.TextureLoader().load('/mirror-preview/demo-reel/hive_top_hi_clean.jpg'); tex.anisotropy = 16;   /* r8: the reel's own frame at full web size (2560 wide), so the dive stays crisp */   /* the picture is the dome half only (zenith to horizon); three's half-sphere maps it whole */
     const mat = new T3.MeshBasicMaterial({ map: tex, side: T3.DoubleSide, transparent: true, blending: T3.AdditiveBlending, depthWrite: false, color: new T3.Color(1.9, 1.9, 2.1) });
     const geo = new T3.SphereGeometry(1, 128, 48, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(-1, 1, 1);   /* reads the right way round from under the dome, as the audience sees it */
     scene.add(new T3.Mesh(geo, mat));
