@@ -6566,7 +6566,7 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 3 / 2; margin-top:
   /* r4 Dec 19 (Sandy): clicking the moon (or its words): everything else fades to black, the moon bursts into ONE big firework of warm gold and white
      sparks that fly out in a sphere, droop a little and glitter as they fade; then, on pure black, the chapters page opens on its story panel.
      Never a white flash or a full-screen fill: sparks, not a wash. Nothing turns. Reduced motion: a plain fade to black. */
-  const STORY = '/worlds-preview/?story=1';
+  const STORY = '/worlds-preview/chapters.html?story=1#worlds';
   let going = false, fwCv = null;
   addEventListener('pageshow', () => { if (fwCv) { fwCv.remove(); fwCv = null; } going = false; document.documentElement.style.background = ''; document.body.style.background = ''; });   // coming back: the page is whole again
   document.addEventListener('click', e => {
