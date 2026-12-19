@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The Mirror · Demo Reel · Seenik</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Dec 19 (Sandy): The Mirror demo reel on its own page, opened from the dome under 14 Chapters on the Mirror page.
+   Slide 1: a big dome viewer of the locked r7 reel (play, drag to tilt and look, go inside), how to watch beside it, the music credit (not licensed) and a Spotify link.
+   Slide 2 (scroll down): the short clip Sandy filmed on her phone at the H.R. MacMillan Space Centre, shown inside a phone. Nothing on this page turns by itself. */
+:root { --fg: #f4f6fb; --muted: rgba(244,246,251,.62); --line: rgba(244,246,251,.14); }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body { margin: 0; background: #000; color: var(--fg); }
+body { font-family: 'Ubuntu', system-ui, sans-serif; overflow-x: hidden; opacity: 0; animation: dIn 1.2s ease .1s forwards; }
+@keyframes dIn { to { opacity: 1; } }
+#stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+.back { position: fixed; top: 22px; left: 26px; z-index: 5; font: 400 11px/1 'IBM Plex Mono', monospace; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--fg); }
+section { position: relative; z-index: 1; min-height: 100vh; display: grid; place-items: center; padding: clamp(56px, 7vh, 80px) 24px clamp(30px, 5vh, 60px); }
+.slide { width: min(1320px, 100%); display: grid; justify-items: center; gap: clamp(14px, 2.2vh, 24px); }
+.head { display: grid; justify-items: center; gap: 10px; }
+.kick { font: 300 clamp(11px, .9vw, 14px)/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .38em; padding-left: .38em; text-transform: uppercase; color: var(--muted); }
+h1, h2 { margin: 0; font: 400 clamp(28px, 3.4vw, 58px)/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .041em; text-transform: uppercase; text-shadow: 0 0 22px rgba(205,222,255,.28), 0 2px 14px rgba(0,0,0,.7); }
+/* the film strip around each slide, like the 14 Chapters slides */
+.fs { width: 100%; display: grid; gap: 0; }
+.sprockets { height: 22px; background: repeating-linear-gradient(90deg, transparent 0 18px, rgba(255,255,255,.13) 18px 34px, transparent 34px 52px) center / 100% 12px no-repeat; }
+.panel { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 300px); background: rgba(4,6,12,.72); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; }
+/* slide 1: the dome viewer + how to watch */
+.viewer { display: grid; grid-template-columns: minmax(0, 1fr) clamp(230px, 24%, 320px); }
+.gl { position: relative; min-width: 0; cursor: grab; touch-action: none; }
+.gl:active { cursor: grabbing; }
+.gl canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.big { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; translate: -50% -50%; border: 0; padding: 0; background: none; cursor: pointer; transition: opacity .5s, scale .4s; z-index: 2; }
+.big svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }
+.big:hover { scale: 1.06; }
+.viewer.on .big { opacity: 0; pointer-events: none; }
+.how { border-left: 1px solid var(--line); padding: clamp(18px, 2.6vw, 34px); display: flex; flex-direction: column; justify-content: center; gap: clamp(14px, 2vh, 22px); }
+.how h3 { margin: 0; font: 400 13px/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .3em; text-transform: uppercase; color: var(--fg); }
+.how ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; counter-reset: s; }
+.how li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; gap: 8px; font: 400 13px/1.5 'IBM Plex Mono', monospace; color: var(--muted); }
+.how li::before { content: counter(s, decimal-leading-zero); color: var(--fg); }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+.ctl button { font: 400 11px/1 'IBM Plex Mono', monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--fg); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 10px 14px; cursor: pointer; }
+.ctl button:hover, .ctl button[aria-pressed="true"] { background: rgba(255,255,255,.16); }
+.bar { height: 16px; display: grid; align-items: center; cursor: pointer; }
+.bar i { display: block; height: 2px; background: rgba(255,255,255,.16); position: relative; }
+.bar b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(244,246,251,.85); }
+.time { font: 400 11px/1 'IBM Plex Mono', monospace; color: var(--muted); letter-spacing: .08em; }
+.credit { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px 28px; max-width: 980px; text-align: center; }
+.credit p { margin: 0; font: 400 13px/1.6 'IBM Plex Mono', monospace; letter-spacing: .03em; color: var(--muted); }
+.credit p strong { color: var(--fg); font-weight: 400; }
+/* Spotify: opens the track in Spotify (the app if it's installed), so the artist gets the listen */
+.sp { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; }
+.sp .pill { display: inline-flex; align-items: center; gap: 12px; background: #282828; border-radius: 12px; padding: 8px 16px 8px 8px; transition: background .3s; }
+.sp:hover .pill { background: #333; }
+.sp .cv { width: 48px; height: 48px; border-radius: 6px; background: #111; object-fit: cover; display: block; }
+.sp .tx { display: grid; gap: 3px; text-align: left; font-family: 'Figtree', system-ui, sans-serif; }
+.sp .tx b { font-size: 15px; font-weight: 700; }
+.sp .tx small { font-size: 13px; color: #b3b3b3; }
+.sp svg { width: 48px; height: 48px; display: block; }
+.down { all: unset; cursor: pointer; font: 300 12px/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .32em; padding-left: .32em; text-transform: lowercase; color: rgba(244,246,251,.8); display: grid; justify-items: center; gap: 8px; }
+.down::after { content: ""; width: 10px; height: 10px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; rotate: 45deg; animation: dn 2.4s ease-in-out infinite; }
+@keyframes dn { 0%, 100% { translate: 0 -2px; opacity: .5; } 50% { translate: 0 3px; opacity: 1; } }
+/* slide 2: the phone */
+.phone-panel { display: grid; place-items: center; padding: clamp(18px, 3vh, 36px); }
+.phone { position: relative; height: 100%; max-width: 100%; aspect-ratio: 2336 / 1080; border-radius: 6% / 13%; background: #0b0b0d; padding: 1.4% 3.2%; box-shadow: 0 0 0 1.5px #2b2c31, 0 0 0 3px #111, 0 30px 80px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.06); }
+.phone::before { content: ""; position: absolute; left: 1.15%; top: 50%; width: .9%; aspect-ratio: 1; border-radius: 50%; translate: 0 -50%; background: radial-gradient(circle at 40% 40%, #2a3040, #07080b 70%); }   /* the camera hole */
+.phone::after { content: ""; position: absolute; right: -0.45%; top: 26%; width: .45%; height: 14%; border-radius: 0 3px 3px 0; background: #1d1e22; }   /* a side button */
+.phone .scr { position: relative; width: 100%; height: 100%; border-radius: 2.2% / 4.8%; overflow: hidden; background: #000; cursor: pointer; }
+.phone video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.phone .big { width: 76px; height: 76px; }
+.phone.on .big { opacity: 0; pointer-events: none; }
+.cap { margin: 0; max-width: 760px; text-align: center; font: 400 14px/1.7 'IBM Plex Mono', monospace; letter-spacing: .03em; color: var(--muted); }
+.cap strong { color: var(--fg); font-weight: 400; }
+.in { opacity: 0; scale: .94; transition: opacity 1.4s ease, scale 1.6s cubic-bezier(.2,.7,.2,1); }
+.in.ms-in { opacity: 1; scale: 1; }   /* each slide expands in slowly as it comes into view */
+@media (max-width: 860px) {
+  .back { top: 14px; left: 14px; }
+  .panel { aspect-ratio: auto; max-height: none; }
+  .viewer { grid-template-columns: 1fr; }
+  .gl { aspect-ratio: 1; }
+  .how { border-left: 0; border-top: 1px solid var(--line); }
+  .phone-panel { padding: 14px 8px; }
+  .phone { height: auto; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { body { animation: none; opacity: 1; } .in { opacity: 1; scale: 1; transition: none; } .down::after { animation: none; } }
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<a class="back" href="/mirror-preview/#mirror">‹ The Mirror</a>
+
+<section id="reel">
+  <div class="slide">
+    <div class="head"><span class="kick">The Mirror</span><h1>Demo Reel</h1></div>
+    <div class="fs in">
+      <div class="sprockets" aria-hidden="true"></div>
+      <div class="panel viewer" id="viewer">
+        <div class="gl" id="gl">
+          <canvas id="glc" aria-label="Dome viewer: drag to tilt and look around"></canvas>
+          <button type="button" class="big" id="bigPlay" aria-label="Play the demo reel"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="pg" cx="36%" cy="28%" r="80%"><stop offset="0" stop-color="#ff8a80"/><stop offset=".42" stop-color="#e5262c"/><stop offset="1" stop-color="#6e0a0e"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#pg)"/><path d="M25.5 19v26l21-13z" fill="#fff"/></svg></button>
+        </div>
+        <div class="how">
+          <h3>Dome viewer</h3>
+          <ol>
+            <li>Press play to watch the demo reel, with sound.</li>
+            <li>Drag to tilt the dome and look at it from any side.</li>
+            <li>Scroll or pinch to move closer, all the way inside, where the audience sits.</li>
+          </ol>
+          <div class="ctl">
+            <button type="button" id="pp">Play</button>
+            <button type="button" id="inside" aria-pressed="false">Inside the dome</button>
+            <button type="button" id="master" aria-pressed="false">Dome master</button>
+          </div>
+          <div><div class="bar" id="bar" aria-hidden="true"><i><b id="pr"></b></i></div><span class="time" id="tm">0:00 / 5:17</span></div>
+        </div>
+      </div>
+      <div class="sprockets" aria-hidden="true"></div>
+    </div>
+    <div class="credit">
+      <p>Music: <strong>“Da Da Da” by Daily House</strong>. Not licensed for The Mirror;<br>used here for this demo reel only.</p>
+      <a class="sp" href="https://open.spotify.com/track/5vh0G0Kq0fGWvKzC4cEJOp" target="_blank" rel="noopener" aria-label="Listen to Da Da Da by Daily House on Spotify">
+        <span class="pill"><img class="cv" id="cv" alt="" draggable="false"><span class="tx"><b>Da Da Da</b><small>Daily House · Listen on Spotify</small></span></span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="sg" cx="36%" cy="28%" r="80%"><stop offset="0" stop-color="#9dffc0"/><stop offset=".42" stop-color="#1ed760"/><stop offset="1" stop-color="#0a5a26"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#sg)"/><g fill="none" stroke="#0b0b0b" stroke-linecap="round"><path d="M17 26.5c9.5-3 21-2.2 30 2.8" stroke-width="4.2"/><path d="M19 34.3c7.8-2.3 17-1.6 24.2 2.3" stroke-width="3.5"/><path d="M20.8 41.5c6.1-1.7 13-1.2 18.6 1.8" stroke-width="2.9"/></g></svg>
+      </a>
+    </div>
+    <a class="down" href="#phone">in the dome</a>
+  </div>
+</section>
+
+<section id="phone">
+  <div class="slide">
+    <div class="head"><span class="kick">The Mirror</span><h2>In the Dome</h2></div>
+    <div class="fs in">
+      <div class="sprockets" aria-hidden="true"></div>
+      <div class="panel phone-panel">
+        <div class="phone" id="ph">
+          <div class="scr" id="scr">
+            <video id="pv" src="/mirror-preview/demo-reel/Mirror_in_the_dome_phone.mp4" poster="/mirror-preview/demo-reel/phone_poster.jpg" playsinline preload="metadata"></video>
+            <button type="button" class="big" id="phPlay" aria-label="Play the phone video"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="url(#pg)"/><path d="M25.5 19v26l21-13z" fill="#fff"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="sprockets" aria-hidden="true"></div>
+    </div>
+    <p class="cap">A short clip I filmed on my phone at the <strong>H.R. MacMillan Space Centre</strong>.<br>On the dome, everything looks and sounds much bigger.</p>
+  </div>
+</section>
+
+<video id="v" src="/mirror-preview/demo-reel/Mirror_Demo_Reel_r7_domeview_eq.mp4" crossorigin="anonymous" playsinline preload="metadata" style="display:none"></video>
+<script src="/dome/three.min.js"></script>
+<script src="/dome/OrbitControls.js"></script>
+<script>
+/* a still field of stars (no motion) */
+(() => { const c = document.getElementById('stars'), x = c.getContext('2d');
+  const draw = () => { const d = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * d; c.height = innerHeight * d; x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
+    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const n = Math.round(innerWidth * innerHeight / 2600);
+    for (let i = 0; i < n; i++) { const a = r() ** 3 * .85 + .08, z = (r() ** 4 * 1.3 + .35) * d; x.fillStyle = `rgba(235,240,255,${a.toFixed(3)})`; x.beginPath(); x.arc(r() * c.width, r() * c.height, z, 0, 7); x.fill(); } };
+  draw(); addEventListener('resize', draw); })();
+/* slides expand in as they come into view */
+(() => { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('ms-in'); io.unobserve(e.target); } }), { threshold: .15 }); document.querySelectorAll('.in').forEach(el => io.observe(el)); })();
+
+/* the dome viewer: the reel's dome half (zenith to horizon) on a 3D half-sphere, as the audience sees it from inside. The viewer never turns by itself: only the visitor moves it. */
+(() => {
+  const T3 = window.THREE, cv = document.getElementById('glc'), box = document.getElementById('gl'), viewer = document.getElementById('viewer'), v = document.getElementById('v');
+  const pv = document.getElementById('pv');
+  const pp = document.getElementById('pp'), inside = document.getElementById('inside'), master = document.getElementById('master'), bar = document.getElementById('bar'), pr = document.getElementById('pr'), tm = document.getElementById('tm');
+  if (!T3) return;
+  const R = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setClearColor(0, 0);
+  const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(40, 1, .01, 100);
+  const still = new T3.TextureLoader().load('/mirror-preview/demo-reel/hive_top.jpg');   /* before play: the reel's opening hive */
+  const vt = new T3.VideoTexture(v); vt.minFilter = T3.LinearFilter; vt.magFilter = T3.LinearFilter;
+  const mat = new T3.MeshBasicMaterial({ map: still, side: T3.DoubleSide });
+  const geo = new T3.SphereGeometry(1, 192, 96, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(-1, 1, 1);   /* reads the right way round from inside */
+  scene.add(new T3.Mesh(geo, mat));
+  const rim = new T3.Mesh(new T3.TorusGeometry(1.0, .004, 6, 256), new T3.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: .7 })); rim.rotation.x = Math.PI / 2; scene.add(rim);
+  const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = .02; ctl.maxDistance = 4.2; ctl.rotateSpeed = .6; ctl.zoomSpeed = .8; ctl.autoRotate = false;
+  ctl.target.set(0, .3, 0);
+  /* the starting view: from below and to the side, so it reads as a dome */
+  const OUT = { p: new T3.Vector3(0, -1.3, 2.15), t: new T3.Vector3(0, .3, 0), f: 40 }, IN = { p: new T3.Vector3(0, .02, .03), t: new T3.Vector3(0, .5, 0), f: 100 }, TOP = { p: new T3.Vector3(0, -3.6, .001), t: new T3.Vector3(0, .3, 0), f: 34 };
+  cam.position.copy(OUT.p); cam.fov = OUT.f; cam.updateProjectionMatrix();
+  let tw = null; const go = (to, btn) => { const a = { p: cam.position.clone(), t: ctl.target.clone(), f: cam.fov }, t0 = performance.now(); tw = k => { const e = Math.min(1, (k - t0) / 1600), s = e * e * (3 - 2 * e); cam.position.lerpVectors(a.p, to.p, s); ctl.target.lerpVectors(a.t, to.t, s); cam.fov = a.f + (to.f - a.f) * s; cam.updateProjectionMatrix(); if (e >= 1) tw = null; };
+    [inside, master].forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false')); };
+  inside.addEventListener('click', () => go(inside.getAttribute('aria-pressed') === 'true' ? OUT : IN, inside.getAttribute('aria-pressed') === 'true' ? null : inside));
+  master.addEventListener('click', () => go(master.getAttribute('aria-pressed') === 'true' ? OUT : TOP, master.getAttribute('aria-pressed') === 'true' ? null : master));
+  ctl.addEventListener('start', () => { tw = null; });
+  /* wide field of view when close: inside the dome it feels like sitting under it */
+  ctl.addEventListener('change', () => { if (tw) return; const d = cam.position.distanceTo(ctl.target), f = d < .9 ? 40 + (1 - d / .9) * 60 : 40; if (Math.abs(f - cam.fov) > .3) { cam.fov = f; cam.updateProjectionMatrix(); } });
+  const fit = () => { const w = box.clientWidth, h = box.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !h) return; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { R.setPixelRatio(d); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } };
+  const loop = k => { requestAnimationFrame(loop); fit(); if (tw) tw(k); ctl.update(); R.render(scene, cam); }; requestAnimationFrame(loop);
+  const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  const play = () => { if (v.paused) { if (!pv.paused) pv.pause(); mat.map = vt; mat.needsUpdate = true; v.play().catch(() => {}); } else v.pause(); };
+  document.getElementById('bigPlay').addEventListener('click', play); pp.addEventListener('click', play);
+  v.addEventListener('play', () => { viewer.classList.add('on'); pp.textContent = 'Pause'; }); v.addEventListener('pause', () => { pp.textContent = 'Play'; }); v.addEventListener('ended', () => { viewer.classList.remove('on'); pp.textContent = 'Play'; });
+  v.addEventListener('timeupdate', () => { pr.style.width = (v.duration ? v.currentTime / v.duration * 100 : 0) + '%'; tm.textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration || 316.8); });
+  bar.addEventListener('click', e => { const b = bar.getBoundingClientRect(); if (v.duration) { v.currentTime = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * v.duration; mat.map = vt; mat.needsUpdate = true; } });
+  /* the phone: one sound at a time */
+  const ph = document.getElementById('ph'), scr = document.getElementById('scr');
+  scr.addEventListener('click', () => { if (pv.paused) { if (!v.paused) v.pause(); pv.play().catch(() => {}); } else pv.pause(); });
+  pv.addEventListener('play', () => ph.classList.add('on')); pv.addEventListener('pause', () => ph.classList.remove('on')); pv.addEventListener('ended', () => ph.classList.remove('on'));
+})();
+/* the track's cover, from Spotify's public page info */
+fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/5vh0G0Kq0fGWvKzC4cEJOp').then(r => r.json()).then(j => { if (j.thumbnail_url) document.getElementById('cv').src = j.thumbnail_url; }).catch(() => {});
+</script>
+</body>
+</html>
