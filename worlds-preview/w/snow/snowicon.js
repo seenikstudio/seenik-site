@@ -8,6 +8,8 @@ uniform float uC;   // melt clock (counts of the original O03)
 uniform float uL;   // light sweep clock
 uniform float uB;   // seconds since the drop burst (<0 = not yet)
 uniform float uK;   // canvas half-width in flake units
+uniform float uD;   // drop radius (only ever grows, then pops)
+uniform float uF;   // float offset (smooth drift, in flake units)
 #define PI 3.14159265359
 #define TAU 6.28318530718
 
@@ -106,7 +108,7 @@ vec3 background(vec2 p){ return vec3(0.010,0.010,0.030)*smoothstep(1.0,0.0,lengt
 vec3 scene(vec2 p){
   float c=uC, melt=meltAmt(c);
   float drain=ease((c-C_MELT_END)/(C_DRAIN_END-C_MELT_END));
-  vec2 q=p; vec3 bg=background(p);
+  vec2 q=p; vec3 bg=background(p)*(uB>=0.0?1.0-ease(uB/0.3):1.0);
   vec4 f, fx, fy; float e=0.0018;
   float h=iceH(q,melt,f), hx=iceH(q+vec2(e,0),melt,fx), hy=iceH(q+vec2(0,e),melt,fy);
   vec3 n=normalize(vec3(-(hx-h)/e*0.012, -(hy-h)/e*0.012, 1.0));
@@ -115,7 +117,7 @@ vec3 scene(vec2 p){
   float spec=pow(max(dot(reflect(-L,n),V),0.),60.), fres=pow(1.-n.z,1.5);
   vec3 refr=background(p+n.xy*0.06);
   float inside=smoothstep(0.004,-0.004,f.x)*(1.0-ease((c-C_MELT_END-1.0)/(C_DRAIN_END-C_MELT_END)));
-  if(uB>=0.0) inside*=1.0-ease(uB/0.12);   // the drop burst takes the last of the ice with it
+  if(uB>=0.0) inside*=1.0-ease(uB/0.2);   // the drop burst takes the last of the ice with it
   vec3 iceTint=mix(vec3(0.62,0.62,0.95), vec3(0.45,0.55,0.85), melt);
   vec3 ice=refr*0.8+iceTint*(0.015+0.05*h)+iceTint*fres*1.1+vec3(1.0,0.97,1.0)*spec*1.5;
   ice+=iceTint*0.5*exp(-f.y*f.y/0.000015)*(1.-melt);
@@ -133,8 +135,10 @@ vec3 scene(vec2 p){
   ice=mix(ice, ice*0.4, ring*hasB*0.7); ice+=vec3(0.9,0.9,1.)*cap*hasB*0.5;
   vec3 col=mix(bg, ice, inside);
   // a soft glow that hugs the crystal's arms, plus a gentle halo (fades as it melts and bursts)
-  float gk=(1.0-0.5*melt)*(uB>=0.0?1.0-ease(uB/0.3):1.0);
-  col+=vec3(0.32,0.42,1.0)*0.34*exp(-max(f.x,0.0)*32.0)*gk + vec3(0.25,0.33,0.85)*0.08*exp(-dot(q,q)/0.22)*gk;
+  float pf=(uB>=0.0?1.0-ease(uB/0.3):1.0);   // glow fades out smoothly through the pop
+  float gk=(1.0-0.6*melt)*(1.0-ease((c-24.0)/5.0))*pf;
+  col+=vec3(0.32,0.42,1.0)*0.10*exp(-max(f.x,0.0)*60.0)*gk;                       // just a whisper on each arm
+  col+=vec3(0.30,0.40,0.95)*0.17*exp(-dot(q,q)/0.30)*(1.0-0.5*melt)*pf;   // one soft aura around the whole flake, like the moon's
   // water beads on the melting arms
   vec2 g2=q*9.0; vec2 id2=floor(g2); vec2 fr2=fract(g2)-.5;
   vec2 o2=(hash22(id2+3.3)-.5)*0.55; vec2 cq=(id2+.5+o2)/9.0;
@@ -152,45 +156,44 @@ vec3 scene(vec2 p){
     lens=mix(lens, lens*0.25, smoothstep(0.7,1.0,length(lp))*0.8)+vec3(1.)*bs*1.6;
     col=mix(col, lens, m);
   }
-  // the central drop
-  float dropR=mix(0.32,0.0,ease((c-C_MELT_END-1.0)/(C_DRAIN_END-C_MELT_END)))*smoothstep(C_MELT_END-6.,C_MELT_END,c);
-  if(uB>=0.0) dropR=0.0;
-  float dq=length(q);
+  // the drop: fed by the melting points, it only ever grows; a plain clear circle, no light in its centre
+  float dropR=uD; float dq=length(q);
   vec3 dropTint=vec3(0.35,0.4,0.8);
-  if(dropR>0.001){
-    float m=smoothstep(dropR,dropR-0.01,dq);
-    vec2 lp=q/dropR;
-    vec3 bn=normalize(vec3(lp*0.8, sqrt(max(1.-dot(lp,lp),0.))));
-    vec3 lens=background(p*0.4)+dropTint*0.10*(1.-length(lp))+vec3(0.5,0.6,1.0)*0.12*smoothstep(0.6,1.0,length(lp));
-    lens+=vec3(1.)*pow(max(dot(reflect(-L,bn),V),0.),120.)*1.6;
+  float dk=(uB>=0.0?1.0-ease(uB/0.05):1.0);   // at the pop the circle breaks up at once
+  if(dropR>0.001 && dk>0.0){
+    float m=smoothstep(dropR,dropR-0.008,dq)*dk;
+    float lr=dq/dropR;
+    vec3 lens=dropTint*0.06+vec3(0.55,0.65,1.0)*0.38*smoothstep(0.82,1.0,lr);
     col=mix(col, lens, m);
   }
-  // the burst: the drop splashes away, droplets fly out (perfect circles) and a thin ripple ring spreads and fades
+  // the splash (Sandy Dec 19: quick, drops flying out everywhere): the drop breaks into many droplets of every size,
+  // thrown out fast in all directions to different distances, slowing and fading; all perfect circles, all inside the moon circle
   if(uB>=0.0){
-    float b=uB, R0=0.22;
-    float rr=R0+0.85*(1.0-exp(-b*3.2));                 // fast out, then slowing
-    float life=1.0-ease(b/0.75);
-    float ang=atan(q.y,q.x);
-    for(int k=0;k<16;k++){
-      float fk=float(k); float a=fk*TAU/16.0+0.25*(hash11(fk*3.1)-.5);
-      float sp=0.75+0.25*hash11(fk*7.7);
-      vec2 cen=vec2(cos(a),sin(a))*(R0+(rr-R0)*sp);
-      float r=(0.05+0.035*hash11(fk*1.3))*(1.0-0.6*ease(b/0.75));
+    float b=uB, R0=uD;
+    float fly=1.0-exp(-b*7.0);                       // very fast out, then slowing
+    for(int k=0;k<60;k++){
+      float fk=float(k);
+      float a=fk*2.39996+0.5*(hash11(fk*3.1)-.5);    // golden-angle spread: drops everywhere, not a ring
+      float big=step(fk,21.5);                       // 22 big drops, 38 small ones
+      float st=R0*sqrt(hash11(fk*5.3))*0.9;          // they come from all through the drop
+      float en=min(st+0.22+0.55*hash11(fk*7.7), 1.04);
+      vec2 cen=vec2(cos(a),sin(a))*mix(st,en,fly);
+      float r0=mix(0.018+0.016*hash11(fk*1.9), 0.05+0.045*hash11(fk*1.3), big);
+      float lifeT=mix(0.45,0.7,hash11(fk*2.7));
+      float life=1.0-ease(b/lifeT);
+      float r=r0*(1.0-0.45*ease(b/lifeT));
       float d=length(q-cen);
-      float m=smoothstep(r,r-0.012,d)*life;
+      float m=smoothstep(r,r-0.01,d)*life*ease(b/0.03);
       vec2 lp=(q-cen)/r; vec3 bn=normalize(vec3(lp, sqrt(max(1.-dot(lp,lp),0.))));
-      vec3 dl=dropTint*0.12+vec3(0.6,0.7,1.0)*0.25*smoothstep(0.55,1.0,length(lp))+vec3(1.)*pow(max(dot(reflect(-L,bn),V),0.),60.)*1.4;
+      vec3 dl=dropTint*0.22+vec3(0.65,0.75,1.0)*0.55*smoothstep(0.45,1.0,length(lp))+vec3(1.)*pow(max(dot(reflect(-L,bn),V),0.),30.)*1.6;
       col=mix(col, dl, m);
     }
-    float rp=R0+0.86*(1.0-exp(-b*2.4));
-    col+=vec3(0.55,0.65,1.0)*0.35*exp(-pow((dq-rp)/0.012,2.0))*life;
-    col+=vec3(0.7,0.8,1.0)*0.6*exp(-dq*dq/0.02)*exp(-b*10.0);   // a soft flash where the drop was, gone at once
   }
   return col*1.6;
 }
 
 void main(){
-  vec2 p=(gl_FragCoord.xy/uRes*2.0-1.0)*uK;
+  vec2 p=(gl_FragCoord.xy/uRes*2.0-1.0)*uK; p.y-=uF;
   vec3 col=scene(p);
   col=toSRGB(tonemap(col));
   col*=smoothstep(1.0,0.94,length(gl_FragCoord.xy/uRes*2.0-1.0));   // nothing ever reaches past the moon-size circle
@@ -210,19 +213,23 @@ export function mountSnow(host, o = {}) {
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); gl.useProgram(pr);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
-  const U = (n) => gl.getUniformLocation(pr, n); const uRes = U('uRes'), uC = U('uC'), uL = U('uL'), uB = U('uB'), uK = U('uK');
+  const U = (n) => gl.getUniformLocation(pr, n); const uRes = U('uRes'), uC = U('uC'), uL = U('uL'), uB = U('uB'), uK = U('uK'), uD = U('uD'), uF = U('uF');
   const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); const w = Math.max(2, Math.round(r.width * d)); if (cv.width !== w) { cv.width = cv.height = w; gl.viewport(0, 0, w, w); } };
   let t0 = performance.now(), clickT = -1, alive = true, vis = true;
   const io = new IntersectionObserver((es) => { vis = es[0].isIntersecting; }, { rootMargin: '100px' }); io.observe(host);
-  const BPS = 107.4 / 60;
+  const BPS = 100 / 60; /* Almost Human */
   function frame(now) {
     if (!alive) return; requestAnimationFrame(frame); if (!vis) return; size();
-    const sec = (now - t0) / 1000; let c = 4, b = -1;
+    const sec = globalThis.__snowT != null ? globalThis.__snowT : (now - t0) / 1000; let c = 4, b = -1, D = 0;
     if (clickT >= 0 || globalThis.__snowS != null) { const s = globalThis.__snowS != null ? globalThis.__snowS : sec - clickT;
-      c = s < 1.0 ? 8 + 16 * (s / 1.0) : 24 + 3.5 * ease((s - 1.0) / 0.35);   // melts in 1 s, the drop gathers
-      if (s > 1.35) b = s - 1.35;                                               // then bursts and splashes away
-      if (s > 2.3 && globalThis.__snowS == null) { stop(); return; } }
-    gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uC, c); gl.uniform1f(uL, sec * BPS); gl.uniform1f(uB, b); gl.uniform1f(uK, KF);
+      /* one smooth curve each, no steps (Sandy Dec 19: "the transition is jerking"):
+         the points melt in on one eased curve; the drop grows on one accelerating curve and pops at its own speed */
+      const u = Math.min(1, s / 1.3); c = 8 + 22 * u * u * u * (u * (u * 6 - 15) + 10);
+      const q = Math.min(1, Math.max(0, (s - 0.12) / 1.23)); D = 0.52 * q * q * (2.2 - 1.2 * q);   /* grows as the points melt into it */
+      if (s > 1.35) { b = s - 1.35; D = 0.52; }
+      if (s > 2.2 && globalThis.__snowS == null) { stop(); return; } }
+    const F = 0.035 * Math.sin(2 * Math.PI * sec / 7.4);                                  // floats: one slow, smooth rise and fall
+    gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uC, c); gl.uniform1f(uL, sec * BPS); gl.uniform1f(uB, b); gl.uniform1f(uK, KF); gl.uniform1f(uD, D); gl.uniform1f(uF, F);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   requestAnimationFrame(frame);
