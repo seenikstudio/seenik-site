@@ -2,5 +2,5 @@
 <style>html,body{margin:0;height:100%;background:#000}</style></head><body>
 <script>
 /* one permanent address: always opens the newest worlds page (latest.txt names it; fetched fresh every time) */
-fetch('latest.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { location.replace(t.trim() + '?v=' + Date.now() + '#worlds'); }).catch(() => { location.replace('worlds-r11.html#worlds'); });
+fetch('latest.txt?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const q = location.search.replace(/^\?/, ''); location.replace(t.trim() + '?v=' + Date.now() + (q ? '&' + q : '') + '#worlds'); }).catch(() => { location.replace('worlds-r11.html#worlds'); });
 </script></body></html>
