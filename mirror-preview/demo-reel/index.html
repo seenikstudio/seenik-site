@@ -337,7 +337,7 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   const U = { tA: { value: tx3[0] }, tB: { value: tx3[0] }, mixF: { value: 0 }, k: { value: 0 }, fade: { value: 1 } };
   const mat = new T3.ShaderMaterial({ uniforms: U, side: T3.DoubleSide, transparent: true,
     vertexShader: `uniform float k; varying vec2 vU; void main(){ vec2 a = position.xy; vec2 dc = vec2(a.x*sqrt(1.0-a.y*a.y*.5), a.y*sqrt(1.0-a.x*a.x*.5)); float r = min(1.0, length(dc)), th = r*1.5707963, ph = atan(dc.y, dc.x);
-      vec3 dome = vec3(sin(th)*cos(ph), 1.0-cos(th), -sin(th)*sin(ph)); vec3 fl = vec3(a.x*.9, .0, -a.y*.9); vec3 p = mix(dome, fl, k);
+      vec3 dome = vec3(sin(th)*cos(ph), cos(th), sin(th)*sin(ph)); vec3 fl = vec3(a.x*.9, .0, a.y*.9); vec3 p = mix(dome, fl, k);
       vU = mix(.5 + dc*.5, .5 + a*.5, k); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
     fragmentShader: `uniform sampler2D tA, tB; uniform float mixF, fade, k; varying vec2 vU; void main(){ vec3 c = mix(texture2D(tA, vU).rgb, texture2D(tB, vU).rgb, mixF); gl_FragColor = vec4(c*fade, fade); }` });
   sc.add(new T3.Mesh(geo, mat));
@@ -357,8 +357,8 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
     else e = TILT * (ez((t - .5) / 1.3) - ez((t - 2.3) / 1.3));
     if (lastK > .01) { U.mixF.value = 1; fade = ez(t / .5); } else U.mixF.value = ez(t / .5);   /* from the square, a quick fade instead of a crossfade */
     U.k.value = k; U.fade.value = fade;
-    const el = Math.PI / 2 - e, Dd = 1.06 / Math.tan(15 * Math.PI / 180) / Math.min(1, cam.aspect), ty = .5 * (1 - k);
-    cam.position.set(0, ty + Dd * Math.sin(el), Dd * Math.cos(el)); cam.up.set(0, Math.cos(el), -Math.sin(el)); cam.lookAt(0, ty, 0);
+    const el = Math.PI / 2 - e, ty = .5 * (1 - k), Dd = 1.12 / Math.tan(15 * Math.PI / 180) / Math.min(1, cam.aspect) + ty;   /* r8b (Sandy): the whole circle always shows: fit the rim (the nearest part), never crop it */
+    cam.position.set(0, ty - Dd * Math.sin(el), Dd * Math.cos(el)); cam.up.set(0, Math.cos(el), Math.sin(el));   /* r8b (Sandy): a dome, seen from below and tilted from the top down, never a bowl */ cam.lookAt(0, ty, 0);
     rd.render(sc, cam); })();
 })();
 /* the track's cover, from Spotify's public page info */
