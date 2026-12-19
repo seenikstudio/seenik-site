@@ -6471,8 +6471,9 @@ html body #section-view:has(.mir-title3d):not(:has(.st-stage)) .mir-open-ph { di
 #section-view .ms-pic img, #section-view .ms-pic video { position: absolute; inset: 7%; width: 86%; height: 86%; border-radius: 50%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
 #section-view .ms-pic video { opacity: 0; transition: opacity .8s, transform .6s cubic-bezier(.2,.7,.2,1); }
 #section-view .ms-pic video.on { opacity: 1; }
+#section-view .ms-pic video { display: none !important; }   /* r5: chapter tiles are stills */
 #section-view .ms-f:hover .ms-pic { border-color: rgba(255,255,255,.45); box-shadow: 0 0 26px rgba(207,227,255,.18); }
-#section-view .ms-f:hover .ms-pic img, #section-view .ms-f:hover .ms-pic video { transform: scale(1.05); }
+#section-view .ms-f:hover .ms-pic img { transform: none; }   /* r5: tiles stay still */
 #section-view .ms-lab { display: grid; gap: 5px; text-align: center; font: 400 10.5px/1.25 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--fg); }
 #section-view .ms-lab small { font-size: 9.5px; letter-spacing: .1em; text-transform: none; color: var(--muted); }
 
@@ -6560,7 +6561,7 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 3 / 2; margin-top:
   const scan = () => {
     document.querySelectorAll('#section-view .ms-fs, #section-view .ms-moon-sec, #section-view .st-fern, #section-view .st-photo, #section-view .st-pier, #section-view .st-dform, #section-view .st-contact').forEach(el => {
       if (el.dataset.msx) return; el.dataset.msx = 1; el.classList.add('ms-x'); if (el.closest('#section-view') && document.querySelector('#section-view .st-stage')) el.classList.add('ms-slow'); io.observe(el); });
-    document.querySelectorAll('#section-view .ms-pic video:not([data-vio])').forEach(v => { v.dataset.vio = 1; vio.observe(v); });
+    /* r5 Dec 19 (Sandy): the 14 chapter tiles are still pictures; only the moon moves (videos never load or play) */
   };
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); scan();
   /* r4 Dec 19 (Sandy): clicking the moon (or its words): everything else fades to black, the moon bursts into ONE big firework of warm gold and white
