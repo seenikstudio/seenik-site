@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap">
+<style>
+body{margin:0;background:#030407;color:#fff;font-family:'IBM Plex Mono',monospace;width:1440px}
+h1{font:400 15px/1 'IBM Plex Mono';letter-spacing:.3em;text-transform:uppercase;color:#9aa;margin:40px 60px 10px}
+.opt{display:flex;align-items:center;gap:48px;margin:26px 60px;padding:44px 48px;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:radial-gradient(ellipse at 30% 0%,#10131c,#05060a 70%)}
+.num{font:300 64px/1 'IBM Plex Mono';color:#6b7280;width:60px}
+.btns{display:grid;gap:16px;justify-items:start}
+button{all:unset;display:inline-flex;align-items:center;gap:16px;color:#fff;box-sizing:border-box}
+.ic,.cv{width:48px;height:48px;flex:none;display:block} .cv{border-radius:6px}
+.pv span{font:500 14px/1.1 'IBM Plex Mono';letter-spacing:.16em;text-transform:uppercase}
+.sp span{display:grid;gap:5px} .sp b{font:500 16px/1.1 'IBM Plex Mono'} .sp small{font:400 13px/1.1 'IBM Plex Mono';color:#b3b3b3}
+/* 1 solid red */
+.o1 .pv{background:linear-gradient(180deg,#f0353b,#b5121a);border-radius:12px;padding:12px 28px 12px 12px;box-shadow:0 8px 30px rgba(229,38,44,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.o1 .sp{background:#181818;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 26px 12px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+/* 2 glass red glow */
+.o2 .pv{background:linear-gradient(180deg,rgba(229,38,44,.22),rgba(120,8,14,.28));border:1px solid rgba(255,90,90,.55);border-radius:14px;padding:12px 26px 12px 12px;box-shadow:0 0 28px rgba(229,38,44,.28)}
+.o2 .sp{background:rgba(24,24,24,.85);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:12px 26px 12px 12px}
+.o2 .pv .ic{filter:drop-shadow(0 0 10px rgba(229,38,44,.55))}
+/* 3 no boxes, big glowing icons */
+.o3 .btns{gap:26px} .o3 .ic,.o3 .cv{width:64px;height:64px} .o3 .pv .ic{filter:drop-shadow(0 0 18px rgba(229,38,44,.75))}
+.o3 .pv span{font-size:16px;color:#fff} .o3 .sp b{font-size:18px} .o3 .sp small{font-size:14px}
+/* 4 one control bar */
+.o4 .btns{display:inline-flex;gap:0;background:#121318;border:1px solid rgba(255,255,255,.14);border-radius:16px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.6)}
+.o4 .pv{background:linear-gradient(180deg,#e8292f,#a8111a);padding:14px 28px 14px 14px}
+.o4 .sp{padding:14px 28px 14px 18px}
+</style></head><body><h1>Space · button options</h1>
+<div class="opt o1"><div class="num">1</div><div class="btns">
+<button class="b pv"><svg class="ic" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M26 20v24l19-12z" fill="#fff"/></svg><span>Play the pre-visualization</span></button>
+<button class="b sp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1DB954"/><path d="M6.2 9.3c3.9-1.2 8.3-.8 11.7 1.1M6.8 12.5c3.2-.9 6.8-.6 9.6 1M7.4 15.5c2.6-.7 5.3-.5 7.6.8" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/></svg><img class="cv" src="/worlds-preview/w/s02/S02_cover.jpg"><span><b>Deeplight</b><small>Helmut Schenker</small></span></button></div></div><div class="opt o2"><div class="num">2</div><div class="btns">
+<button class="b pv"><svg class="ic play3d" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="pg1" cx="36%" cy="28%" r="80%"><stop offset="0" stop-color="#ff8a80"/><stop offset=".42" stop-color="#e5262c"/><stop offset="1" stop-color="#6e0a0e"/></radialGradient><filter id="pg3" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#3a0004" flood-opacity=".6"/></filter></defs><circle cx="32" cy="32" r="31" fill="url(#pg1)"/><ellipse cx="27" cy="15" rx="16" ry="7.5" fill="#fff" opacity=".28"/><path d="M25.5 19v26l21-13z" fill="#fff" filter="url(#pg3)"/></svg><span>Play the pre-visualization</span></button>
+<button class="b sp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1DB954"/><path d="M6.2 9.3c3.9-1.2 8.3-.8 11.7 1.1M6.8 12.5c3.2-.9 6.8-.6 9.6 1M7.4 15.5c2.6-.7 5.3-.5 7.6.8" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/></svg><img class="cv" src="/worlds-preview/w/s02/S02_cover.jpg"><span><b>Deeplight</b><small>Helmut Schenker</small></span></button></div></div><div class="opt o3"><div class="num">3</div><div class="btns">
+<button class="b pv"><svg class="ic play3d" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="pg1" cx="36%" cy="28%" r="80%"><stop offset="0" stop-color="#ff8a80"/><stop offset=".42" stop-color="#e5262c"/><stop offset="1" stop-color="#6e0a0e"/></radialGradient><filter id="pg3" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#3a0004" flood-opacity=".6"/></filter></defs><circle cx="32" cy="32" r="31" fill="url(#pg1)"/><ellipse cx="27" cy="15" rx="16" ry="7.5" fill="#fff" opacity=".28"/><path d="M25.5 19v26l21-13z" fill="#fff" filter="url(#pg3)"/></svg><span>Play the pre-visualization</span></button>
+<button class="b sp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1DB954"/><path d="M6.2 9.3c3.9-1.2 8.3-.8 11.7 1.1M6.8 12.5c3.2-.9 6.8-.6 9.6 1M7.4 15.5c2.6-.7 5.3-.5 7.6.8" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/></svg><img class="cv" src="/worlds-preview/w/s02/S02_cover.jpg"><span><b>Deeplight</b><small>Helmut Schenker</small></span></button></div></div><div class="opt o4"><div class="num">4</div><div class="btns">
+<button class="b pv"><svg class="ic" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M26 20v24l19-12z" fill="#fff"/></svg><span>Play the pre-visualization</span></button>
+<button class="b sp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1DB954"/><path d="M6.2 9.3c3.9-1.2 8.3-.8 11.7 1.1M6.8 12.5c3.2-.9 6.8-.6 9.6 1M7.4 15.5c2.6-.7 5.3-.5 7.6.8" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round"/></svg><img class="cv" src="/worlds-preview/w/s02/S02_cover.jpg"><span><b>Deeplight</b><small>Helmut Schenker</small></span></button></div></div>
+</body></html>
