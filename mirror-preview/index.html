@@ -6558,10 +6558,11 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 1 / 4; }
 #section-view .ms-dr-sec { display: grid; place-items: center; }
 #section-view .ms-dr-go { all: unset; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 #section-view .ms-dr { position: relative; display: grid; justify-items: center; }
+#section-view .ms-ch.ms-dr-go { font: 400 clamp(34px, 4.4vw, 74px)/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .041em; text-transform: uppercase; color: #f4f6fb; text-shadow: 0 0 22px rgba(205,222,255,.28), 0 2px 14px rgba(0,0,0,.7); }   /* same big font as 14 CHAPTERS */
 #section-view .ms-dr-sky { position: relative; display: block; width: clamp(220px, 21vw, 380px); aspect-ratio: 1; transition: scale .6s cubic-bezier(.2,.7,.2,1); }
 #section-view .ms-dr:hover .ms-dr-sky { scale: 1.04; }
 #section-view .ms-dr-3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 2; }
-#section-view .ms-dr-glow { position: absolute; inset: -18%; border-radius: 50%; z-index: 1; pointer-events: none; background: radial-gradient(circle, rgba(90,140,255,.20) 30%, rgba(90,140,255,.08) 50%, rgba(90,140,255,0) 68%); animation: msMoonBreath 5.2s ease-in-out infinite; }
+#section-view .ms-dr-glow { position: absolute; inset: -18%; border-radius: 50%; z-index: 1; pointer-events: none; background: radial-gradient(circle, rgba(110,160,255,.42) 26%, rgba(100,150,255,.20) 44%, rgba(90,140,255,.07) 58%, rgba(90,140,255,0) 70%); animation: msMoonBreath 5.2s ease-in-out infinite; }
 #section-view .ms-dr-click { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 3; font: 300 clamp(12px, .95vw, 15px)/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .32em; padding-left: .32em; text-transform: lowercase; white-space: nowrap;
   color: rgba(244,246,251,.9); text-shadow: 0 0 10px rgba(170,200,255,.7), 0 0 22px rgba(90,140,255,.5); animation: msBeginGlow 5.2s ease-in-out infinite; pointer-events: none; }   /* same size and glow as "begin here" under the moon */
 #ms-dr-fade { position: fixed; inset: 0; background: #000; opacity: 0; z-index: 2147483000; transition: opacity .9s ease; pointer-events: none; }
@@ -6757,7 +6758,7 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 1 / 4; }
     set(gal, 'margin-bottom', Math.max(0, T + groups.length * A - L(gal).bottom));   // room to scroll the last screen fully into place
     /* the report: each content box against its screen (above / below / left / right, px) */
     const hc = L(hero), hcy = (hc.top + hc.bottom) / 2, rr = ring(), box = [[hcy - rr / 2, hcy + rr / 2, hero], [L(row).top, L(reel).bottom, reel], [L(wb).top, L(vids).bottom, vids], [L(cb).top, L(gv).bottom, gv]];
-    const names = ['1 eye', '2 chapters+moon', '3 elementals', '4 galaxy']; const kk = k => (drs && k >= 2 ? k + 1 : k);
+    const names = drs ? ['1 eye', '2 chapters+moon', '4 elementals', '5 galaxy'] : ['1 eye', '2 chapters+moon', '3 elementals', '4 galaxy']; const kk = k => (drs && k >= 2 ? k + 1 : k);
     last = box.map(([t, b, el], k) => { const r = el.getBoundingClientRect(), sv = SV.getBoundingClientRect(), lft = k === 0 ? (r.left + r.right) / 2 - rr / 2 - sv.left : r.left - sv.left, rgt = k === 0 ? sv.left + vw - ((r.left + r.right) / 2 + rr / 2) : sv.left + vw - r.right;
       return { screen: names[k], above: +(t - (T + kk(k) * A)).toFixed(1), below: +((T + (kk(k) + 1) * A) - b).toFixed(1), left: +lft.toFixed(1), right: +rgt.toFixed(1) }; });
     if (drs) { const dt = L(drr).top, db = L(drr).bottom; last.push({ screen: '3 demo reel dome', above: +(dt - (T + 2 * A)).toFixed(1), below: +((T + 3 * A) - db).toFixed(1) }); }
