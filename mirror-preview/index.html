@@ -6495,7 +6495,9 @@ html body #section-view .mir-sing.mir-top.st-top-desk { border-top: 1px solid rg
   text-shadow: 0 0 10px rgba(255,248,230,.55), 0 0 22px rgba(205,222,255,.35); animation: msBeginGlow 5.2s ease-in-out infinite; padding-left: .32em;
   position: absolute; top: calc(100% + clamp(14px, 1.6vw, 24px)); left: 50%; translate: -50% 0; white-space: nowrap; }
 @keyframes msBeginGlow { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { #section-view .ms-glow, #section-view .ms-begin { animation: none; } }
+#section-view .ms-sky { animation: msMoonFloat 7.4s ease-in-out infinite; }   /* Sandy, Dec 19: the moon floats: a very gentle drift up and down, never a turn */
+@keyframes msMoonFloat { 0%, 100% { translate: 0 -4px; } 50% { translate: 0 4px; } }
+@media (prefers-reduced-motion: reduce) { #section-view .ms-glow, #section-view .ms-begin, #section-view .ms-sky { animation: none; } }
 #ms-burst { position: fixed; z-index: 99999; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, #fff 0, rgba(225,236,255,.95) 30%, rgba(150,185,255,.55) 58%, rgba(10,14,30,.98) 74%, #000 100%);
   transform: scale(.2); opacity: 1; transition: transform .8s cubic-bezier(.5,0,.3,1), opacity .7s ease; }
