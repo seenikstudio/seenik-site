@@ -133,6 +133,11 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 .exs .dots button { width: 7px; height: 7px; padding: 0; border-radius: 50%; border: 0; background: rgba(255,255,255,.28); cursor: pointer; }
 .exs .dots button.on { background: #fff; box-shadow: 0 0 8px rgba(200,225,255,.8); }
 .exs .dots span { margin-left: 10px; font: 400 10.5px/1 var(--mono); letter-spacing: .16em; color: var(--muted); }
+
+.exs .im { position: relative; }
+.exs .im img { mix-blend-mode: screen; }   /* the black round each dome drops out */
+.exs .im.cyc img { position: absolute; inset: 0; margin: auto; opacity: 0; transition: opacity 1.2s ease; }
+.exs .im.cyc img.on { opacity: 1; }
 /* one panel */
 .exp { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); align-items: center; }
 .exp .tx { display: grid; gap: clamp(12px, 1.8vh, 18px); align-content: center; }
@@ -290,14 +295,13 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 (() => {
   const D = '/mirror-preview/demo-reel/';
   const S = [
-    { k: 'The Mirror', t: 'Demo Reel', img: 'ex_intro.jpg', p: ['Five minutes from my first big asset-building session for The Mirror. Every piece was made for the dome, timed to the music, and tested in a VR headset as if sitting under it.', '<strong>How:</strong> built in code, real footage and Blender, with Claude, one asset at a time.', '<strong>What’s to come:</strong> this block-in maps the whole feature, so a team of artists can take it to full cinematic quality from fall 2027.'], by: 'Sandy Heidebrecht, Creative Director' },
-    { k: 'Hive · Torus · Tunnel', t: 'Living Geometry', img: 'ex_geometry.jpg', round: 1, s: 'Exact sacred geometry: grid, torus, walls, tunnel.', p: ['Sacred geometry opens the film as the building blocks of life.', 'Every line is mathematically exact, so one pattern can fill the grid, wrap into a torus, peel onto the walls or stretch into a tunnel, with size, speed and depth locked to the beat.'] },
-    { k: 'Fascia', t: 'Clockwork', img: 'ex_clockwork.jpg', round: 1, s: 'Fascia bands that move together like gears.', p: ['The dome is round, so motion can move together like gears in a clock.', 'I call these bands fascia: stretchy, organic shapes that connect, stretch and pulse with the music.'] },
-    { k: 'The Blue Jewel', t: 'Space', img: 'ex_space.jpg', s: 'The Earth, a perfect sphere overhead.', p: ['The Earth hangs overhead as a perfect sphere, wrapped in NASA satellite imagery.', 'Ray-traced, so it never warps on the curve of the dome.'] },
+    { k: 'Hive · Torus · Tunnel', t: 'Living Geometry', img: 'ex_d16.jpg', imgs: ['ex_d16.jpg', 'ex_d22.jpg', 'ex_d28.jpg', 'ex_d84.jpg', 'ex_d92.jpg'], s: 'Exact sacred geometry: grid, torus, walls, tunnel.', p: ['Sacred geometry opens the film as the building blocks of life.', 'Every line is mathematically exact, so one pattern can fill the grid, wrap into a torus, peel onto the walls or stretch into a tunnel, with size, speed and depth locked to the beat.'] },
+    { k: 'Fascia', t: 'Clockwork', img: 'ex_d64.jpg', s: 'Fascia bands that move together like gears.', p: ['The dome is round, so motion can move together like gears in a clock.', 'I call these bands fascia: stretchy, organic shapes that connect, stretch and pulse with the music.'] },
+    { k: 'The Blue Jewel', t: 'Space', img: 'ex_d112.jpg', s: 'The Earth, a perfect sphere overhead.', p: ['The Earth hangs overhead as a perfect sphere, wrapped in NASA satellite imagery.', 'Ray-traced, so it never warps on the curve of the dome.'] },
     { k: 'Whale', t: 'Creatures Built in Code', img: 'ex_whale.jpg', s: 'A 16-metre humpback built in code.', p: ['A 16-metre humpback glides over the audience.', 'Built entirely in code, with no models or textures, and five rounds of direction on its angle and muscles until it felt alive.'] },
     { k: 'The Sun', t: 'The Low Ceiling', img: 'ex_sun.jpg', cls: 'sun', s: 'The sun brings the sky down over the audience.', p: ['A ring of fire closes and the sun fills the dome. It shows how a dome can create a low ceiling: the sky seems to come down over the audience.', 'You only notice it from the side, so when the ring of fire appears, the dome viewer tilts to the side by itself. After that, move it any way you like.'] },
-    { k: 'Cymatics', t: 'Shaping Sound', img: 'ex_sound.jpg', round: 1, s: '447 cymatic patterns in golden sand.', p: ['447 cymatic patterns from real Chladni plate physics.', 'Golden sand shifts between patterns on the inner and outer bands and at the zenith. The falling snow is one of my favourites.'] },
-    { k: 'K-Patterns', t: 'Real Nature at the Center', img: 'ex_nature.jpg', round: 1, s: 'Real flowers where the dome doesn’t warp.', p: ['Real flowers and plants from licensed footage, kaleidoscoped or set at the zenith, the one spot on the dome with no warping.', 'Real earth imagery that 3D effects can’t replicate.'] },
+    { k: 'Cymatics', t: 'Shaping Sound', img: 'ex_d268.jpg', s: '447 cymatic patterns in golden sand.', p: ['447 cymatic patterns from real Chladni plate physics.', 'Golden sand shifts between patterns on the inner and outer bands and at the zenith. The falling snow is one of my favourites.'] },
+    { k: 'K-Patterns', t: 'Real Nature at the Center', img: 'ex_d284.jpg', s: 'Real flowers where the dome doesn’t warp.', p: ['Real flowers and plants from licensed footage, kaleidoscoped or set at the zenith, the one spot on the dome with no warping.', 'Real earth imagery that 3D effects can’t replicate.'] },
     { k: 'Terrain from real data', t: 'Real Places, Flyovers', img: 'ex_places.jpg', s: 'Squamish, from real elevation and satellite data.', p: ['Squamish and Howe Sound, built from real elevation and satellite data, the mountains raised to read overhead.', 'Any real place can be flown this way.'] }
   ];
   const box = document.getElementById('ex'); if (!box) return;
@@ -305,12 +309,14 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   const tx = (o, h) => `<div class="tx"><span class="exk">${o.k}</span><${h} class="ex-t">${o.t}</${h}>${o.p.map(x => `<p class="ex-p">${x}</p>`).join('')}${o.by ? `<span class="ex-by">${o.by}</span>` : ''}</div>`;
   if (mode === 'panel') {
     box.classList.add('exp');
-    box.innerHTML = tx(S[0], 'h3') + `<div class="gr">${S.slice(1).map((o, i) => `<div class="tile ${o.cls || ''}"><img src="${D + o.img}" alt="" loading="lazy"><b><i>${String(i + 1).padStart(2, '0')}</i>${o.t}</b><small>${o.s}</small></div>`).join('')}</div>`;
+    box.innerHTML = `<div class="gr" style="grid-column:1/-1">${S.map((o, i) => `<div class="tile ${o.cls || ''}"><img src="${D + o.img}" alt="" loading="lazy"><b><i>${String(i + 1).padStart(2, '0')}</i>${o.t}</b><small>${o.s}</small></div>`).join('')}</div>`;
     return;
   }
   box.classList.add('exs');
-  box.innerHTML = S.map((o, i) => `<div class="st${i ? '' : ' on'}" aria-hidden="${i ? 'true' : 'false'}">${tx(o, 'h3')}<div class="im"><img src="${D + o.img}" alt="" class="${o.round ? 'round' : ''}" ${i ? 'loading="lazy"' : ''}></div></div>`).join('')
+  box.innerHTML = S.map((o, i) => `<div class="st${i ? '' : ' on'}" aria-hidden="${i ? 'true' : 'false'}">${tx(o, 'h3')}<div class="im${o.imgs ? ' cyc' : ''}">${(o.imgs || [o.img]).map((m, j) => `<img src="${D + m}" alt=""${j ? '' : ' class="on"'}>`).join('')}</div></div>`).join('')
     + `<button type="button" class="arw prev" aria-label="Previous slide"></button><button type="button" class="arw next" aria-label="Next slide"></button><div class="dots">${S.map((o, i) => `<button type="button" aria-label="Slide ${i + 1}: ${o.t}"${i ? '' : ' class="on"'}></button>`).join('')}<span id="exn">1 / ${S.length}</span></div>`;
+  /* r7 (Sandy): Living Geometry changes picture about every 4 s, like the story arc (a soft crossfade, nothing moves) */
+  box.querySelectorAll('.im.cyc').forEach(c => { const im = [...c.querySelectorAll('img')]; let k = 0; setInterval(() => { im[k].classList.remove('on'); k = (k + 1) % im.length; im[k].classList.add('on'); }, 4000); });
   const st = [...box.querySelectorAll('.st')], dots = [...box.querySelectorAll('.dots button')], n = document.getElementById('exn'); let cur = 0;
   const show = i => { cur = (i + S.length) % S.length; st.forEach((e, j) => { e.classList.toggle('on', j === cur); e.setAttribute('aria-hidden', j === cur ? 'false' : 'true'); }); dots.forEach((d, j) => d.classList.toggle('on', j === cur)); n.textContent = (cur + 1) + ' / ' + S.length; };
   box.querySelector('.prev').addEventListener('click', () => show(cur - 1)); box.querySelector('.next').addEventListener('click', () => show(cur + 1));
