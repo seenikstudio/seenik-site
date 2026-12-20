@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script>if (/[?&]wide=1/.test(location.search)) document.documentElement.classList.add('wide');</script>
+<head><script>if (/[?&]wide=1/.test(location.search)) document.documentElement.classList.add('wide'); if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -178,6 +178,14 @@ html.wide .slide { --w: min(1352px, calc(96vw - 48px)); }   /* r21 (Sandy): same
 html.wide .panel.exs { aspect-ratio: 1352 / 498; }
 html.wide .exs .st { grid-template-columns: var(--ex-txw, 452px) var(--ex-imw, 450px); justify-content: center; translate: var(--ex-dx, 0px) 0; }   /* r21 (Sandy): words + dome centred as one group, equal space left and right */
 html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clamp(30px, 3vw, 50px); }
+/* r22 Dec 20 (Sandy): this page also lives INSIDE the Mirror page (?embed=1): no header, back link, stars, sound button, or Flower of Life with its words; each section is one window tall (the Mirror page passes its window height in --wh and its menu bar in --T) */
+html.embed, html.embed body { background: transparent; }
+html.embed body { opacity: 1; animation: none; }
+html.embed #snd, html.embed #stars, html.embed .back, html.embed .chrome, html.embed .wsnd-sec { display: none !important; }
+html.embed section, html.embed #about { min-height: calc(var(--wh, 100vh) - var(--T, 0px)); padding: 40px 24px; align-items: center; }
+html:not(.embed) .emb-only { display: none; }
+.exs .exbig { z-index: 4; }
+.exs.run .exbig { opacity: 0; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -241,6 +249,7 @@ html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clam
 
 <section id="phone">
   <div class="slide">
+    <div class="head emb-only"><h2>Live at the Planetarium</h2></div>
     <div class="fs in">
       <div class="sprockets" aria-hidden="true"></div>
       <div class="row">
@@ -419,7 +428,7 @@ html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clam
   /* r17 (Sandy): the clock, in counts, locked to the music. Firefox reports the music's position in coarse steps, so a steady clock is locked to it
      (same method as the 14 Chapters page), plus a hair of lead for the speakers. r18 (Sandy: the waveform decides): the kick blocks of Almost Human start exactly on the 100 BPM grid
      (checked on the Sub & kick waveform), so count 1 = 0.00 s: every cut lands on the start of a kick block. Nothing moves until she clicks the Flower (or the panel). */
-  const au = new Audio(D + 'almost_human_story.m4a'); au.preload = 'auto'; au.loop = true;   /* 153.6 s = 256 counts = 4 times round the 64-count explainer */
+  const AD = (() => { try { return parent !== window && parent.document ? parent.document : document; } catch (e) { return document; } })(), au = AD.createElement('audio'); au.src = D + 'almost_human_story.m4a';   /* r22: when this page sits inside the Mirror page, the music belongs to the Mirror page, so its Demo Reel click can start it */ au.preload = 'auto'; au.loop = true;   /* 153.6 s = 256 counts = 4 times round the 64-count explainer */
   const T0 = 0, LEAD = .04, TRK = 153.6, REC = q.has('rec'); window.__exAu = au;
   let run = REC, G0 = REC ? (+q.get('start') || 0) * CARD : 2, t0 = performance.now(), vis = true, lastCard = -1, a0 = null, lc0 = -1;
   const mt = () => { const n = performance.now() / 1000, c = au.currentTime; if (c !== lc0) { lc0 = c; if (a0 == null || Math.abs((n - a0) - c) > .15) a0 = n - c; else a0 += ((n - c) - a0) * .08; } return Math.max(0, n - a0) + LEAD; };
@@ -430,35 +439,38 @@ html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clam
   const base = show; show = j => { const c = ((j % S.length) + S.length) % S.length; const g = clock(); setG(Math.floor(g / LOOP) * LOOP + c * CARD); base(c); if (draw) draw(); };
   /* pause / play, bottom-left of the panel; a click anywhere on the panel does the same */
   const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'expp'; box.appendChild(pb);
-  const paint = () => { pb.classList.toggle('on', run); pb.setAttribute('aria-label', run ? 'Pause' : 'Play'); };
+  const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'big exbig'; xb.setAttribute('aria-label', 'Play the explainer'); xb.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="url(#pg)"/><path d="M25.5 19v26l21-13z" fill="#fff"/></svg>'; box.appendChild(xb);   /* r22 (Sandy): the dome viewer's play button, in the middle of the explainer's dome, until it plays */
+  const paint = () => { box.classList.toggle('run', run); pb.classList.toggle('on', run); pb.setAttribute('aria-label', run ? 'Pause' : 'Play'); };
   const lf = document.querySelector('.wleaf3');
   const start = () => { hushOthers(); run = true; if (draw) draw.__go = 1; G0 = 0; t0 = performance.now(); a0 = null; au.currentTime = 0; au.muted = !!window.__hush; au.play().catch(() => {});
     if (lf && !lf._busy) { lf._busy = 1; lf.classList.add('on'); if (lf._ico) lf._ico.fly(() => (playing() ? mt() - T0 : -1)); } paint(); if (draw) draw(); };
   const pause = () => { G0 = clock(); run = false; au.pause(); paint(); };
   const resume = () => { hushOthers(); run = true; t0 = performance.now(); seekTo(G0); au.muted = !!window.__hush; au.play().catch(() => {}); paint(); };
   window.__exPause = () => { if (run) pause(); };
+  window.__exStart = () => { window.__exHold = performance.now() + 2500; if (run) return; if (!lf || !lf._busy) start(); else resume(); };   /* r22: the Mirror page's Demo Reel click starts it */
   const hushOthers = () => ['v', 'pv'].forEach(id => { const m = document.getElementById(id); if (m && !m.paused) m.pause(); });   /* one sound at a time */
   const toggle = () => { if (!lf || !lf._busy) start(); else if (run) pause(); else resume(); };
   paint(); pb.addEventListener('click', e => { e.stopPropagation(); toggle(); });
   box.addEventListener('click', e => { if (e.target.closest('button, a')) return; toggle(); });
+  xb.addEventListener('click', e => { e.stopPropagation(); toggle(); });
   /* the Flower of Life: one click un-draws it on the counts and starts the explainer from its first card with the music, on count 1 */
   { const c = lf && lf.querySelector('.wleaf3-c');
     if (c) import('./flower_icon.js?v=7').then(({ mountFlower }) => { lf._ico = mountFlower(c, { style: 'A' }); }).catch(() => {});   /* sparks = option A until Sandy picks */
     if (lf) lf.addEventListener('click', () => { if (!lf._busy) start(); }); }
   const place = () => { const im = box.querySelector('.st.on .im') || box.querySelector('.im'), br = box.getBoundingClientRect(), r = im.getBoundingClientRect(); const w = Math.max(10, r.width), h = Math.max(10, r.height);
     if (cvx.__w !== w || cvx.__h !== h) { rd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cvx.__w = w; cvx.__h = h; }
-    cvx.style.left = (r.left - br.left) + 'px'; cvx.style.top = (r.top - br.top) + 'px'; ftk.style.left = (r.left - br.left + w / 2) + 'px'; ftk.style.top = (r.top - br.top + h - 10) + 'px'; cvx.style.width = w + 'px'; cvx.style.height = h + 'px'; };
+    cvx.style.left = (r.left - br.left) + 'px'; cvx.style.top = (r.top - br.top) + 'px'; ftk.style.left = (r.left - br.left + w / 2) + 'px'; xb.style.left = (r.left - br.left + w / 2) + 'px'; xb.style.top = (r.top - br.top + h / 2) + 'px'; ftk.style.top = (r.top - br.top + h - 10) + 'px'; cvx.style.width = w + 'px'; cvx.style.height = h + 'px'; };
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(box);
   /* r17 (Sandy): scroll away and the explainer music fades out at once and the explainer pauses; a click on the panel picks it up again */
-  let fadeT = null; new IntersectionObserver(es => { const e = es[0]; if (((e.boundingClientRect.top < 0 && e.intersectionRatio < .6) || e.intersectionRatio < .25) && run && !fadeT) { const v0 = au.volume, s0 = performance.now();
+  let fadeT = null; new IntersectionObserver(es => { const e = es[0]; if (((e.boundingClientRect.top < 0 && e.intersectionRatio < .6) || e.intersectionRatio < .25) && run && !fadeT && !(performance.now() < (window.__exHold || 0))) {   /* r22: not while the Mirror page is gliding down to it */ const v0 = au.volume, s0 = performance.now();
       fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - s0) / 600); au.volume = v0 * (1 - k); if (k >= 1) { clearInterval(fadeT); fadeT = null; pause(); au.volume = 1; } }, 30); } }, { threshold: [0, .25, .6, .8, 1] }).observe(box);
   var draw = () => {
     place(); const g = clock(), gl = ((g % LOOP) + LOOP) % LOOP, ci = Math.floor(gl / CARD), lc = gl - ci * CARD, o = S[ci];
     if (ci !== cur) base(ci);   /* the words change on the same frame as the picture */
-    { const hs = st[ci].querySelectorAll('.ex-t span'), n = hs.length, ps = lc / 2 * 1.3 - .15;   /* light sweep over counts 0-2, left to right */
+    { const hs = st[ci].querySelectorAll('.ex-t span'), n = hs.length, ps = run ? lc / 2 * 1.3 - .15 : 9;   /* light sweep over counts 0-2, left to right; r21b (Sandy): when it isn't playing (arrows, paused), every title shows in full */
       if (ps < 1.4 || hs[0].__d !== ci + '' + Math.floor(g / LOOP)) { hs.forEach((s, i) => { const f = i / Math.max(1, n - 1), o = Math.max(0, Math.min(1, (ps - f) / .15)), gl = Math.exp(-Math.pow((ps - f) / .09, 2));
         s.style.opacity = o.toFixed(3); s.style.color = `rgb(${238 - 60 * gl | 0},${242 - 20 * gl | 0},255)`; s.style.textShadow = `0 0 ${(4 + 18 * gl).toFixed(1)}px rgba(110,160,255,${(.15 + .85 * gl).toFixed(2)})`; });
-        if (ps >= 1.4) hs[0].__d = ci + '' + Math.floor(g / LOOP); } }
+        if (ps >= 1.4) hs[0].__d = run ? ci + '' + Math.floor(g / LOOP) : ''; } }
     if (ci !== lastCard) { lastCard = ci; if (o.fly && window.__fz === undefined) { try { vid.currentTime = 0; vid.play().catch(() => {}); } catch (e) {} } }
     U.tB.value = tx3[ci];
     if (o.fly && window.__exRec) { const fi = Math.max(1, Math.min(window.__exRec.length, Math.round(lc * CT * 30) + 1)); U.tB.value = window.__exRec[fi - 1]; }   /* recording only: exact frames */
@@ -484,7 +496,8 @@ fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/5vh0G0
 /* r17 (Sandy): one sound button, top right, on every page: a click turns all page sound off, another turns it back on (same icons and behaviour as 14 Chapters) */
 (() => { const b = document.getElementById('snd'), ON = b.innerHTML, OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
   const apply = () => { const h = !!window.__hush; [window.__exAu, document.getElementById('v'), document.getElementById('pv')].forEach(m => { if (m) m.muted = h; }); b.innerHTML = h ? OFF : ON; b.setAttribute('aria-label', h ? 'Unmute' : 'Mute'); };
-  b.addEventListener('click', () => { window.__hush = !window.__hush; apply(); }); document.addEventListener('play', apply, true); })();
+  b.addEventListener('click', () => { window.__hush = !window.__hush; apply(); }); document.addEventListener('play', apply, true);
+  if (document.documentElement.classList.contains('embed')) setInterval(() => { let h = false; try { h = parent.__sndLevel === 0; } catch (e) {} if (h !== !!window.__hush) { window.__hush = h; apply(); } }, 250); })();   /* r22: inside the Mirror page, its one sound button rules */
 </script>
 </body>
 </html>
