@@ -174,7 +174,9 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 @media (max-width: 860px) { #about { padding-top: 150px; } .exs { aspect-ratio: auto; min-height: 640px; } .exs .st { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding: 28px 22px 56px; } .exp { grid-template-columns: 1fr; } .exp .gr { grid-template-columns: repeat(2, 1fr); } }
 
 /* Dec 20 (Sandy): ?wide=1 preview: a wider, shorter explainer panel so the page below shows; the words use the space that sat empty above them */
-html.wide .panel.exs { aspect-ratio: 2.3 / 1; }
+html.wide .slide { --w: min(1352px, calc(96vw - 48px)); }   /* r21 (Sandy): same size as 14 Chapters option B (Ocean): 1352 x 498 at 1512 */
+html.wide .panel.exs { aspect-ratio: 1352 / 498; }
+html.wide .exs .st { grid-template-columns: var(--ex-txw, 452px) var(--ex-imw, 450px); justify-content: center; translate: var(--ex-dx, 0px) 0; }   /* r21 (Sandy): words + dome centred as one group, equal space left and right */
 html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clamp(30px, 3vw, 50px); }
 </style>
 </head>
@@ -348,6 +350,10 @@ html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clam
     + `<button type="button" class="arw prev" aria-label="Previous slide"></button><button type="button" class="arw next" aria-label="Next slide"></button><div class="dots">${S.map((o, i) => `<button type="button" aria-label="Slide ${i + 1}: ${o.t}"${i ? '' : ' class="on"'}></button>`).join('')}<span id="exn">1 / ${S.length}</span></div>`;
   /* r12 (Sandy): one fixed place for the words on every slide: the orange kicker on the same line, every headline on ONE line at one shared size */
   const fitTx = () => { const h = box.clientHeight; box.style.setProperty('--ex-top', Math.round(h * (document.documentElement.classList.contains('wide') ? .06 : .3)) + 'px');
+    if (document.documentElement.classList.contains('wide')) { const s0 = box.querySelector('.st'), cs = getComputedStyle(s0), ih = s0.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); box.style.setProperty('--ex-imw', Math.round(ih) + 'px'); box.style.setProperty('--ex-txw', Math.round(box.clientWidth * .345) + 'px'); }
+    if (document.documentElement.classList.contains('wide')) requestAnimationFrame(() => { box.style.setProperty('--ex-dx', '0px'); const s1 = box.querySelector('.st.on') || box.querySelector('.st'), im = s1.querySelector('.im'), br = box.getBoundingClientRect(), bw = box.offsetWidth, sc = br.width / bw || 1;   /* r21 (Sandy): centre the group by what you see: words' left edge to the dome's blue rim */
+      const L = Math.min(...[...s1.querySelectorAll('.tx > *')].map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; })), ir = im.getBoundingClientRect(), Rr = ir.left + ir.width / 2 + ir.height * .445;
+      box.style.setProperty('--ex-dx', Math.round(((br.right - Rr) - (L - br.left)) / 2 / sc) + 'px'); });
     const ts = [...box.querySelectorAll('.ex-t')], tx = box.querySelector('.st .tx'); if (!ts.length || !tx) return; box.style.removeProperty('--ex-ts');
     const fs = parseFloat(getComputedStyle(ts[0]).fontSize), avail = tx.clientWidth || tx.getBoundingClientRect().width;
     const wmax = Math.max(...ts.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width || e.scrollWidth; }));
@@ -380,18 +386,18 @@ html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clam
   for (let j = 0; j <= NG; j++) for (let i = 0; i <= NG; i++) pos.push(i / NG * 2 - 1, j / NG * 2 - 1, 0);
   for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) { const a = j * (NG + 1) + i, b = a + 1, c = a + NG + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
   const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
-  const U = { tB: { value: tx3[0] }, fl: { value: 0 }, w: { value: 0 }, k: { value: 0 }, R: { value: 2 }, F: { value: 2 }, H: { value: 0 }, b: { value: 1 }, ra: { value: 1 } };
+  const U = { tB: { value: tx3[0] }, fl: { value: 0 }, w: { value: 0 }, k: { value: 0 }, R: { value: 2 }, F: { value: 2 }, H: { value: 0 }, b: { value: 1 }, ra: { value: 1 }, bk: { value: 1 } };
   const mat = new T3.ShaderMaterial({ uniforms: U, side: T3.DoubleSide, transparent: true, depthWrite: false,
     vertexShader: `uniform float fl; varying vec2 vU, vA; varying float vR; void main(){ vec2 a = position.xy; vec2 dc = vec2(a.x*sqrt(1.0-a.y*a.y*.5), a.y*sqrt(1.0-a.x*a.x*.5)); float r = min(1.0, length(dc)), th = r*1.5707963, ph = atan(dc.y, dc.x);
       vec3 dome = vec3(sin(th)*cos(ph), cos(th), sin(th)*sin(ph)); vec3 p = fl > .5 ? vec3(a.x, 0.0, a.y) : dome;
       vU = fl > .5 ? .5 + a*.5 : .5 + dc*.5; vA = a; vR = fl > .5 ? length(a) : length(dc); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
-    fragmentShader: `uniform sampler2D tB; uniform float fl, w, R, F, H, b; varying vec2 vU, vA; varying float vR; void main(){
+    fragmentShader: `uniform sampler2D tB; uniform float fl, w, R, F, H, b, bk; varying vec2 vU, vA; varying float vR; void main(){
       float m = 1.0;
       float sh = vR; if (fl > .5) { float n = 2.0 / (1.0 - .95 * w); vec2 aa = abs(vA) + 1e-5; sh = pow(pow(aa.x, n) + pow(aa.y, n), 1.0 / n); m *= 1.0 - smoothstep(.996, 1.0, sh); }   /* the flyover: a window over the flat flyover that opens from the circle into the square, as the website intro's frame does (its corner radius eases to square) */
       m *= 1.0 - smoothstep(R - .03, R, vR);   /* iris */
       m *= smoothstep(1.0 - F - .03, 1.0 - F, vR);   /* filling in from the rim */
       m *= smoothstep(H - .03, H, sh);   /* clearing from the centre (the square clears from the inside out) */
-      m *= b; gl_FragColor = vec4(texture2D(tB, vU).rgb * m, m);   /* premultiplied: nothing of a hidden picture leaks through */ }` });
+      m *= b; gl_FragColor = vec4(texture2D(tB, vU).rgb * m * bk, m);   /* premultiplied: nothing of a hidden picture leaks through */ }` });
   sc.add(new T3.Mesh(geo, mat));
   /* the glowing blue outline (rim ring + soft glow along the dome's silhouette when it tilts); on the flyover it fades as the circle opens into the square */
   /* r12 (Sandy): the SAME outline as the dome viewer (same thin bright core, same soft blue glow); on the flyover it fades as the circle opens into the square */
@@ -426,7 +432,7 @@ html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clam
   const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'expp'; box.appendChild(pb);
   const paint = () => { pb.classList.toggle('on', run); pb.setAttribute('aria-label', run ? 'Pause' : 'Play'); };
   const lf = document.querySelector('.wleaf3');
-  const start = () => { hushOthers(); run = true; G0 = 0; t0 = performance.now(); a0 = null; au.currentTime = 0; au.muted = !!window.__hush; au.play().catch(() => {});
+  const start = () => { hushOthers(); run = true; if (draw) draw.__go = 1; G0 = 0; t0 = performance.now(); a0 = null; au.currentTime = 0; au.muted = !!window.__hush; au.play().catch(() => {});
     if (lf && !lf._busy) { lf._busy = 1; lf.classList.add('on'); if (lf._ico) lf._ico.fly(() => (playing() ? mt() - T0 : -1)); } paint(); if (draw) draw(); };
   const pause = () => { G0 = clock(); run = false; au.pause(); paint(); };
   const resume = () => { hushOthers(); run = true; t0 = performance.now(); seekTo(G0); au.muted = !!window.__hush; au.play().catch(() => {}); paint(); };
@@ -464,11 +470,12 @@ html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clam
     else if (TR === 'iris') { R = lc < 2 ? 1.5 * ez(lc / 2) : lc > 6 ? 1.5 * (1 - ez((lc - 6) / 2)) : 2; }
 
     else { F = lc < 2 ? 1.1 * ez(lc / 2) : 2; H = lc > 6 ? 1.5 * ez((lc - 6) / 2) : 0; }
-    Object.assign(U, {}); U.fl.value = o.fly ? 1 : 0; U.w.value = w; U.k.value = k; U.R.value = R; U.F.value = F; U.H.value = H; U.b.value = b; U.ra.value = ra; tick3.material.opacity = .8 * ra; ftk.style.opacity = ra;
+    Object.assign(U, {}); U.fl.value = o.fly ? 1 : 0; U.w.value = w; U.k.value = k; U.R.value = R; U.F.value = F; U.H.value = H; U.b.value = b; U.bk.value = (!run && !draw.__go) ? 0 : 1; U.ra.value = ra;   /* r21: before the first click the dome stays the empty black circle, as it always looked */ tick3.material.opacity = .8 * ra; ftk.style.opacity = ra;
     const el = Math.PI / 2 - e, ty = .5, Dd = 1.12 / Math.tan(15 * Math.PI / 180) / Math.min(1, cam.aspect) + ty;   /* r8b (Sandy): the whole circle always shows: fit the rim, never crop it */
     cam.position.set(0, ty - Dd * Math.sin(el), Dd * Math.cos(el)); cam.up.set(0, Math.cos(el), Math.sin(el));   /* a dome, seen from below and tilted from the top down, never a bowl */ cam.lookAt(0, ty, 0);
     rd.render(sc, cam); };
-  (function fr() { requestAnimationFrame(fr); if (!vis || document.hidden) { if (au.paused) t0 += 16; return; } if (run || !draw.__once) { draw.__once = 1; draw(); } })();
+  (function fr() { requestAnimationFrame(fr); if (!vis || document.hidden) { if (au.paused) t0 += 16; return; } const im = box.querySelector('.st.on .im'), k = im ? (q => [q.left, q.top, q.width, q.height].map(Math.round).join())(im.getBoundingClientRect()) + ',' + Math.round(box.getBoundingClientRect().left) : '';   /* r21: re-draw at rest when the layout moves (fonts, resize), so the dome sits on its column */
+    if (run || !draw.__once || k !== draw.__k) { draw.__once = 1; draw.__k = k; draw(); } })();
 })();
 /* the track's cover, from Spotify's public page info */
 fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/5vh0G0Kq0fGWvKzC4cEJOp').then(r => r.json()).then(j => { if (j.thumbnail_url) document.getElementById('cv').src = j.thumbnail_url; }).catch(() => {});
