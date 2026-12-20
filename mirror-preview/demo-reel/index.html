@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><script>if (/[?&]wide=1/.test(location.search)) document.documentElement.classList.add('wide');</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -172,6 +172,10 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 .exp .tile small { font: 400 10.5px/1.45 var(--mono); color: var(--muted); }
 .exp .tile.sun img { object-fit: cover; object-position: 96% 50%; }
 @media (max-width: 860px) { #about { padding-top: 150px; } .exs { aspect-ratio: auto; min-height: 640px; } .exs .st { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding: 28px 22px 56px; } .exp { grid-template-columns: 1fr; } .exp .gr { grid-template-columns: repeat(2, 1fr); } }
+
+/* Dec 20 (Sandy): ?wide=1 preview: a wider, shorter explainer panel so the page below shows; the words use the space that sat empty above them */
+html.wide .panel.exs { aspect-ratio: 2.3 / 1; }
+html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clamp(30px, 3vw, 50px); }
 </style>
 </head>
 <body>
@@ -343,7 +347,7 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   box.innerHTML = S.map((o, i) => `<div class="st${i ? '' : ' on'}" aria-hidden="${i ? 'true' : 'false'}">${tx(o, 'h3')}<div class="im${o.imgs ? ' cyc' : ''}">${(o.imgs || [o.img]).map((m, j) => `<img src="${D + m}" alt=""${j ? '' : ' class="on"'}>`).join('')}</div></div>`).join('')
     + `<button type="button" class="arw prev" aria-label="Previous slide"></button><button type="button" class="arw next" aria-label="Next slide"></button><div class="dots">${S.map((o, i) => `<button type="button" aria-label="Slide ${i + 1}: ${o.t}"${i ? '' : ' class="on"'}></button>`).join('')}<span id="exn">1 / ${S.length}</span></div>`;
   /* r12 (Sandy): one fixed place for the words on every slide: the orange kicker on the same line, every headline on ONE line at one shared size */
-  const fitTx = () => { const h = box.clientHeight; box.style.setProperty('--ex-top', Math.round(h * .3) + 'px');
+  const fitTx = () => { const h = box.clientHeight; box.style.setProperty('--ex-top', Math.round(h * (document.documentElement.classList.contains('wide') ? .06 : .3)) + 'px');
     const ts = [...box.querySelectorAll('.ex-t')], tx = box.querySelector('.st .tx'); if (!ts.length || !tx) return; box.style.removeProperty('--ex-ts');
     const fs = parseFloat(getComputedStyle(ts[0]).fontSize), avail = tx.clientWidth || tx.getBoundingClientRect().width;
     const wmax = Math.max(...ts.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width || e.scrollWidth; }));
