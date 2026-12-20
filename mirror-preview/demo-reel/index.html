@@ -319,15 +319,17 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 /* r6: the explainer, from Sandy's Demo Reel Explainer deck, in the order each thing appears in the reel */
 (() => {
   const D = '/mirror-preview/demo-reel/';
+  /* Dec 20 (Sandy): word for word from her Canva deck "FINALTheMirror_Demo_Reel_Explainer" (DAHakOkhj5U): her kicker, title and paragraphs, one <p> per line of the slide.
+     Only spelling typos fixed (cinematic, signature, I'm, its). The Low Ceiling slide is not in that deck: its words wait for Sandy. s = the grid caption (not shown in the panel). */
   const S = [
-    { k: 'Hive · Torus · Tunnel', t: 'Living Geometry', img: 'ex3_geometry.jpg', s: 'Exact sacred geometry: grid, torus, walls, tunnel.', p: ['Sacred geometry opens the film: one exact pattern becomes a grid, a torus, the walls and a tunnel, all locked to the beat.'] },
-    { k: 'Fascia', t: 'Clockwork', img: 'ex3_clockwork.jpg', s: 'Fascia bands that move together like gears.', p: ['Bands I call fascia move together like gears in a clock, stretching and pulsing with the music.'] },
-    { k: 'The Blue Jewel', t: 'Space', img: 'ex3_space.jpg', s: 'The Earth, a perfect sphere overhead.', p: ['The Earth overhead: a perfect sphere wrapped in NASA satellite imagery.'] },
-    { k: 'Whale', t: 'Creatures Built in Code', img: 'ex3_whale.jpg', s: 'A 16-metre humpback built in code.', p: ['A 16-metre humpback built entirely in code, with no models or textures.'] },
-    { k: 'The Sun', t: 'The Low Ceiling', img: 'ex3_sun.jpg', s: 'An illusion only a dome can give.', p: ['An effect you can only feel in a dome: the sun fills the whole sky, and the ceiling seems to come down over the audience.'] },
-    { k: 'Cymatics', t: 'Shaping Sound', img: 'ex3_sound.jpg', s: '447 cymatic patterns in golden sand.', p: ['447 cymatic patterns from real Chladni plate physics, shifting in golden sand.'] },
-    { k: 'K-Patterns', t: 'Real Nature at the Center', img: 'ex3_nature.jpg', s: 'Real flowers where the dome doesn’t warp.', p: ['Real flowers at the zenith, the one spot on the dome with no warping.'] },
-    { k: 'Terrain from real data', t: 'Real Places, Flyovers', img: 'ex3_places.jpg', fly: 1, s: 'Squamish, from real elevation and satellite data.', p: ['Squamish and Howe Sound, flown from real elevation and satellite data.'] }
+    { k: 'Hive · Torus · Tunnel', t: 'Living Geometry', img: 'ex3_geometry.jpg', s: 'Hive · Torus · Tunnel', p: ['Sacred geometries open the feature as the building blocks of life.', 'Pure geometry is mathematically exact. Any pattern can go in the grid, wrap into a torus, peel onto the walls or stretch into a tunnel.', 'Size, speed, depth and motion are locked to the beat and adjusted according to dome comfort.'] },
+    { k: 'Fascia', t: 'Clockwork', img: 'ex3_clockwork.jpg', s: 'Fascia', p: ['The dome is round, so motion graphics can move together like gears in a clock. Every band is built in code and timed to the beat.', 'I’m calling the moving bands that came about in this demo, fascia: stretchy, organic shapes that connect, stretch and pulse with the music.'] },
+    { k: 'The Blue Jewel', t: 'Space', img: 'ex3_space.jpg', s: 'The Blue Jewel', p: ['A proof of concept in 3js. Ray-traced, so the Earth stays a perfect sphere on the dome, wrapped in NASA satellite imagery.', 'Next, an Unreal artist builds it at full cinematic quality.'] },
+    { k: 'Whale', t: 'Creatures Built in Code', img: 'ex3_whale.jpg', s: 'Whale', p: ['A 16-metre humpback built in code. No models, or textures.', 'Five rounds of direction on angle and muscle movement until it felt alive.', 'The whale turned out great, but creatures are 3js’s weak spot. Most will go to artists to recreate. 3js is great to help block in motion.'] },
+    { k: 'The Sun', t: 'The Low Ceiling', img: 'ex3_sun.jpg', s: 'The Sun', p: ['An effect you can only feel in a dome: the sun fills the whole sky, and the ceiling seems to come down over the audience.'] },
+    { k: 'Cymatics in Blender', t: 'Shaping Sound', img: 'ex3_sound.jpg', s: 'Cymatics in Blender', p: ['447 cymatic patterns based on real Chladni plate physics. The sand shifts between patterns, around the inner and outer bands and at the zenith.', 'Claude wrote the Blender scripts for golden sand and snow. The falling snow effect is one of my favourites!'] },
+    { k: 'K-Patterns', t: 'Real Nature at the Center', img: 'ex3_nature.jpg', s: 'K-Patterns', p: ['The project’s signature 2D asset. Real flowers and plants from licensed stock. The Bloom transitions were made in ComfyUI.', 'It can be kaleidoscoped in After Effects or sitting at the zenith, where the one spot on the dome has no warping. This allows for stunning real earth imagery that 3D effects cannot replicate.', 'The same footage is used to create both the 2D and 3D assets.'] },
+    { k: 'Terrain from Real Data', t: 'Real Places, Flyovers', img: 'ex3_places.jpg', fly: 1, s: 'Terrain from Real Data', p: ['Real elevation and satellite data for Squamish-Howe Sound inlet, built in 3D.', 'Mountains raised to read overhead with an added ocean out to a clean horizon.', 'This works for any real place using Open data (Copernicus Sentinel-2, Canadian elevation). It’s free to use when credited at the end.'] }
   ];
   const box = document.getElementById('ex'); if (!box) return;
   const mode = new URLSearchParams(location.search).get('ex') === 'panel' ? 'panel' : 'slides';
@@ -431,7 +433,7 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   box.addEventListener('click', e => { if (e.target.closest('button, a')) return; toggle(); });
   /* the Flower of Life: one click un-draws it on the counts and starts the explainer from its first card with the music, on count 1 */
   { const c = lf && lf.querySelector('.wleaf3-c');
-    if (c) import('./flower_icon.js?v=4').then(({ mountFlower }) => { lf._ico = mountFlower(c, { style: 'A' }); }).catch(() => {});   /* sparks = option A until Sandy picks */
+    if (c) import('./flower_icon.js?v=7').then(({ mountFlower }) => { lf._ico = mountFlower(c, { style: 'A' }); }).catch(() => {});   /* sparks = option A until Sandy picks */
     if (lf) lf.addEventListener('click', () => { if (!lf._busy) start(); }); }
   const place = () => { const im = box.querySelector('.st.on .im') || box.querySelector('.im'), br = box.getBoundingClientRect(), r = im.getBoundingClientRect(); const w = Math.max(10, r.width), h = Math.max(10, r.height);
     if (cvx.__w !== w || cvx.__h !== h) { rd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cvx.__w = w; cvx.__h = h; }
