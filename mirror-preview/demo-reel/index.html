@@ -118,8 +118,14 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 .ex-by { font: 400 11px/1.4 var(--mono); letter-spacing: .14em; color: rgba(242,244,247,.45); }
 /* slideshow */
 .exs { padding: 0; }
-.exs .st { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 56px); align-items: center; padding: clamp(36px, 4.2vw, 64px) clamp(56px, 6vw, 92px); opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility 0s linear .7s; }
-.exs .st.on { opacity: 1; visibility: visible; transition: opacity .7s ease, visibility 0s; }
+.exs .st { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 56px); align-items: center; padding: clamp(36px, 4.2vw, 64px) clamp(56px, 6vw, 92px); opacity: 0; visibility: hidden; transition: none; }
+.exs .st.on { opacity: 1; visibility: visible; transition: none;   /* r10 (Sandy): no transitions between slides */ }
+
+.exs .st { align-items: start; }   /* r12 (Sandy): the words sit in exactly the same place on every slide, nothing bounces */
+.exs .st .im { align-self: center; }
+.exs .exftk { position: absolute; width: 1.5px; height: 10px; translate: -50% 0; background: rgba(223,232,255,.8); z-index: 2; pointer-events: none; }   /* the frame's tick, as on the dome viewer */
+.exs .st .tx { align-self: start; margin-top: var(--ex-top, 190px); }
+.exs .ex-t { white-space: nowrap; font-size: var(--ex-ts, clamp(24px, 2.5vw, 38px)); }   /* every headline on one line, all the same size */
 .exs .tx { display: grid; gap: clamp(12px, 1.8vh, 20px); align-content: center; }
 .exs .im { height: 100%; min-height: 0; display: grid; place-items: center; }
 .exs .im img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 10px; }
@@ -132,6 +138,8 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 .exs .dots { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 3; display: flex; justify-content: center; align-items: center; gap: 10px; }
 .exs .dots button { width: 7px; height: 7px; padding: 0; border-radius: 50%; border: 0; background: rgba(255,255,255,.28); cursor: pointer; }
 .exs .dots button.on { background: #fff; box-shadow: 0 0 8px rgba(200,225,255,.8); }
+.exs .exsnd { position: absolute; left: 22px; bottom: 12px; z-index: 3; padding: 4px 10px 4px 22px; border: 0; background: transparent no-repeat 4px 50% / 13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23dfe8ff' stroke-width='2'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M17 9l4 6M21 9l-4 6'/%3E%3C/svg%3E"); color: rgba(223,232,255,.75); font: 11px/1 'IBM Plex Mono', monospace; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+.exs .exsnd.on { color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12'/%3E%3C/svg%3E"); }   /* r12: the explainer's music, only after a click */
 .exs .dots span { margin-left: 10px; font: 400 10.5px/1 var(--mono); letter-spacing: .16em; color: var(--muted); }
 
 .exs .im { position: relative; }
@@ -257,14 +265,16 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   const mat = new T3.MeshBasicMaterial({ map: still, side: T3.DoubleSide });
   const geo = new T3.SphereGeometry(1, 192, 96, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(-1, 1, 1);   /* reads the right way round from inside */
   { const dm = new T3.Mesh(geo, mat); dm.rotation.y = Math.PI / 2; scene.add(dm); }   /* r8 (Sandy): the dome master's bottom faces the viewer, so the tick sits at 6 o'clock */
-  const rim = new T3.Mesh(new T3.TorusGeometry(1.0, .004, 6, 256), new T3.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: .7 })); rim.rotation.x = Math.PI / 2; scene.add(rim);
+  /* r12 (Sandy): a thin, glowing blue line on the dome's bottom edge: a bright thin core with a soft blue glow around it */
+  const rim = new T3.Mesh(new T3.TorusGeometry(1.0, .0035, 8, 512), new T3.MeshBasicMaterial({ color: 0x9cc4ff })); rim.rotation.x = Math.PI / 2; scene.add(rim);
+  [[.012, .35], [.028, .14]].forEach(([r, o]) => { const g = new T3.Mesh(new T3.TorusGeometry(1.0, r, 8, 512), new T3.MeshBasicMaterial({ color: 0x5f98ff, transparent: true, opacity: o, blending: T3.AdditiveBlending, depthWrite: false })); g.rotation.x = Math.PI / 2; scene.add(g); });
   /* r6: a tiny tick on the rim at the top of the dome master (the reel's front), so up and down can be found */
   const tk = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(0, 0, -1.008), new T3.Vector3(0, 0, -1.042)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .8 })); scene.add(tk);
   const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = .3; ctl.maxDistance = 4.2; ctl.rotateSpeed = .6; ctl.zoomSpeed = .8; ctl.autoRotate = false;
   ctl.target.set(0, .3, 0);
   /* the starting view: from below and to the side, so it reads as a dome */
   const OUT = { p: new T3.Vector3(0, -1.75, 2.95), t: new T3.Vector3(0, .3, 0), f: 40 }, IN = { p: new T3.Vector3(0, .02, .03), t: new T3.Vector3(0, .5, 0), f: 100 }, TOP = { p: new T3.Vector3(0, -3.6, .001), t: new T3.Vector3(0, .3, 0), f: 34 };
-  cam.position.copy(OUT.p); cam.fov = OUT.f; cam.updateProjectionMatrix();
+  cam.position.copy(TOP.p); cam.fov = TOP.f;   /* r12 (Sandy): the viewer opens flat, in the dome-master view, tick at 6 o'clock */ cam.updateProjectionMatrix();
   let tw = null; const go = (to, btn) => { const a = { p: cam.position.clone(), t: ctl.target.clone(), f: cam.fov }, t0 = performance.now(); tw = k => { const e = Math.min(1, (k - t0) / 1600), s = e * e * (3 - 2 * e); cam.position.lerpVectors(a.p, to.p, s); ctl.target.lerpVectors(a.t, to.t, s); cam.fov = a.f + (to.f - a.f) * s; cam.updateProjectionMatrix(); if (e >= 1) tw = null; };
     inside.setAttribute('aria-pressed', btn === inside ? 'true' : 'false'); };
   inside.addEventListener('click', () => go(inside.getAttribute('aria-pressed') === 'true' ? OUT : IN, inside.getAttribute('aria-pressed') === 'true' ? null : inside));
@@ -303,7 +313,7 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
     { k: 'The Sun', t: 'The Low Ceiling', img: 'ex3_sun.jpg', s: 'An illusion only a dome can give.', p: ['An effect you can only feel in a dome: the sun fills the whole sky, and the ceiling seems to come down over the audience.'] },
     { k: 'Cymatics', t: 'Shaping Sound', img: 'ex3_sound.jpg', s: '447 cymatic patterns in golden sand.', p: ['447 cymatic patterns from real Chladni plate physics, shifting in golden sand.'] },
     { k: 'K-Patterns', t: 'Real Nature at the Center', img: 'ex3_nature.jpg', s: 'Real flowers where the dome doesn’t warp.', p: ['Real flowers at the zenith, the one spot on the dome with no warping.'] },
-    { k: 'Terrain from real data', t: 'Real Places, Flyovers', img: 'ex3_places.jpg', flat: 1, s: 'Squamish, from real elevation and satellite data.', p: ['Squamish and Howe Sound, flown from real elevation and satellite data.'] }
+    { k: 'Terrain from real data', t: 'Real Places, Flyovers', img: 'ex3_places.jpg', fly: 1, s: 'Squamish, from real elevation and satellite data.', p: ['Squamish and Howe Sound, flown from real elevation and satellite data.'] }
   ];
   const box = document.getElementById('ex'); if (!box) return;
   const mode = new URLSearchParams(location.search).get('ex') === 'panel' ? 'panel' : 'slides';
@@ -316,50 +326,91 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   box.classList.add('exs');
   box.innerHTML = S.map((o, i) => `<div class="st${i ? '' : ' on'}" aria-hidden="${i ? 'true' : 'false'}">${tx(o, 'h3')}<div class="im${o.imgs ? ' cyc' : ''}">${(o.imgs || [o.img]).map((m, j) => `<img src="${D + m}" alt=""${j ? '' : ' class="on"'}>`).join('')}</div></div>`).join('')
     + `<button type="button" class="arw prev" aria-label="Previous slide"></button><button type="button" class="arw next" aria-label="Next slide"></button><div class="dots">${S.map((o, i) => `<button type="button" aria-label="Slide ${i + 1}: ${o.t}"${i ? '' : ' class="on"'}></button>`).join('')}<span id="exn">1 / ${S.length}</span></div>`;
+  /* r12 (Sandy): one fixed place for the words on every slide: the orange kicker on the same line, every headline on ONE line at one shared size */
+  const fitTx = () => { const h = box.clientHeight; box.style.setProperty('--ex-top', Math.round(h * .3) + 'px');
+    const ts = [...box.querySelectorAll('.ex-t')], tx = box.querySelector('.st .tx'); if (!ts.length || !tx) return; box.style.removeProperty('--ex-ts');
+    const fs = parseFloat(getComputedStyle(ts[0]).fontSize), avail = tx.clientWidth || tx.getBoundingClientRect().width;
+    const wmax = Math.max(...ts.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width || e.scrollWidth; }));
+    if (avail > 50 && wmax > avail) box.style.setProperty('--ex-ts', Math.floor(fs * avail / wmax) + 'px'); };
+  addEventListener('resize', fitTx); (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitTx); setTimeout(fitTx, 50);
   const st = [...box.querySelectorAll('.st')], dots = [...box.querySelectorAll('.dots button')], n = document.getElementById('exn'); let cur = 0;
   let show = i => { cur = (i + S.length) % S.length; st.forEach((e, j) => { e.classList.toggle('on', j === cur); e.setAttribute('aria-hidden', j === cur ? 'false' : 'true'); }); dots.forEach((d, j) => d.classList.toggle('on', j === cur)); n.textContent = (cur + 1) + ' / ' + S.length; };
   box.querySelector('.prev').addEventListener('click', () => show(cur - 1)); box.querySelector('.next').addEventListener('click', () => show(cur + 1));
   dots.forEach((d, j) => d.addEventListener('click', () => show(j)));
   addEventListener('keydown', e => { const r = box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
   let sx = null; box.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true }); box.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
-  /* r8 Dec 19 (Sandy): every picture is one live dome, the same size on every slide: it starts flat (dome-master view), eases to the slanted view,
-     eases back to flat, then crossfades to the next, about 4 s each, on its own. The last one (Squamish) shows on the dome, then flattens out into a perfect square. Nothing turns. */
+  /* r12 Dec 19 (Sandy): every picture is one live dome inside a glowing blue outline, the same size on every card. 8 counts per card on the story arc song
+     "Almost Human" (100 BPM, 0.6 s a count; the clip starts on beat 1), each card switching on beat 1. Flat > 45 deg slant (dome seen from below) > flat, then the
+     move to the next card (?tr=iris | hold | fill, Sandy is choosing). The last card is our real Squamish flyover: the circle opens straight into the square and it
+     flies through. Nothing turns. Sound only after a click. */
   const T3 = window.THREE, cvx = document.createElement('canvas'); if (!T3) return;
   let rd; try { rd = new T3.WebGLRenderer({ canvas: cvx, antialias: true, alpha: true }); } catch (e) { return; }
   cvx.className = 'dome3'; box.appendChild(cvx); box.classList.add('has3');
   rd.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  const q = new URLSearchParams(location.search), TR = ['iris', 'hold', 'fill'].includes(q.get('tr')) ? q.get('tr') : 'iris';
+  const CT = .6, CARD = 8, LOOP = S.length * CARD;   /* counts */
   const sc = new T3.Scene(), cam = new T3.PerspectiveCamera(30, 1, .1, 50), ld = new T3.TextureLoader();
-  const tx3 = S.map(o => { const t = ld.load(D + o.img); t.anisotropy = 8; t.minFilter = T3.LinearMipmapLinearFilter; return t; });
+  const vid = document.createElement('video'); vid.muted = true; vid.playsInline = true; vid.preload = 'auto'; vid.crossOrigin = 'anonymous'; vid.src = D + 'squamish_fly.mp4'; window.__exVid = vid;
+  const vtex = new T3.VideoTexture(vid); vtex.minFilter = T3.LinearFilter;
+  if (window.__fz !== undefined && window.__exRecN) window.__exRec = Array.from({ length: window.__exRecN }, (_, i) => new T3.TextureLoader().load(D + '_rec/' + String(i + 1).padStart(3, '0') + '.jpg'));
+  const tx3 = S.map(o => { if (o.fly) return vtex; const t = ld.load(D + o.img); t.anisotropy = 8; t.minFilter = T3.LinearMipmapLinearFilter; return t; });
   const NG = 96, pos = [], idx = [];
   for (let j = 0; j <= NG; j++) for (let i = 0; i <= NG; i++) pos.push(i / NG * 2 - 1, j / NG * 2 - 1, 0);
   for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) { const a = j * (NG + 1) + i, b = a + 1, c = a + NG + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
   const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
-  const U = { tA: { value: tx3[0] }, tB: { value: tx3[0] }, mixF: { value: 0 }, k: { value: 0 }, fade: { value: 1 } };
-  const mat = new T3.ShaderMaterial({ uniforms: U, side: T3.DoubleSide, transparent: true,
-    vertexShader: `uniform float k; varying vec2 vU; void main(){ vec2 a = position.xy; vec2 dc = vec2(a.x*sqrt(1.0-a.y*a.y*.5), a.y*sqrt(1.0-a.x*a.x*.5)); float r = min(1.0, length(dc)), th = r*1.5707963, ph = atan(dc.y, dc.x);
-      vec3 dome = vec3(sin(th)*cos(ph), cos(th), sin(th)*sin(ph)); vec3 fl = vec3(a.x*.9, .0, a.y*.9); vec3 p = mix(dome, fl, k);
-      vU = mix(.5 + dc*.5, .5 + a*.5, k); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
-    fragmentShader: `uniform sampler2D tA, tB; uniform float mixF, fade, k; varying vec2 vU; void main(){ vec3 c = mix(texture2D(tA, vU).rgb, texture2D(tB, vU).rgb, mixF); gl_FragColor = vec4(c*fade, fade); }` });
+  const U = { tB: { value: tx3[0] }, fl: { value: 0 }, w: { value: 0 }, k: { value: 0 }, R: { value: 2 }, F: { value: 2 }, H: { value: 0 }, b: { value: 1 }, ra: { value: 1 } };
+  const mat = new T3.ShaderMaterial({ uniforms: U, side: T3.DoubleSide, transparent: true, depthWrite: false,
+    vertexShader: `uniform float fl; varying vec2 vU, vA; varying float vR; void main(){ vec2 a = position.xy; vec2 dc = vec2(a.x*sqrt(1.0-a.y*a.y*.5), a.y*sqrt(1.0-a.x*a.x*.5)); float r = min(1.0, length(dc)), th = r*1.5707963, ph = atan(dc.y, dc.x);
+      vec3 dome = vec3(sin(th)*cos(ph), cos(th), sin(th)*sin(ph)); vec3 p = fl > .5 ? vec3(a.x, 0.0, a.y) : dome;
+      vU = fl > .5 ? .5 + a*.5 : .5 + dc*.5; vA = a; vR = fl > .5 ? length(a) : length(dc); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
+    fragmentShader: `uniform sampler2D tB; uniform float fl, w, R, F, H, b; varying vec2 vU, vA; varying float vR; void main(){
+      float m = 1.0;
+      if (fl > .5) { float s = mix(length(vA), max(abs(vA.x), abs(vA.y)), w); m *= 1.0 - smoothstep(.996, 1.0, s); }   /* the flyover: inside the circle, opening into the square */
+      m *= 1.0 - smoothstep(R - .03, R, vR);   /* iris */
+      m *= smoothstep(1.0 - F - .03, 1.0 - F, vR);   /* filling in from the rim */
+      m *= smoothstep(H - .03, H, vR);   /* clearing from the centre */
+      m *= b; gl_FragColor = vec4(texture2D(tB, vU).rgb * m, m);   /* premultiplied: nothing of a hidden picture leaks through */ }` });
   sc.add(new T3.Mesh(geo, mat));
+  /* the glowing blue outline (rim ring + soft glow along the dome's silhouette when it tilts); on the flyover it fades as the circle opens into the square */
+  /* r12 (Sandy): the SAME outline as the dome viewer (same thin bright core, same soft blue glow); on the flyover it fades as the circle opens into the square */
+  const rimParts = [[.0035, 1, 0x9cc4ff, false], [.012, .35, 0x5f98ff, true], [.028, .14, 0x5f98ff, true]].map(([r, o, c, add]) => { const m = new T3.Mesh(new T3.TorusGeometry(1.0, r, 8, 512), new T3.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthTest: false, depthWrite: false, blending: add ? T3.AdditiveBlending : T3.NormalBlending }));
+    m.rotation.x = Math.PI / 2; m.renderOrder = 3; m.userData.o = o; sc.add(m); return m; });
+  const shell = { visible: false };
+  /* the same tick as the dome viewer: on the rim at 6 o'clock, with its partner on the frame below */
+  const tick3 = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(0, 0, -1.008), new T3.Vector3(0, 0, -1.042)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .8, depthTest: false })); tick3.renderOrder = 4; sc.add(tick3);
+  const ftk = document.createElement('i'); ftk.className = 'exftk'; box.appendChild(ftk);
   const ez = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x)), TILT = 45 * Math.PI / 180;
-  let t0 = performance.now(), from = 0, lastK = 0, vis = true;
-  const DUR = i => S[i].flat ? 6.5 : 4;
-  show = (i => { const old = show; return j => { from = cur; lastK = U.k.value; old(j); t0 = performance.now(); }; })(show);
+  /* the clock, in counts: the music when it plays, otherwise the page clock */
+  const au = new Audio(D + 'almost_human_story.m4a'); au.preload = 'auto'; au.loop = true;   /* 153.6 s = 256 counts = 4 times round the 64-count explainer */
+  let G0 = (+q.get('start') || 0) * CARD, t0 = performance.now(), vis = true, lastCard = -1;
+  const clock = () => (!au.paused ? au.currentTime / CT : G0 + (performance.now() - t0) / 1000 / CT);
+  const setG = g => { G0 = g; t0 = performance.now(); if (!au.paused) au.currentTime = (g % LOOP) * CT; };
+  const base = show; show = j => { const c = ((j % S.length) + S.length) % S.length; const g = clock(); setG(Math.floor(g / LOOP) * LOOP + c * CARD); base(c); if (draw) draw(); };
+  const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'exsnd'; sb.textContent = 'Sound'; sb.setAttribute('aria-label', 'Sound on'); box.appendChild(sb);
+  sb.addEventListener('click', () => { if (au.paused) { const g = clock(); au.currentTime = (g % LOOP) * CT; au.play().catch(() => {}); sb.classList.add('on'); sb.setAttribute('aria-label', 'Sound off'); }
+    else { G0 = clock(); t0 = performance.now(); au.pause(); sb.classList.remove('on'); sb.setAttribute('aria-label', 'Sound on'); } });
   const place = () => { const im = box.querySelector('.st.on .im') || box.querySelector('.im'), br = box.getBoundingClientRect(), r = im.getBoundingClientRect(); const w = Math.max(10, r.width), h = Math.max(10, r.height);
     if (cvx.__w !== w || cvx.__h !== h) { rd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cvx.__w = w; cvx.__h = h; }
-    cvx.style.left = (r.left - br.left) + 'px'; cvx.style.top = (r.top - br.top) + 'px'; cvx.style.width = w + 'px'; cvx.style.height = h + 'px'; };
+    cvx.style.left = (r.left - br.left) + 'px'; cvx.style.top = (r.top - br.top) + 'px'; ftk.style.left = (r.left - br.left + w / 2) + 'px'; ftk.style.top = (r.top - br.top + h - 10) + 'px'; cvx.style.width = w + 'px'; cvx.style.height = h + 'px'; };
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(box);
-  (function fr() { requestAnimationFrame(fr); if (!vis || document.hidden) { t0 += 16; return; }
-    place(); const t = (performance.now() - t0) / 1000, o = S[cur];
-    if (t > DUR(cur)) { show(cur + 1); return; }
-    U.tB.value = tx3[cur]; U.tA.value = tx3[from]; let e = 0, k = 0, fade = 1;
-    if (o.flat) { e = TILT * (ez((t - .5) / 1.2) - ez((t - 3.1) / 1.2)); k = ez((t - 1.6) / 1.3); }
-    else e = TILT * (ez((t - .5) / 1.3) - ez((t - 2.3) / 1.3));
-    if (lastK > .01) { U.mixF.value = 1; fade = ez(t / .5); } else U.mixF.value = ez(t / .5);   /* from the square, a quick fade instead of a crossfade */
-    U.k.value = k; U.fade.value = fade;
-    const el = Math.PI / 2 - e, ty = .5 * (1 - k), Dd = 1.12 / Math.tan(15 * Math.PI / 180) / Math.min(1, cam.aspect) + ty;   /* r8b (Sandy): the whole circle always shows: fit the rim (the nearest part), never crop it */
-    cam.position.set(0, ty - Dd * Math.sin(el), Dd * Math.cos(el)); cam.up.set(0, Math.cos(el), Math.sin(el));   /* r8b (Sandy): a dome, seen from below and tilted from the top down, never a bowl */ cam.lookAt(0, ty, 0);
-    rd.render(sc, cam); })();
+  var draw = () => {
+    place(); const g = clock(), gl = ((g % LOOP) + LOOP) % LOOP, ci = Math.floor(gl / CARD), lc = gl - ci * CARD, o = S[ci];
+    if (ci !== cur) base(ci);   /* the words change on the same frame as the picture */
+    if (ci !== lastCard) { lastCard = ci; if (o.fly && window.__fz === undefined) { try { vid.currentTime = 0; vid.play().catch(() => {}); } catch (e) {} } }
+    U.tB.value = tx3[ci];
+    if (o.fly && window.__exRec) { const fi = Math.max(1, Math.min(window.__exRec.length, Math.round(lc * CT * 30) + 1)); U.tB.value = window.__exRec[fi - 1]; }   /* recording only: exact frames */
+    let e = 0, R = 2, F = 2, H = 0, b = 1, w = 0, ra = 1, k = 0;
+    if (!o.fly) e = TILT * (ez((lc - 2) / 1.5) - ez((lc - 4) / 1.5));   /* flat, slant from the top down, flat */
+    else { k = 1; w = ez((lc - 2.5) / 1.5); ra = 1 - ez((lc - 2) / 1); }   /* the flyover: the outline fades and the circle opens into the square */
+    if (ci === 0) ra = Math.min(ra, ez(lc / 1));   /* the outline comes back after the flyover */
+    if (TR === 'iris') { R = lc < 2 ? 1.5 * ez(lc / 2) : lc > 6 ? 1.5 * (1 - ez((lc - 6) / 2)) : 2; }
+    else if (TR === 'hold') { b = ez(lc / .75) * (1 - ez((lc - 6.75) / .75)); }
+    else { F = lc < 2 ? 1.1 * ez(lc / 2) : 2; H = lc > 6 ? 1.5 * ez((lc - 6) / 2) : 0; }
+    Object.assign(U, {}); U.fl.value = o.fly ? 1 : 0; U.w.value = w; U.k.value = k; U.R.value = R; U.F.value = F; U.H.value = H; U.b.value = b; U.ra.value = ra; rimParts.forEach(m => { m.material.opacity = m.userData.o * ra; m.visible = ra > .002; }); tick3.material.opacity = .8 * ra; ftk.style.opacity = ra;
+    const el = Math.PI / 2 - e, ty = .5, Dd = 1.12 / Math.tan(15 * Math.PI / 180) / Math.min(1, cam.aspect) + ty;   /* r8b (Sandy): the whole circle always shows: fit the rim, never crop it */
+    cam.position.set(0, ty - Dd * Math.sin(el), Dd * Math.cos(el)); cam.up.set(0, Math.cos(el), Math.sin(el));   /* a dome, seen from below and tilted from the top down, never a bowl */ cam.lookAt(0, ty, 0);
+    rd.render(sc, cam); };
+  (function fr() { requestAnimationFrame(fr); if (!vis || document.hidden) { if (au.paused) t0 += 16; return; } draw(); })();
 })();
 /* the track's cover, from Spotify's public page info */
 fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/5vh0G0Kq0fGWvKzC4cEJOp').then(r => r.json()).then(j => { if (j.thumbnail_url) document.getElementById('cv').src = j.thumbnail_url; }).catch(() => {});

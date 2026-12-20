@@ -6818,6 +6818,9 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
       { const mid = (L(reel).bottom + L(vids).top) / 2, c = L(dch2).top - num(drr, 'top') + dch2.offsetHeight / 2, want = mid - c; if (Math.abs(want - num(drr, 'top')) > .5) set(drr, 'top', want); } }
     groups.forEach(([first, a, b], k) => { if (drs && k === 2) return; const t = L(a).top, want = T + k * A + (A - (L(b).bottom - t)) / 2, d = want - t; if (Math.abs(d) > .5) set(first, 'margin-top', num(first, 'margin-top') + d); });
     set(close, 'margin-bottom', Math.max(0, T + groups.length * A - L(close).bottom));   // room to scroll the last screen fully into place
+    /* r9i Dec 19 (Sandy): the galaxy and its line move up together by exactly the line's own text height (the capitals' height); their spacing stays the same */
+    { const cs = getComputedStyle(cb), cx = (window.__capCx = window.__capCx || document.createElement('canvas').getContext('2d')); cx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      const th = cx.measureText('H').actualBoundingBoxAscent || parseFloat(cs.fontSize) * .7; const tv = '0 ' + (-th).toFixed(1) + 'px'; set(close, 'translate', tv); set(gal, 'translate', tv); }
     /* the report: each content box against its screen (above / below / left / right, px) */
     const hc = L(hero), hcy = (hc.top + hc.bottom) / 2, rr = ring(), box = [[hcy - rr / 2, hcy + rr / 2, hero], [L(row).top, L(reel).bottom, reel], [drr ? L(drr).top : L(vids).top, L(wb).bottom, vids], [L(gv).top, L(cb).bottom, gv]];
     const names = ['1 eye', '2 chapters+moon', '3 demo reel+elementals', '4 galaxy']; const kk = k => k;
