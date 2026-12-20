@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <base href="/">
+<script>window.__msLong = /[?&]long=1/.test(location.search);   /* r10 preview (Sandy, Dec 20): the Demo Reel lives on this page, under the elementals; the galaxy moves to the very bottom */</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
 <meta name="robots" content="noindex,nofollow">
 <script src="/mirror-preview/moonfw.js" defer></script>
@@ -4216,6 +4217,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
         + sing('Every visual<br class="ph-br"> flows from the music', '', ' mir-first', `<p class="mir-one">${evenPh('Every visual flows from the music.')}</p>`)
         /* PAUSED Dec 19 (Sandy): the sound-wave mountains. To bring it back, add after the line above:  + one('seenik-02c', 'The Music Tells the Story', '1280 / 500', ' mir-lined') */
         + sing('Experience the power of<br class="ph-br"> the elemental forces', '', ' mir-wind') + one('seenik-03c', 'Effects that Mirror Nature', '1540 / 462')
+        + (window.__msLong ? '<div class="ms-demo"><iframe class="ms-demo-f" src="/mirror-preview/demo-reel/?wide=1&embed=1" title="Demo Reel" scrolling="no" allow="autoplay; fullscreen"></iframe></div>' : '')   /* r10: Demo Reel Explainer, Dome Viewer, Live at the Planetarium */
         + sing('The same patterns that<br class="ph-br"> build a galaxy build us', '', ' mir-close')
         + `<div class="mir-galaxy gx"><video class="gx-src" src="vid/galaxy-float.mp4" preload-note="" data-ph="vid/galaxy-float-ph.mp4" autoplay muted loop playsinline preload="auto" aria-label="A spiral galaxy turning in space"></video></div><p class="mir-credit gx-credit">Visualization: NASA, ESA, CSA, STScI · F. Summers, G. Bacon, J. DePasquale, L. Hustak, J. Olmsted, A. Pagan</p>`; } },
   };
@@ -6587,6 +6589,7 @@ html body #section-view.ms-screens .ms-el-lab.l4 { grid-area: 1 / 4; }
 #section-view .ms-dr-glow { position: absolute; inset: -18%; border-radius: 50%; z-index: 1; pointer-events: none; background: radial-gradient(circle, rgba(110,160,255,.42) 26%, rgba(100,150,255,.20) 44%, rgba(90,140,255,.07) 58%, rgba(90,140,255,0) 70%); animation: msMoonBreath 5.2s ease-in-out infinite; }
 #section-view .ms-dr-click { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 3; font: 300 clamp(12px, .95vw, 15px)/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .32em; padding-left: .32em; text-transform: lowercase; white-space: nowrap;
   color: rgba(244,246,251,.9); text-shadow: 0 0 10px rgba(170,200,255,.7), 0 0 22px rgba(90,140,255,.5); animation: msBeginGlow 5.2s ease-in-out infinite; pointer-events: none; }   /* same size and glow as "begin here" under the moon */
+#section-view .ms-demo { position: relative; z-index: 2; } #section-view .ms-demo-f { display: block; width: 100%; height: 100vh; border: 0; background: transparent; color-scheme: normal; }
 #ms-dr-fade { position: fixed; inset: 0; background: #000; opacity: 0; z-index: 2147483000; transition: opacity .9s ease; pointer-events: none; }
 @media (max-width: 760px) { #section-view .ms-dr-sec { padding: 50px 0 70px; } #section-view .ms-dr-row { gap: 14px; } #section-view .ms-dr-sky { width: 44vw; } #section-view .ms-dr-click { font-size: 10px; letter-spacing: .22em; } }
 @media (prefers-reduced-motion: reduce) { #section-view .ms-dr-glow, #section-view .ms-dr-click { animation: none; } }
@@ -6759,6 +6762,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
       const fT = tp(fr), wT = tp(wind), gT = tp(gal), cT = tp(close);
       if (fT.nextElementSibling !== wT && fT !== wT) fT.after(wT);
       if (gT.nextElementSibling !== cT && gT !== cT) gT.after(cT);
+      if (window.__msLong) { const em = q('.ms-demo'); if (em) { const eT = tp(em); if (wT.nextElementSibling !== eT) wT.after(eT); } }   /* r10: Demo Reel right under the elementals title, galaxy after it */
       if (!vids.querySelector('.ms-el-spr')) vids.insertAdjacentHTML('afterbegin', '<i class="ms-el-spr t" aria-hidden="true"></i><i class="ms-el-spr b" aria-hidden="true"></i>'); }
     if (!vids.querySelector('.ms-el-lab')) vids.insertAdjacentHTML('afterbegin', ['Murmurations', 'Cymatics', 'Fractals', 'Kaleidoscopes'].map((t, i) => `<b class="ms-el-lab l${i + 1}">${t}</b>`).join(''));
     const bar = document.querySelector('.chrome .top'), T = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0, A = innerHeight - T, U = A * .9, G = Math.max(22, Math.min(60, A * .045)), vw = SV.clientWidth;
@@ -6808,8 +6812,9 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     if (drr) { const sr = SV.getBoundingClientRect(), rr2 = reel.getBoundingClientRect(), dr2 = drr.getBoundingClientRect(), vr = vids.getBoundingClientRect();
       [['t', (rr2.bottom + dr2.top) / 2], ['b', (dr2.bottom + vr.top) / 2]].forEach(([c, y]) => { let e = SV.querySelector('.ms-dr-line.' + c); if (!e) { e = document.createElement('i'); e.className = 'ms-dr-line ' + c; e.setAttribute('aria-hidden', 'true'); SV.appendChild(e); }
         const top = (y - sr.top + SV.scrollTop).toFixed(1) + 'px', left = (rr2.left - sr.left + SV.scrollLeft).toFixed(1) + 'px', w = rr2.width.toFixed(1) + 'px'; if (e.style.top !== top) e.style.top = top; if (e.style.left !== left) e.style.left = left; if (e.style.width !== w) e.style.width = w; }); }
-    groups.forEach(([first, a, b], k) => { if (drs && k === 2) return; const t = L(a).top, want = T + k * A + (A - (L(b).bottom - t)) / 2, d = want - t; if (Math.abs(d) > .5) set(first, 'margin-top', num(first, 'margin-top') + d); });
-    set(close, 'margin-bottom', Math.max(0, T + groups.length * A - L(close).bottom));   // room to scroll the last screen fully into place
+    const em = window.__msLong ? q('.ms-demo') : null, ef = em && em.querySelector('iframe'), Hc = L(cb).bottom - L(gv).top;
+    groups.forEach(([first, a, b], k) => { if (drs && k === 2) return; if (em && k === 3) return; const t = L(a).top, want = T + k * A + (A - (L(b).bottom - t)) / 2, d = want - t; if (Math.abs(d) > .5) set(first, 'margin-top', num(first, 'margin-top') + d); });
+    if (!em) set(close, 'margin-bottom', Math.max(0, T + groups.length * A - L(close).bottom));   // room to scroll the last screen fully into place
     /* r9i Dec 19 (Sandy): the galaxy and its line move up together by exactly the line's own text height (the capitals' height); their spacing stays the same */
     { const cs = getComputedStyle(cb), cx = (window.__capCx = window.__capCx || document.createElement('canvas').getContext('2d')); cx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
       const th = cx.measureText('H').actualBoundingBoxAscent || parseFloat(cs.fontSize) * .7; const tv = '0 ' + (-th).toFixed(1) + 'px'; set(close, 'translate', tv); set(gal, 'translate', tv); 
@@ -6819,10 +6824,18 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
       const caps = el => { const c2 = getComputedStyle(el); cx.font = c2.fontWeight + ' ' + c2.fontSize + ' ' + c2.fontFamily; const m = cx.measureText('H'), lh = parseFloat(c2.lineHeight) || parseFloat(c2.fontSize) * 1.6,
           fa = m.fontBoundingBoxAscent || parseFloat(c2.fontSize) * .8, fd = m.fontBoundingBoxDescent || parseFloat(c2.fontSize) * .2, base = (lh - fa - fd) / 2 + fa, ch = m.actualBoundingBoxAscent || parseFloat(c2.fontSize) * .7;
         return { top: base - ch, bot: base }; };   /* the capitals' top and bottom inside the line box */
-      const sb = vids.querySelector('.ms-el-spr.b'), gT = L(gal).top - th, gH = gal.offsetHeight, nTop = gT + gH * .13, nBot = gT + gH * .72;
-      if (sb && gH > 50) { const sB = L(sb).bottom, wc = caps(wb), wTop = L(wb).top, dyW = (sB + nTop) / 2 - (wTop + (wc.top + wc.bot) / 2); set(wb, 'translate', '0 ' + dyW.toFixed(1) + 'px');
+      const sb = vids.querySelector('.ms-el-spr.b'), gT = L(gal).top - th, gH = gal.offsetHeight, gTv = em ? T + 3 * A + (A - Hc) / 2 - (L(gv).top - L(gal).top) - th : gT, nTop = gTv + gH * .13, nBot = gT + gH * .72;   /* r10: the title keeps its place from the 4-screen page (galaxy then on screen 4) */
+      if (sb && gH > 50) { const sB = L(sb).bottom, wc = caps(wb), wTop = L(wb).top, dyW = (sB + nTop) / 2 - (wTop + (wc.top + wc.bot) / 2), dyW2 = dyW - (em ? 2 * (wc.bot - wc.top) : 0); set(wb, 'translate', '0 ' + dyW2.toFixed(1) + 'px');   /* r10 (Sandy): moved up by twice the title's own text height */
         const gap = nTop - (wTop + dyW + wc.bot), cc = caps(cb), cTop = L(cb).top - th + cc.top, dyC = (nBot + gap) - cTop; set(close, 'translate', '0 ' + (dyC - th).toFixed(1) + 'px');
-        window.__msGaps = { sB, nTop, nBot, wCaps: [wTop + dyW + wc.top, wTop + dyW + wc.bot], cTop: cTop + dyC, gap }; } }
+        window.__msGaps = { sB, nTop, nBot, wCaps: [wTop + dyW2 + wc.top, wTop + dyW2 + wc.bot], cTop: cTop + dyC, gap };
+        if (em && ef) { /* r10 (Sandy, Dec 20): the Demo Reel sits right under the title; each of its sections is one window tall; then the galaxy and its line, last, centred in their own window */
+          const cw = ef.contentWindow, cd = cw && cw.document && cw.document.documentElement;
+          if (cd) { const wh = innerHeight + 'px', tt = T.toFixed(1) + 'px'; if (cd.style.getPropertyValue('--wh') !== wh) cd.style.setProperty('--wh', wh); if (cd.style.getPropertyValue('--T') !== tt) cd.style.setProperty('--T', tt);
+            const hh = cw.document.body ? Math.ceil(cw.document.body.scrollHeight) : 0; if (hh > 100 && Math.abs(ef.offsetHeight - hh) > 1) ef.style.height = hh + 'px'; }
+          const sr2 = SV.getBoundingClientRect(), er = em.getBoundingClientRect(); if (Math.abs(er.width - vw) > .5 || Math.abs(er.left - sr2.left) > .5) { set(em, 'width', vw); set(em, 'margin-left', num(em, 'margin-left') - (er.left - sr2.left)); }
+          let d = (L(wb).bottom + dyW2 + G) - L(em).top; if (Math.abs(d) > .5) set(em, 'margin-top', num(em, 'margin-top') + d);
+          d = (L(em).bottom + (A - Hc) / 2) - L(gv).top; if (Math.abs(d) > .5) set(gal, 'margin-top', num(gal, 'margin-top') + d);
+          set(close, 'margin-bottom', Math.max(0, L(gv).top - (A - Hc) / 2 + A - L(close).bottom)); } } }
     /* the report: each content box against its screen (above / below / left / right, px) */
     const hc = L(hero), hcy = (hc.top + hc.bottom) / 2, rr = ring(), box = [[hcy - rr / 2, hcy + rr / 2, hero], [L(row).top, L(reel).bottom, reel], [drr ? L(drr).top : L(vids).top, L(wb).bottom, vids], [L(gv).top, L(cb).bottom, gv]];
     const names = ['1 eye', '2 chapters+moon', '3 demo reel+elementals', '4 galaxy']; const kk = k => k;
@@ -6885,6 +6898,11 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
 /* r7 Dec 19 (Sandy): clicking the Demo Reel: "click here" bursts into tiny pieces and blasts away, the dome eases back to the dome-master view,
    grows to take over the whole screen and pulls us up into it; the walls rush past, all goes dark, and the Demo Reel page fades in from black. Always the same way. */
 document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('#section-view .ms-dr-go'); if (!g) return; e.preventDefault(); e.stopPropagation();
+  if (window.__msLong) { const ef = document.querySelector('#section-view .ms-demo-f'), SV = document.getElementById('section-view');   /* r10 (Sandy, Dec 20): no fly-through: the page glides down to the Demo Reel Explainer and it starts playing, with its music */
+    if (ef && SV) { const cw = ef.contentWindow, ab = cw && cw.document.getElementById('about'), bar = document.querySelector('.chrome .top'), T = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 0;
+      try { if (cw.__exStart) cw.__exStart(); } catch (er) {}
+      const y = SV.scrollTop + ef.getBoundingClientRect().top + (ab ? ab.offsetTop : 0) - T; SV.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
+    return; }
   const row = g.closest('.ms-dr-row') || document, cv = row.querySelector('.ms-dr-3d'), lab = row.querySelector('.ms-dr-click');
   const go = () => { location.href = '/mirror-preview/demo-reel/'; };
   let f = document.getElementById('ms-dr-fade'); if (!f) { f = document.createElement('div'); f.id = 'ms-dr-fade'; document.body.appendChild(f); }
