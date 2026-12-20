@@ -6650,14 +6650,15 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     document.querySelectorAll('#section-view .ms-sky, #section-view .ms-glow').forEach(el => el.style.setProperty('visibility', 'hidden', 'important'));   /* r9g: the moon vanishes on the click frame */
     const cv = fwCv = document.createElement('canvas'); cv.id = 'ms-fw'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); document.body.appendChild(cv);
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    /* Dec 20 (Sandy): PRAYER LIGHTS in moon white replace the gold sphere (option 5 of the 8 moon firework options; drawing in /mirror-preview/moonfw.js).
-       "Make it white because it's the moon." No core, no bloom, no flash: the lights leave from the moon's edge.
-       Sandy: the chapters page fades in while the lights are on their way out ("start fading it in a little sooner": NAV .7 -> .45). The page starts loading at NAV and chapters.html
-       (which loads moonfw.js too) finishes the same firework, same seed and clock, over its own fade-in. */
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, FADE = .3, NAV = .45, END = reduce ? .8 : 2.1;
+    /* Dec 20 evening (Sandy): the ORIGINAL r4 moon firework is back (drawing in /mirror-preview/moonfw.js): "just put it back" /
+       "I don't want there to be a massive delay in between the next page arriving" / "the sparks can be in the air".
+       Everything fades to black, the moon swells and bursts into the gold and white sphere; the chapters page starts loading at NAV
+       (0.9 s, sparks in the air) and carries on the same sparks (same seed and clock) over its own fade-in. */
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, MF = window.MoonFW;
+    const FADE = MF ? MF.FADE : .6, NAV = MF && !reduce ? MF.NAV : .6, END = reduce ? .8 : 2.4;
     const cl = x => Math.max(0, Math.min(1, x)), ease = x => (x = cl(x), x * x * (3 - 2 * x));
-    const MF = window.MoonFW, seed = (Math.random() * 1e9) | 0, t0w = Date.now();
-    const S = MF && !reduce ? MF.build({ X, Y, R, W, H, seed }) : null;
+    const seed = (Math.random() * 1e9) | 0, t0w = Date.now();
+    const S = MF && !reduce ? MF.build({ X, Y, R, W, H, seed, vid }) : null;
     if (S) { try { sessionStorage.setItem(MF.KEY, JSON.stringify({ t0: t0w, x: X / W, y: Y / H, r: R / W, seed })); } catch (err) {} }
     let left = false, navd = false; const leave = () => { left = true; document.documentElement.style.background = '#000'; document.body.style.background = '#000'; if (!navd && !window.__msStay) location.href = STORY; navd = true; };   // black first, so no white frame shows
     (function frame() {
@@ -6665,7 +6666,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
       g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
       g.fillStyle = 'rgba(0,0,0,' + ease(t / FADE).toFixed(3) + ')'; g.fillRect(0, 0, W, H);   // everything else fades to black
       if (S) MF.draw(g, S, t);
-      if (!navd && t >= (S ? NAV : .45)) { navd = true; if (!window.__msStay) location.href = STORY; }   // load the chapters page while the lights are still going out
+      if (!navd && t >= NAV) { navd = true; if (!window.__msStay) location.href = STORY; }   // the chapters page opens while the sparks are in the air
       if (t >= END) { if (!left) { g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); leave(); } return; }
       requestAnimationFrame(frame);
     })();
