@@ -6634,9 +6634,9 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     /* Dec 20 (Sandy): PRAYER LIGHTS in moon white replace the gold sphere (option 5 of the 8 moon firework options; drawing in /mirror-preview/moonfw.js).
        "Make it white because it's the moon." No core, no bloom, no flash: the lights leave from the moon's edge.
-       Sandy: the chapters page fades in while the lights are on their way out. The page starts loading at NAV and chapters.html
+       Sandy: the chapters page fades in while the lights are on their way out ("start fading it in a little sooner": NAV .7 -> .45). The page starts loading at NAV and chapters.html
        (which loads moonfw.js too) finishes the same firework, same seed and clock, over its own fade-in. */
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, FADE = .3, NAV = .7, END = reduce ? .8 : 2.1;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, FADE = .3, NAV = .45, END = reduce ? .8 : 2.1;
     const cl = x => Math.max(0, Math.min(1, x)), ease = x => (x = cl(x), x * x * (3 - 2 * x));
     const MF = window.MoonFW, seed = (Math.random() * 1e9) | 0, t0w = Date.now();
     const S = MF && !reduce ? MF.build({ X, Y, R, W, H, seed }) : null;
