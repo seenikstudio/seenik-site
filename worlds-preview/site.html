@@ -6170,16 +6170,16 @@ function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v
 @property --wb { syntax: '<percentage>'; inherits: true; initial-value: 100%; }
 #section-view .wst { position: relative; width: 100%; height: 100%; box-sizing: border-box; background: #000; overflow: hidden; border-radius: 17px;
   display: grid; grid-template-rows: auto 1fr auto; --wa: 0%; --wb: 100%; padding: clamp(36px, 5vh, 60px) 0 clamp(34px, 4.5vh, 54px);
-  transition: --wa 1.4s cubic-bezier(.45,.05,.25,1), --wb 1.4s cubic-bezier(.45,.05,.25,1); }
+  transition: --wa .55s cubic-bezier(.45,.05,.25,1), --wb .55s cubic-bezier(.45,.05,.25,1); }  /* Sandy Dec 20: the part is switched one count early and finishes glowing ON count 1 */
 #section-view .wst-p { all: unset; cursor: pointer; position: absolute; top: 14px; right: 14px; z-index: 3; width: 28px; height: 28px; border-radius: 50%; background: rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.4); display: grid; place-items: center; opacity: .7; transition: opacity .2s, background .2s; }
 #section-view .wst-p:hover { opacity: 1; background: rgba(0,0,0,.8); }
 #section-view .wst-p i { width: 3px; height: 10px; background: #fff; box-shadow: 5px 0 0 #fff; transform: translateX(-2.5px); }
 #section-view .wst-p.paused i { width: 0; height: 0; background: none; box-shadow: none; border-left: 9px solid #fff; border-top: 5.5px solid transparent; border-bottom: 5.5px solid transparent; transform: translateX(1.5px); }
 #section-view .wst-top { position: relative; height: clamp(120px, 15vh, 150px); }
 #section-view .wst-c { position: absolute; inset: 0; padding: 0 4%; display: grid; align-content: center; justify-items: center; text-align: center; gap: 18px;
-  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .7s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
+  opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1); }
 #section-view .wst:not([data-run]) .wst-c { opacity: 0 !important; transition: none !important; }
-#section-view .wst-c.on { opacity: 1; transform: none; transition-delay: .5s; }
+#section-view .wst-c.on { opacity: 1; transform: none; }
 #section-view .wst-h { font: 400 clamp(20px, 2vw, 30px)/1.2 var(--mono, "IBM Plex Mono", monospace); letter-spacing: .24em; text-transform: uppercase; color: #fff; text-shadow: 0 0 20px rgba(255,236,190,.3); white-space: nowrap; }
 #section-view .wst-h em { font-style: normal; font-size: .58em; letter-spacing: .44em; color: #e9cf95; vertical-align: .12em; margin-left: .3em; }
 #section-view .wst-d { font: 400 clamp(13px, 1.1vw, 16px)/1.5 var(--mono, "IBM Plex Mono", monospace); letter-spacing: .04em; color: #c9cdd6; white-space: nowrap; }
@@ -6197,12 +6197,12 @@ function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v
 #section-view .wst-s { all: unset; cursor: pointer; position: relative; display: grid; justify-items: center; gap: 12px; padding-bottom: 4px; }
 #section-view .wst-s i { width: 28px; height: 28px; border-radius: 50%; position: relative; z-index: 1;
   background: radial-gradient(circle at 34% 30%, #fff6dc 0, #e6c27a 22%, #a27a35 58%, #4a3410 100%);
-  box-shadow: inset -3px -4px 8px rgba(0,0,0,.55), 0 0 8px rgba(226,191,114,.35); filter: brightness(.78); transition: filter 1.2s, box-shadow 1.2s, transform 1.2s; }
+  box-shadow: inset -3px -4px 8px rgba(0,0,0,.55), 0 0 8px rgba(226,191,114,.35); filter: brightness(.78); }  /* glow, size and pulse are set every frame from the music (Sandy Dec 20: the orbs feel the beat) */
 #section-view .wst-s:hover i { filter: brightness(1); transform: scale(1.08); }
-#section-view .wst-s.on i { filter: brightness(1.15); transform: scale(1.15); box-shadow: inset -3px -4px 8px rgba(0,0,0,.4), 0 0 18px 6px rgba(255,214,140,.75), 0 0 46px 14px rgba(226,191,114,.35); animation: wstOrb 3.4s ease-in-out infinite; }
+#section-view .wst-s.on i { filter: brightness(1.15); transform: scale(1.15); box-shadow: inset -3px -4px 8px rgba(0,0,0,.4), 0 0 18px 6px rgba(255,214,140,.75), 0 0 46px 14px rgba(226,191,114,.35); }
 @keyframes wstOrb { 0%,100% { box-shadow: inset -3px -4px 8px rgba(0,0,0,.4), 0 0 16px 5px rgba(255,214,140,.65), 0 0 40px 12px rgba(226,191,114,.3); } 50% { box-shadow: inset -3px -4px 8px rgba(0,0,0,.4), 0 0 22px 8px rgba(255,214,140,.85), 0 0 56px 18px rgba(226,191,114,.42); } }
-#section-view .wst-s span { margin-top: 6px; font: 400 13px/1 var(--mono, "IBM Plex Mono", monospace); letter-spacing: .26em; text-transform: uppercase; color: #b4b8c1; transition: color 1.2s, text-shadow 1.2s; white-space: nowrap; }
-#section-view .wst-s small { font: 400 11px/1 var(--mono, "IBM Plex Mono", monospace); letter-spacing: .22em; text-transform: uppercase; color: #7f838c; transition: color 1.2s; }
+#section-view .wst-s span { margin-top: 6px; font: 400 13px/1 var(--mono, "IBM Plex Mono", monospace); letter-spacing: .26em; text-transform: uppercase; color: #b4b8c1; transition: color .55s, text-shadow .55s; white-space: nowrap; }
+#section-view .wst-s small { font: 400 11px/1 var(--mono, "IBM Plex Mono", monospace); letter-spacing: .22em; text-transform: uppercase; color: #7f838c; transition: color .55s; }
 #section-view .wst-s.on span { color: #ffe6b0; text-shadow: 0 0 12px rgba(226,191,114,.9); }
 #section-view .wst-s.on small { color: #d7bd84; }
 @media (max-width: 760px) {
@@ -6492,6 +6492,11 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   const T0 = 0.0; /* the clip starts on the first beat drop (20.40 s into the track) */
   const au = w => w.querySelector('audio.wst-au'); /* our own Bakka clip (24 counts from count 1, loops); when it plays, the parts follow its counts */
   const playing = w => { const a = au(w); return a && !a.paused && !a.muted; };
+  /* Sandy Dec 20: the music's own clock, smoothed. Firefox reports currentTime in steps, which made the visuals trail the sound; we lock a steady clock to it instead, plus a hair of lead for the time sound takes to reach the speakers */
+  const LEAD = 0.04, PRE = 0.6;
+  const mt = w => { const a = au(w), n = performance.now() / 1000, c = a.currentTime;
+    if (c !== w._lc) { w._lc = c; if (w._a0 == null || Math.abs((n - w._a0) - c) > 0.15) w._a0 = n - c; else w._a0 += ((n - c) - w._a0) * 0.08; }
+    return Math.max(0, n - w._a0) + LEAD; };
   const R = [[0, 27], [24, 52], [49, 77], [74, 100]]; /* each part's stretch of the arc, in % (slide's 4 columns) */
   const show = (w, i) => {
     i = ((i % 4) + 4) % 4; w.dataset.i = i; w.dataset.run = 1;
@@ -6511,13 +6516,23 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   const tl = () => { requestAnimationFrame(tl); document.querySelectorAll('.wst[data-run]').forEach(w => { const l = w.querySelector('.wst-line i'); if (!l) return; let e;
     if (w._hold) return;
     if (w._man) e = (+w.dataset.i) * DWELL;
-    else if (playing(w)) e = (Math.max(0, au(w).currentTime - T0) * 1000) % (4 * DWELL);
+    else if (playing(w)) e = (Math.max(0, mt(w) - T0) * 1000) % (4 * DWELL);
     else e = (w._ti || 0) * DWELL + Math.min(DWELL - 1, performance.now() - (w._ts || performance.now()));
-    const f = e < 3 * DWELL ? e / (3 * DWELL) : 1 - (e - 3 * DWELL) / DWELL;   /* part 4: travels back to The Container over its 8 counts, landing on count 1 */
-    l.style.width = (Math.max(0, Math.min(1, f)) * 100) + '%'; }); };
+    const _c = (e - 3 * DWELL) / (DWELL / 8); const f = e < 3 * DWELL ? e / (3 * DWELL) : (_c < 1 ? 1 : Math.max(0, 1 - (_c - 1) / 6));   /* Sandy Dec 19: part 4 = sits on Remembrance count 1, leaves on 2, Human Miracle on 4, Living World on 6, The Container on 8 */
+    l.style.width = (Math.max(0, Math.min(1, f)) * 100) + '%';
+    /* the orbs feel the beat: each one swells up during the count before its part and is at full glow ON count 1; the lit orb breathes on every count;
+       on the way back the light touches The Human Miracle (count 4) and The Living World (count 6) and they answer it */
+    const B = DWELL / 8, sm = x => x * x * (3 - 2 * x), br = .5 + .5 * Math.cos(2 * Math.PI * ((e % B) / B));
+    w.querySelectorAll('.wst-s').forEach(o => { const j = +o.dataset.i, d = ((e - j * DWELL) % (4 * DWELL) + 4 * DWELL) % (4 * DWELL); let L = 0;
+      if (d < DWELL - B) L = 1; else if (d < DWELL) L = 1 - sm((d - (DWELL - B)) / B); else if (d > 4 * DWELL - B) L = sm((d - (4 * DWELL - B)) / B);
+      if (e >= 3 * DWELL && (j === 1 || j === 2)) { const tc = j === 1 ? 3 : 5; L = Math.max(L, .7 * Math.exp(-Math.pow((_c - tc) / .45, 2))); }
+      const g = L * (.78 + .22 * (L > .99 ? br : 1)), ii = o.querySelector('i');
+      ii.style.filter = 'brightness(' + (.78 + .4 * L + .12 * g * br).toFixed(3) + ')'; ii.style.transform = 'scale(' + (1 + .15 * L).toFixed(3) + ')';
+      ii.style.boxShadow = 'inset -3px -4px 8px rgba(0,0,0,' + (.55 - .15 * L).toFixed(2) + '), 0 0 ' + (8 + 14 * g).toFixed(1) + 'px ' + (6 * g).toFixed(1) + 'px rgba(255,214,140,' + (.35 + .5 * g).toFixed(2) + '), 0 0 ' + (50 * g).toFixed(1) + 'px ' + (16 * g).toFixed(1) + 'px rgba(226,191,114,' + (.4 * g).toFixed(2) + ')'; });
+  }); };
   requestAnimationFrame(tl);
   setInterval(() => document.querySelectorAll('.wst[data-run]').forEach(w => { if (w._man || w._hold) return;
-    if (playing(w)) { const i = Math.floor(Math.max(0, au(w).currentTime - T0) * 1000 / DWELL) % 4; if (i !== +w.dataset.i) show(w, i); else if (w._t) { clearTimeout(w._t); w._t = 0; } }
+    if (playing(w)) { const i = Math.floor(Math.max(0, mt(w) + PRE - T0) * 1000 / DWELL) % 4;  /* switched one count early so the words and the arc glow land ON count 1 */ if (i !== +w.dataset.i) show(w, i); else if (w._t) { clearTimeout(w._t); w._t = 0; } }
     else if (!w._t) w._t = setTimeout(() => show(w, +w.dataset.i + 1), DWELL); }), 60);
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('.wst-s'); if (!t) return;
@@ -6546,7 +6561,7 @@ setInterval(() => { if (document.querySelector('#section-view .wsong')) { const 
 /* live Melting Snowflake icon (Sandy Dec 19, Plan B; the leaf + ladybug was aborted): mounts when the chapters page is open */
 let busy = false;
 setInterval(async () => { const c = document.querySelector('#section-view .wleaf3-c'); if (!c || c._m || busy) return; busy = true; c._m = 1;
-  try { const { mountSnow } = await import('/worlds-preview/w/snow/snowicon.js?v=10'); c.closest('.wleaf3')._ico = mountSnow(c, {}); } catch (e) { console.error('snow', e); }
+  try { const { mountSnow } = await import('/worlds-preview/w/snow/snowicon.js?v=11'); c.closest('.wleaf3')._ico = mountSnow(c, {}); } catch (e) { console.error('snow', e); }
   busy = false; }, 400);
 </script>
 </html>

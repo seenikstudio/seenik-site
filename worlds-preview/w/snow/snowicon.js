@@ -170,7 +170,7 @@ vec3 scene(vec2 p){
   // thrown out fast in all directions to different distances, slowing and fading; all perfect circles, all inside the moon circle
   if(uB>=0.0){
     float b=uB, R0=uD;
-    float fly=1.0-exp(-b*7.0);                       // very fast out, then slowing
+    float fly=1.0-exp(-b*11.0);                       // very fast out, then slowing
     for(int k=0;k<60;k++){
       float fk=float(k);
       float a=fk*2.39996+0.5*(hash11(fk*3.1)-.5);    // golden-angle spread: drops everywhere, not a ring
@@ -215,19 +215,19 @@ export function mountSnow(host, o = {}) {
   const la = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(la); gl.vertexAttribPointer(la, 2, gl.FLOAT, false, 0, 0);
   const U = (n) => gl.getUniformLocation(pr, n); const uRes = U('uRes'), uC = U('uC'), uL = U('uL'), uB = U('uB'), uK = U('uK'), uD = U('uD'), uF = U('uF');
   const size = () => { const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); const w = Math.max(2, Math.round(r.width * d)); if (cv.width !== w) { cv.width = cv.height = w; gl.viewport(0, 0, w, w); } };
-  let clock = null, lastS = 0; let t0 = performance.now(), clickT = -1, alive = true, vis = true;
+  let clock = null, lastS = 0, lastM = -1; let t0 = performance.now(), clickT = -1, alive = true, vis = true;
   const io = new IntersectionObserver((es) => { vis = es[0].isIntersecting; }, { rootMargin: '100px' }); io.observe(host);
   const BPS = 100 / 60; /* Almost Human */
   function frame(now) {
     if (!alive) return; requestAnimationFrame(frame); if (!vis) return; size();
     const sec = globalThis.__snowT != null ? globalThis.__snowT : (now - t0) / 1000; let c = 4, b = -1, D = 0;
-    if (clickT >= 0 || globalThis.__snowS != null) { let s = globalThis.__snowS != null ? globalThis.__snowS : sec - clickT; if (globalThis.__snowS == null && clock) { const m = clock(); if (m > 0 && m < 4) { s = Math.max(lastS, m); } } lastS = s;
+    if (clickT >= 0 || globalThis.__snowS != null) { let s = globalThis.__snowS != null ? globalThis.__snowS : sec - clickT; if (globalThis.__snowS == null && clock) { const m = clock(); if (m > 0 && m < 4 && m !== lastM) { lastM = m; const est = sec - clickT; if (Math.abs(est - m) > 0.12) clickT = sec - m; else clickT += ((sec - m) - clickT) * 0.15; s = sec - clickT; } s += 0.04; } lastS = s;   /* Sandy Dec 20: a steady clock locked to the music (Firefox gives the music's time in steps, which made the pop trail the beat) + a hair of lead for the speakers */
       /* one smooth curve each, no steps (Sandy Dec 19: "the transition is jerking"):
          the points melt in on one eased curve; the drop grows on one accelerating curve and pops at its own speed */
-      const u = Math.min(1, s / 1.733);   /* Sandy Dec 19: music starts on count 1 at the click; the drop pops ON count 4 (100 BPM: 1.8 s) */ c = 8 + 22 * u * u * u * (u * (u * 6 - 15) + 10);
-      const q = Math.min(1, Math.max(0, (s - 0.16) / 1.64)); D = 0.52 * q * q * (2.2 - 1.2 * q);   /* grows as the points melt into it */
-      if (s > 1.8) { b = s - 1.8; D = 0.52; }
-      if (s > 2.65 && globalThis.__snowS == null) { stop(); return; } }
+      const u = Math.min(1, s / 1.69);   /* Sandy Dec 19: music starts on count 1 at the click; the drop pops ON count 4 (100 BPM: 1.8 s) */ c = 8 + 22 * u * u * u * (u * (u * 6 - 15) + 10);
+      const q = Math.min(1, Math.max(0, (s - 0.16) / 1.60)); D = 0.52 * q * q * (2.2 - 1.2 * q);   /* grows as the points melt into it */
+      if (s > 1.76) { b = s - 1.76; D = 0.52; }   /* the swell peaks just before count 4 and the droplets are flying ON count 4 (kick at 1.84 s in the clip) */
+      if (s > 2.62 && globalThis.__snowS == null) { stop(); return; } }
     const F = 0.035 * Math.sin(2 * Math.PI * sec / 7.4);                                  // floats: one slow, smooth rise and fall
     gl.uniform2f(uRes, cv.width, cv.height); gl.uniform1f(uC, c); gl.uniform1f(uL, sec * BPS); gl.uniform1f(uB, b); gl.uniform1f(uK, KF); gl.uniform1f(uD, D); gl.uniform1f(uF, F);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
