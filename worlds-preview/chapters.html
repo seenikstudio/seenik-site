@@ -6489,7 +6489,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 /* The 14 Chapters story panel: whole arc, one part glows at a time with its words above; loops */
 (() => {
   const DWELL = 4800; /* Sandy Dec 19: Almost Human (Molife, Epidemic Sound), 100 BPM, F minor like Bakka: one dot per 8 counts = 4.8 s, each new dot on beat 1 */
-  const T0 = 0.0; /* the clip starts on the first beat drop (20.40 s into the track) */
+  const T0 = 0.05; /* the clip starts on the first beat drop (20.40 s into the track); Sandy Dec 20: its kicks hit 0.05 s after the 100 BPM grid, so every orb and the line are lined up to the real kicks, the same way as the approved snowflake */
   const au = w => w.querySelector('audio.wst-au'); /* our own Bakka clip (24 counts from count 1, loops); when it plays, the parts follow its counts */
   const playing = w => { const a = au(w); return a && !a.paused && !a.muted; };
   /* Sandy Dec 20: the music's own clock, smoothed. Firefox reports currentTime in steps, which made the visuals trail the sound; we lock a steady clock to it instead, plus a hair of lead for the time sound takes to reach the speakers */
