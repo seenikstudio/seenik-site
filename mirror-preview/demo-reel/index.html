@@ -186,6 +186,14 @@ html.embed section, html.embed #about { min-height: calc(var(--wh, 100vh) - var(
 html:not(.embed) .emb-only { display: none; }
 .exs .exbig { z-index: 4; }
 .exs.run .exbig { opacity: 0; pointer-events: none; }
+/* r24 Dec 20 (Sandy): inside the Mirror page the viewer's own small title goes (the title sits above the strip); the two instructions are big, with a hand and a magnifier, and both are buttons: the hand tilts the dome, the magnifier zooms in */
+.vtips { display: none; }
+html.embed .side h3, html.embed .side ol { display: none; }
+html.embed .vtips { display: grid; gap: 12px; }
+.vtip { all: unset; cursor: pointer; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 14px; font: 400 clamp(15px, 1.25vw, 19px)/1.3 var(--mono); color: var(--fg); padding: 6px 0; }
+.vtip svg { width: 34px; height: 34px; color: #f2f4f7; filter: drop-shadow(0 0 8px rgba(170,200,255,.35)); transition: scale .25s; }
+.vtip:hover svg { scale: 1.12; }
+.vtip:focus-visible { outline: 1px solid rgba(255,255,255,.5); outline-offset: 4px; border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -227,6 +235,7 @@ html:not(.embed) .emb-only { display: none; }
               <li>Drag to tilt the dome.</li>
               <li>Zoom in and out.</li>
             </ol>
+            <div class="vtips"><button type="button" class="vtip" id="vtilt" aria-label="Tilt the dome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6.5 6.5 0 0 1-5.3-2.7L3.5 15.6a1.6 1.6 0 0 1 2.4-2.1L8 15.5"/></svg><span>Drag to tilt the dome.</span></button><button type="button" class="vtip" id="vzoom" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 7.5v6M7.5 10.5h6"/></svg><span>Zoom in and out.</span></button></div>
             <div class="ctl">
               <button type="button" id="pp">Play</button>
               <button type="button" id="inside" aria-pressed="false">Inside the dome</button>
@@ -268,6 +277,7 @@ html:not(.embed) .emb-only { display: none; }
   </div>
 </section>
 
+<script>if (document.documentElement.classList.contains('embed')) { const a = document.getElementById('about'), ph = document.getElementById('phone'); if (a && ph) ph.after(a); }   /* r24 (Sandy): inside the Mirror page: Dome Viewer, Live at the Planetarium, then the Demo Reel Explainer */</script>
 <video id="v" src="/mirror-preview/demo-reel/Mirror_Demo_Reel_r7_domeview_eq.mp4" crossorigin="anonymous" playsinline preload="metadata" style="display:none"></video>
 <script src="/dome/three.min.js"></script>
 <script src="/dome/OrbitControls.js"></script>
@@ -307,7 +317,10 @@ html:not(.embed) .emb-only { display: none; }
   let tw = null; const go = (to, btn) => { const a = { p: cam.position.clone(), t: ctl.target.clone(), f: cam.fov }, t0 = performance.now(); tw = k => { const e = Math.min(1, (k - t0) / 1600), s = e * e * (3 - 2 * e); cam.position.lerpVectors(a.p, to.p, s); ctl.target.lerpVectors(a.t, to.t, s); cam.fov = a.f + (to.f - a.f) * s; cam.updateProjectionMatrix(); if (e >= 1) tw = null; };
     inside.setAttribute('aria-pressed', btn === inside ? 'true' : 'false'); };
   inside.addEventListener('click', () => go(inside.getAttribute('aria-pressed') === 'true' ? OUT : IN, inside.getAttribute('aria-pressed') === 'true' ? null : inside));
-  master.addEventListener('click', () => go(TOP, null));   /* r8 (Sandy): Reset = the flat dome-master view, tick at 6 o'clock */   /* r6: Reset = back to the starting side view */
+  master.addEventListener('click', () => go(TOP, null));
+  { const vt = document.getElementById('vtilt'), vz = document.getElementById('vzoom');   /* r24 (Sandy): the hand tilts the dome (flat <-> tilted); the magnifier zooms in, and from close up it zooms back out */
+    if (vt) vt.addEventListener('click', () => { const flat = Math.abs(cam.position.clone().sub(ctl.target).normalize().y) > .97; go(flat ? OUT : TOP, null); });
+    if (vz) vz.addEventListener('click', () => { const d = cam.position.distanceTo(ctl.target), dir = cam.position.clone().sub(ctl.target).normalize(), nd = d > 1.6 ? d * .55 : 3.9; go({ p: ctl.target.clone().add(dir.multiplyScalar(nd)), t: ctl.target.clone(), f: 34 }, null); }); }   /* r8 (Sandy): Reset = the flat dome-master view, tick at 6 o'clock */   /* r6: Reset = back to the starting side view */
   ctl.addEventListener('start', () => { tw = null; });
   /* wide field of view when close: inside the dome it feels like sitting under it */
   ctl.addEventListener('change', () => { if (tw) return; const d = cam.position.distanceTo(ctl.target), f = d < .9 ? 34 + (1 - d / .9) * 66 : 34;   /* r15 (Sandy): no auto-shrink: the size only changes when she zooms */ if (Math.abs(f - cam.fov) > .3) { cam.fov = f; cam.updateProjectionMatrix(); } });
