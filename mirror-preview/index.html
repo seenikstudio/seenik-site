@@ -4,6 +4,7 @@
 <base href="/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
 <meta name="robots" content="noindex,nofollow">
+<script src="/mirror-preview/moonfw.js" defer></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Seenik Dome Immersion</title>
@@ -6631,39 +6632,22 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     document.querySelectorAll('#section-view .ms-sky, #section-view .ms-glow').forEach(el => el.style.setProperty('visibility', 'hidden', 'important'));   /* r9g: the moon vanishes on the click frame */
     const cv = fwCv = document.createElement('canvas'); cv.id = 'ms-fw'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); document.body.appendChild(cv);
     const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, FADE = .3, BURST = 0, END = reduce ? .8 : 1.9;   /* r9e (Sandy): the burst starts on the click itself, no pause */   /* r9d (Sandy): fast, and flows straight into the chapters page */
+    /* Dec 20 (Sandy): PRAYER LIGHTS in moon white replace the gold sphere (option 5 of the 8 moon firework options; drawing in /mirror-preview/moonfw.js).
+       "Make it white because it's the moon." No core, no bloom, no flash: the lights leave from the moon's edge.
+       Sandy: the chapters page fades in while the lights are on their way out. The page starts loading at NAV and chapters.html
+       (which loads moonfw.js too) finishes the same firework, same seed and clock, over its own fade-in. */
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, FADE = .3, NAV = .7, END = reduce ? .8 : 2.1;
     const cl = x => Math.max(0, Math.min(1, x)), ease = x => (x = cl(x), x * x * (3 - 2 * x));
-    const K = 2.2, Dm = Math.max(Math.hypot(X, Y), Math.hypot(W - X, Y), Math.hypot(X, H - Y), Math.hypot(W - X, H - Y)), base = Dm * 1.3 * K, grav = H * .14;   /* r9 (Sandy): HUGE, it blows right off the edges of the whole window */   // drag and a slight gravity: the sparks slow, then droop
-    const S = []; for (let i = 0; i < 760; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, c = Math.sqrt(1 - u * u), sp = base * (.75 + Math.random() * .25);   // a sphere of sparks, seen from the front
-      S.push({ vx: Math.cos(a) * c * sp, vy: Math.sin(a) * c * sp, life: 1.3 + Math.random() * .5, hue: 38 + Math.random() * 14, lit: 64 + Math.random() * 28, w: 1.6 + Math.random() * 1.6, ph: Math.random() * 99 }); }
-    const at = (p, t) => { const f = (1 - Math.exp(-K * t)) / K, sp = Math.hypot(p.vx, p.vy) || 1, r0 = R * .1; return [X + p.vx / sp * r0 + p.vx * f, Y + p.vy / sp * r0 + (p.vy + grav / K) * f - grav * t / K]; };   /* r9d (Sandy): sparks leave from the moon's edge, so they never pile into a blinding white centre */
-    const t0 = performance.now(); let left = false;
-    let navd = false; const leave = () => { left = true; document.documentElement.style.background = '#000'; document.body.style.background = '#000'; if (!navd && !window.__msStay) location.href = STORY; navd = true; };   // black first, so no white frame shows
+    const MF = window.MoonFW, seed = (Math.random() * 1e9) | 0, t0w = Date.now();
+    const S = MF && !reduce ? MF.build({ X, Y, R, W, H, seed }) : null;
+    if (S) { try { sessionStorage.setItem(MF.KEY, JSON.stringify({ t0: t0w, x: X / W, y: Y / H, r: R / W, seed })); } catch (err) {} }
+    let left = false, navd = false; const leave = () => { left = true; document.documentElement.style.background = '#000'; document.body.style.background = '#000'; if (!navd && !window.__msStay) location.href = STORY; navd = true; };   // black first, so no white frame shows
     (function frame() {
-      const t = (performance.now() - t0) / 1000;
+      const t = (Date.now() - t0w) / 1000;
       g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
       g.fillStyle = 'rgba(0,0,0,' + ease(t / FADE).toFixed(3) + ')'; g.fillRect(0, 0, W, H);   // everything else fades to black
-      const mA = 0   /* r9g (Sandy): the moon is gone the instant it's clicked; the burst takes its place */, sc = 1;
-      if (mA > 0) {   // the moon stays, swells a touch, and fades as the sparks leave it
-        if (vid && vid.readyState >= 2) { g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = mA; g.beginPath(); g.arc(X, Y, R * .83 * sc, 0, 7); g.clip(); g.fillStyle = '#000'; g.fill();   // the moon fills 82% of its video
-          g.globalCompositeOperation = 'lighter'; g.drawImage(vid, X - R * sc, Y - R * sc, 2 * R * sc, 2 * R * sc); g.restore(); }
-        const gl = g.createRadialGradient(X, Y, R * .7 * sc, X, Y, R * 2.1 * sc); gl.addColorStop(0, 'rgba(255,246,228,0)'); gl.addColorStop(1, 'rgba(255,246,228,0)');   // its glow, over the moon's edge
-        g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.beginPath(); g.arc(X, Y, R * 2.1 * sc, 0, 7); g.fill(); }
-      const tb = t - BURST;
-      if (!reduce && tb >= 0) {
-        g.globalCompositeOperation = 'lighter';
-        const fl = 0;   /* r9d (Sandy): no white bloom at the moon, it would blind people */ if (fl > .01) { const f = g.createRadialGradient(X, Y, 0, X, Y, R * 3.2); f.addColorStop(0, 'rgba(255,226,170,' + fl.toFixed(3) + ')'); f.addColorStop(1, 'rgba(255,226,170,0)'); g.fillStyle = f; g.beginPath(); g.arc(X, Y, R * 3.2, 0, 7); g.fill(); }   // a small soft bloom at the moon, never the screen
-        g.lineCap = 'round';
-        for (const p of S) { if (tb > p.life) continue; const k = tb / p.life;
-          let A = cl(tb / .06) * (k < .55 ? 1 : 1 - ease((k - .55) / .45));
-          if (k > .6) A *= .45 + .55 * Math.pow(.5 + .5 * Math.sin(tb * 43 + p.ph), 2);   // the crackle: they glitter as they go
-          const [x, y] = at(p, tb); const rmp = (qx, qy) => .06 + .94 * cl((Math.hypot(qx - X, qy - Y) - R * .1) / (R * 1.6)); A *= rmp(x, y);   /* r9g: starts where the moon was, soft at its centre so it never piles into white */
-          if (A < .01) continue;
-          const hue = p.hue - 10 * k, lit = p.lit - 22 * k;
-          let px = x, py = y; for (let j = 1; j <= 6; j++) { const tt = Math.max(0, tb - j * .035), [qx, qy] = at(p, tt);   // the fading trail
-            g.strokeStyle = 'hsla(' + hue + ',100%,' + lit + '%,' + (A * .55 * (1 - j / 7) * Math.min(1, rmp(qx, qy) / Math.max(.06, rmp(x, y)))).toFixed(3) + ')'; g.lineWidth = p.w; g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke(); px = qx; py = qy; }
-          g.fillStyle = 'hsla(' + hue + ',100%,' + Math.min(96, lit + 12) + '%,' + A.toFixed(3) + ')'; g.beginPath(); g.arc(x, y, p.w * 1.1, 0, 7); g.fill(); } }
-      if (!navd && t >= .45) {   /* r9f: load the chapters page while the sparks fly */ navd = true; if (!window.__msStay) location.href = STORY; }   // Dec 19 (Sandy: the page took too long to open): start loading the chapters page while the sparks still fade
+      if (S) MF.draw(g, S, t);
+      if (!navd && t >= (S ? NAV : .45)) { navd = true; if (!window.__msStay) location.href = STORY; }   // load the chapters page while the lights are still going out
       if (t >= END) { if (!left) { g.globalCompositeOperation = 'source-over'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); leave(); } return; }
       requestAnimationFrame(frame);
     })();
