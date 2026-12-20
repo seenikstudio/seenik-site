@@ -4717,7 +4717,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
         const dr = window.__msLong && !/[?&]flow=0/.test(location.search) ? SV.querySelector('.ms-dr-row') : null, ev = SV.querySelector('.el-vids');
         if (dr && ev && ev.getBoundingClientRect().bottom < dr.getBoundingClientRect().top) { const dc = dr.querySelector('.ms-ch').getBoundingClientRect(), dk = dr.querySelector('.ms-dr-sky').getBoundingClientRect(), vb = ev.getBoundingClientRect().bottom - sr.top,
             dT = Math.min(dc.top, dk.top) - sr.top, dB = Math.max(dc.bottom, dk.bottom) - sr.top, gy = (vb + dT) / 2, dm = (dc.top + dc.bottom) / 2 - sr.top;
-          H0 = H; Y2 = vb + 14; H = dB + 30; lowA.push([W * .1, dm - 10], [W * .19, gy + 10], [W * .82, gy + 10], [W * .92, dm - 10]);
+          H0 = H; Y2 = vb + 30; H = dB + 30; lowA.push([dc.left - sr.left + dc.width / 2, dc.top - sr.top - 85], [W * .1, dm - 10], [W * .19, gy + 10], [W * .82, gy + 10], [W * .92, dm - 10]);
           noGo[2][3] = vb + 10; noGo.push([dc.left - sr.left - 40, dc.top - sr.top - 40, dc.right - sr.left + 40, dc.bottom - sr.top + 40], [dk.left - sr.left - 50, dk.top - sr.top - 50, dk.right - sr.left + 50, dk.bottom - sr.top + 50], [-9999, dB + 6, W + 9999, dB + 9999]); } } else noGo = [];   /* r9: and never over the film strip */
       const dpr = Math.min(2, devicePixelRatio || 1); cv.style.height = H + 'px'; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
       boxes = first ? [...first.querySelectorAll('p')].map(el => { const r = el.getBoundingClientRect(), x0 = r.left + (r.width - Math.min(r.width, el.scrollWidth)) / 2;
@@ -4766,7 +4766,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
       for (let k = 0; k < nl; k++) slots.push({ kind: 'low', n: k, a: k * 1.7, sp: spd * 0.05 * (k % 2 ? 1 : -1), ox: 0, oy: 0 });
       for (let k = 0; k < nw; k++) slots.push({ kind: 'wander', side: k % 2 ? 1 : -1, band: k >> 1, a: -Math.PI / 2, sp: spd * 0.14, ox: 0, oy: 0 });   // the sides mirror each other, each in its own lane
       /* r13: four more clusters for the gap above DEMO REEL: cut from a second field exactly like the first (same density, same 18 pieces), so they look the same; the ones above don't change */
-      if (lowA && lowA.length > 8 && innerWidth >= 760) { const F2 = freshField(), off = src.length, g2 = chunkUp(F2.pts, 18).filter(x => x.length >= 3).sort((u, v) => v.length - u.length).slice(1, 5);
+      if (lowA && lowA.length > 8 && innerWidth >= 760) { const F2 = freshField(), off = src.length, g2 = chunkUp(F2.pts, 18).filter(x => x.length >= 3).sort((u, v) => v.length - u.length).slice(1, 6);   /* r14 (Sandy): one more for the open sky above DEMO REEL (its title dropped); the biggest of all stays above 14 CHAPTERS */
         F2.pts.forEach(pt => src.push(pt)); F2.links.forEach(([a, b, r]) => F.links.push([a + off, b + off, r])); g2.forEach((ix, k) => { groups.push(ix.map(i => i + off)); slots.push({ kind: 'low', n: 8 + k, a: k * 1.3, sp: spd * 0.05 * (k % 2 ? 1 : -1), ox: 0, oy: 0, extra: 1 }); }); }
       const pieces = groups.map(ix => { let x = 0, y = 0; ix.forEach(i => { x += src[i].x; y += src[i].y; }); return { ix, x: x / ix.length, y: y / ix.length }; });
       const pairs = []; pieces.forEach((pc, i) => slots.forEach((s, j) => { const [hx, hy] = home(s, 0); pairs.push([(hx + cr.left - pc.x) ** 2 + (hy + cr.top - pc.y) ** 2, i, j]); }));
@@ -6881,6 +6881,12 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
       const dch = drr.querySelector('.ms-ch'), dk = drr.querySelector('.ms-dr-sky'), dc = capsOf(dch);
       const dBox = () => [Math.min(L(dch).top + dc.top, L(dk).top), Math.max(L(dch).top + dc.bot, L(dk).bottom)];
       let e2 = dBox(); mv(drs, (vis(vids).bottom + XG) - e2[0]); e2 = dBox(); line('b', e2[1] + LG);
+      /* r14 Dec 20 (Sandy): 14 CHAPTERS drops so its baseline sits on the baseline of "begin here"; DEMO REEL sits the exact same distance above its line;
+         the dome portal's rim sits as far above its line as the moon with "begin here" does above the 14 Chapters line (48 px). Lines and strips stay put. */
+      { const bc = capsOf(bg), bBase = L(bg).top + bc.bot, chBase = L(ch).top + cc1.bot, lineC = b[1] + LG, D1 = lineC - bBase, lineB = e2[1] + LG, dBase = L(dch).top + dc.bot;
+        set(ch, 'translate', '0 ' + (bBase - chBase).toFixed(1) + 'px'); set(dch, 'translate', '0 ' + (lineB - D1 - dBase).toFixed(1) + 'px');
+        const pb = drr.querySelector('.ms-dr'), rimB = L(dk).top + dk.offsetHeight * (1 + .8734) / 2; set(pb, 'translate', '0 ' + (lineB - LG - rimB).toFixed(1) + 'px');
+        window.__msBase = { chMovedDown: +(bBase - chBase).toFixed(1), titleBaselineToLine: +D1.toFixed(1), drMovedDown: +(lineB - D1 - dBase).toFixed(1), moonToLine: +(lineC - b[1]).toFixed(1), portalMovedDown: +(lineB - LG - rimB).toFixed(1) }; }
       /* the Demo Reel page starts on that lower line: its Dome Viewer title shares it */
       const cw = ef.contentWindow, cd = cw && cw.document && cw.document.documentElement;
       if (cd) { if (!cd.classList.contains('flow')) cd.classList.add('flow'); const lw = LW.toFixed(1) + 'px'; if (cd.style.getPropertyValue('--lw') !== lw) cd.style.setProperty('--lw', lw);
