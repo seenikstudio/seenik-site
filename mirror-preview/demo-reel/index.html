@@ -190,7 +190,9 @@ html:not(.embed) .emb-only { display: none; }
 .vtips { display: none; }
 html.embed .side h3, html.embed .side ol { display: none; }
 html.embed .vtips { display: grid; gap: 12px; }
-html.embed #reel .slide { --w: min(1352px, calc(96vw - 48px)); }   /* r24b (Sandy): the dome viewer a little bigger: as wide as the explainer panel */
+html.embed #reel .slide { --w: min(1352px, calc(96vw - 48px)); }
+html.embed .panel.viewer { aspect-ratio: 1352 / 540; grid-template-columns: auto minmax(0, 400px); grid-template-rows: minmax(0, 1fr); justify-content: center; gap: clamp(40px, 5vw, 80px); }   /* r24d (Sandy): the viewer panel about the explainer's size (a touch taller), the dome screen and the instructions balanced, centred as one group */
+html.embed .viewer .screen { height: 100%; width: auto; aspect-ratio: 1.12; }   /* r24b (Sandy): the dome viewer a little bigger: as wide as the explainer panel */
 .vtip { all: unset; cursor: pointer; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 14px; font: 400 clamp(15px, 1.25vw, 19px)/1.3 var(--mono); color: var(--fg); padding: 6px 0; }
 .vtip svg { width: 34px; height: 34px; color: #f2f4f7; filter: drop-shadow(0 0 8px rgba(170,200,255,.35)); transition: scale .25s; }
 .vtip:hover svg { scale: 1.12; }
