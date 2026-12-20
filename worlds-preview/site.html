@@ -6522,10 +6522,13 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
     l.style.width = (Math.max(0, Math.min(1, f)) * 100) + '%';
     /* the orbs feel the beat: each one swells up during the count before its part and is at full glow ON count 1; the lit orb breathes on every count;
        on the way back the light touches The Human Miracle (count 4) and The Living World (count 6) and they answer it */
-    const B = DWELL / 8, sm = x => x * x * (3 - 2 * x), br = .5 + .5 * Math.cos(2 * Math.PI * ((e % B) / B));
+    const B = DWELL / 8, sm = x => x * x * (3 - 2 * x), br = .5 + .5 * Math.cos(2 * Math.PI * ((e % (2 * B)) / (2 * B)));   /* Sandy Dec 20: one breath every 2 counts, glowing on 1, 3, 5, 7 */
     w.querySelectorAll('.wst-s').forEach(o => { const j = +o.dataset.i, d = ((e - j * DWELL) % (4 * DWELL) + 4 * DWELL) % (4 * DWELL); let L = 0;
-      if (d < DWELL - B) L = 1; else if (d < DWELL) L = 1 - sm((d - (DWELL - B)) / B); else if (d > 4 * DWELL - B) L = sm((d - (4 * DWELL - B)) / B);
-      if (e >= 3 * DWELL && (j === 1 || j === 2)) { const tc = j === 1 ? 3 : 5; L = Math.max(L, .7 * Math.exp(-Math.pow((_c - tc) / .45, 2))); }
+      if (j === 3 || j === 0) { /* the return: The Container lights as the line lands on count 8, The Remembrance lets go with it */
+        if (j === 3) L = d < DWELL ? (_c < 6.5 ? 1 : 1 - sm(Math.min(1, (_c - 6.5) / .5))) : (d > 4 * DWELL - B ? sm((d - (4 * DWELL - B)) / B) : 0);
+        else L = d < DWELL - B ? 1 : (d < DWELL ? 1 - sm((d - (DWELL - B)) / B) : (e >= 3 * DWELL ? sm(Math.max(0, Math.min(1, (_c - 6.5) / .5))) : 0)); }
+      else if (d < DWELL - B) L = 1; else if (d < DWELL) L = 1 - sm((d - (DWELL - B)) / B); else if (d > 4 * DWELL - B) L = sm((d - (4 * DWELL - B)) / B);
+      if (e >= 3 * DWELL && (j === 1 || j === 2)) { const tc = j === 1 ? 3 : 5; const x = _c - tc; if (x > -.4) L = Math.max(L, x < 0 ? sm(1 + x / .4) : Math.exp(-x / .6));   /* full glow ON the beat as the line passes */ }
       const g = L * (.78 + .22 * (L > .99 ? br : 1)), ii = o.querySelector('i');
       ii.style.filter = 'brightness(' + (.78 + .4 * L + .12 * g * br).toFixed(3) + ')'; ii.style.transform = 'scale(' + (1 + .15 * L).toFixed(3) + ')';
       ii.style.boxShadow = 'inset -3px -4px 8px rgba(0,0,0,' + (.55 - .15 * L).toFixed(2) + '), 0 0 ' + (8 + 14 * g).toFixed(1) + 'px ' + (6 * g).toFixed(1) + 'px rgba(255,214,140,' + (.35 + .5 * g).toFixed(2) + '), 0 0 ' + (50 * g).toFixed(1) + 'px ' + (16 * g).toFixed(1) + 'px rgba(226,191,114,' + (.4 * g).toFixed(2) + ')'; });
