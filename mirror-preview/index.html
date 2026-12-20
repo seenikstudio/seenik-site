@@ -6538,6 +6538,7 @@ html body #section-view:has(.mir-title3d):not(:has(.st-stage)) .mir-open-ph { di
   position: absolute; top: calc(100% + clamp(14px, 1.6vw, 24px)); left: 50%; translate: -50% 0; white-space: nowrap; }
 @keyframes msBeginGlow { 0%, 100% { opacity: .72; } 50% { opacity: 1; } }
 #section-view .ms-sky { animation: msMoonFloat 7.4s ease-in-out infinite; will-change: transform; backface-visibility: hidden; }   /* r9h (Sandy: tiny jerks): on its own GPU layer, so it glides in sub-pixel steps instead of jumping a whole pixel */   /* Sandy, Dec 19: the moon floats: a very gentle drift up and down, never a turn */
+#section-view .ms-sky { animation: none !important; transform: none !important; }   /* r15 (Sandy, Dec 20): the moon no longer floats up and down; it only turns, as the asset does */
 @keyframes msMoonFloat { 0%, 100% { transform: translate3d(0, -4px, 0) rotate(.001deg); } 50% { transform: translate3d(0, 4px, 0) rotate(.001deg); } }
 @media (prefers-reduced-motion: reduce) { #section-view .ms-glow, #section-view .ms-begin, #section-view .ms-sky { animation: none; } }
 #ms-fw { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2147483000; display: block; background: transparent; cursor: default; }   /* r4: the moon's firework (msFirework below) */
@@ -6769,6 +6770,11 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     if (!hero || !row || !reel || !wind || !vids || !close || !gv) return null;
     SV.classList.add('ms-screens');
     const FLOW = window.__msLong && !/[?&]flow=0/.test(location.search);   /* r12 (Sandy, Dec 20): one spacing rule for the whole page (?flow=0 = r11) */
+    /* r15 (Sandy, Dec 20: "the whole thing is jerking up and down"): the layout settles, then stays put. Positions are read in whole pixels, so re-measuring
+       every quarter second could nudge everything a pixel up and back. Now it only re-lays out for 4 s after the window size, the fonts or a block's height changes. */
+    if (FLOW) { const ef0 = q('.ms-demo-f'), ib = ef0 && ef0.contentDocument && ef0.contentDocument.body, key = [innerWidth, innerHeight, ib ? Math.round(ib.scrollHeight / 8) : 0, Math.round(gv.offsetHeight / 8), Math.round(row.offsetHeight / 4), document.fonts ? document.fonts.status : '', SV.getAnimations ? SV.getAnimations({ subtree: true }).filter(a => a.playState === 'running' && a.effect && a.effect.getComputedTiming().iterations !== Infinity).length : 0].join(':')   /* and after any entrance or grow has finished */, now = performance.now();
+      if (key !== run.key) { run.key = key; run.t = now; }
+      if (now - run.t > 4000 && last && SV.classList.contains('ms-screens') && !window.__msDbg) return last; }
     /* r7 Dec 19 (Sandy): the elementals are a film strip with their title UNDER it; the galaxy line drops under the galaxy */
     { const tp = el => { while (el.parentElement && el.parentElement !== SV && !el.parentElement.classList.contains('sv-body')) el = el.parentElement; return el; };
       const fT = tp(fr), wT = tp(wind), gT = tp(gal), cT = tp(close);
@@ -6854,10 +6860,10 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
        80 px from a section's lower line to its film strip, and from a strip to the next section; 32 px between two strips. Order: 14 Chapters, the elementals
        (their words above the strip), DEMO REEL + the dome portal, then the Demo Reel page (Dome Viewer, Live at the Planetarium, Demo Reel Explainer), galaxy last. */
     if (FLOW && em && ef) { 
-      const LG = 48, SG = 80, KG = 32, sr = SV.getBoundingClientRect(), rr = reel.getBoundingClientRect(), LW = rr.width, LX = rr.left - sr.left + SV.scrollLeft;
+      const LG = 48, SG = 80, KG = 32, LW = reel.offsetWidth, LX = (() => { let x = 0; for (let e = reel; e && e !== SV; e = e.offsetParent) x += e.offsetLeft; return x; })();
       const line = (c, y) => { let e = SV.querySelector('.ms-dr-line.' + c); if (!e) { e = document.createElement('i'); e.className = 'ms-dr-line ' + c; e.setAttribute('aria-hidden', 'true'); SV.appendChild(e); }
         const tp2 = y.toFixed(1) + 'px', l2 = LX.toFixed(1) + 'px', w2 = LW.toFixed(1) + 'px'; if (e.style.top !== tp2) e.style.top = tp2; if (e.style.left !== l2) e.style.left = l2; if (e.style.width !== w2) e.style.width = w2; };
-      const mv = (el, d) => { if (Math.abs(d) > .5) set(el, 'margin-top', num(el, 'margin-top') + d); };
+      const mv = (el, d) => { if (window.__msDbg) (window.__msLog = window.__msLog || []).push((el.className || '').toString().slice(0, 14) + ' ' + d.toFixed(1)); if (Math.abs(d) > .5) set(el, 'margin-top', Math.round(num(el, 'margin-top') + d)); };
       const capsOf = el => { const c2 = getComputedStyle(el), cx2 = (window.__capCx = window.__capCx || document.createElement('canvas').getContext('2d')); cx2.font = c2.fontWeight + ' ' + c2.fontSize + ' ' + c2.fontFamily;
         const m = cx2.measureText('H'), lh = parseFloat(c2.lineHeight) || parseFloat(c2.fontSize) * 1.6, fa = m.fontBoundingBoxAscent || parseFloat(c2.fontSize) * .8, fd = m.fontBoundingBoxDescent || parseFloat(c2.fontSize) * .2, base = (lh - fa - fd) / 2 + fa;
         return { top: base - (m.actualBoundingBoxAscent || parseFloat(c2.fontSize) * .7), bot: base }; };
@@ -6865,7 +6871,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
       const cBox = () => [Math.min(L(ch).top + cc1.top, L(sky).top), Math.max(L(ch).top + cc1.bot, bg ? L(bg).bottom : L(sky).bottom)];
       /* 14 CHAPTERS: lines round the title + moon; the screen starts 40 px under the eye's window */
       let b = cBox(); mv(moon, (T + A + 40 + 1 + LG) - b[0]); b = cBox();
-      const vis = el => { const h = el.offsetHeight, k = h ? el.getBoundingClientRect().height / h : 1, c = L(el).top + h / 2; return { top: c - h / 2 * k, bottom: c + h / 2 * k, k, c, h }; };   /* what you see: the strips are drawn at 94 % */
+      const vis = el => { const h = el.offsetHeight, k = 1, c = L(el).top + h / 2; return { top: c - h / 2 * k, bottom: c + h / 2 * k, k, c, h }; };   /* r15: measured at their final size (the 94 % is only their entrance), so the layout never changes as they grow in */
       const s1 = reel.firstElementChild, s2 = reel.lastElementChild; mv(reel, (b[1] + LG + 1 + SG) - vis(s1).top);
       b = cBox(); line('c2', b[1] + LG);   /* r13 (Sandy, Dec 20): big titles get ONE faint line, under the title only */
       SV.querySelectorAll('.ms-dr-line.c1, .ms-dr-line.t').forEach(e => e.remove());
@@ -6876,7 +6882,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
       let PG = LG; { const ph2 = ef.contentDocument && ef.contentDocument.querySelector('#phone .head h2'); if (ph2 && ph2.offsetHeight) PG = LG + ph2.offsetHeight - capsOf(ph2).bot; }
       mv(wind, (vis(s2).bottom + XG) - wcap(wc.top)); line('w', wcap(wc.bot) + PG);   /* words, one line under them, the strip 80 px under the line, like 14 CHAPTERS */
       mv(fr, (wcap(wc.bot) + PG + 1 + SG) - vis(vids).top);
-      { const sp = vids.querySelector('.ms-el-spr.t'), sw = sp ? sp.getBoundingClientRect().width : 0, tw = s1.getBoundingClientRect().width; if (sw > 50 && Math.abs(tw - sw) > .5) window.__elSq = sq + (tw - sw) / 4; }
+      { const sp = vids.querySelector('.ms-el-spr.t'), sw = sp ? sp.offsetWidth : 0, tw = s1.offsetWidth; if (sw > 50 && Math.abs(tw - sw) > .5) window.__elSq = sq + (tw - sw) / 4; }
       /* DEMO REEL + the dome portal between their lines, 80 px under the elementals strip */
       const dch = drr.querySelector('.ms-ch'), dk = drr.querySelector('.ms-dr-sky'), dc = capsOf(dch);
       const dBox = () => [Math.min(L(dch).top + dc.top, L(dk).top), Math.max(L(dch).top + dc.bot, L(dk).bottom)];
@@ -6894,11 +6900,11 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
         const hh = cw.document.body ? Math.ceil(cw.document.body.scrollHeight) : 0; if (hh > 100 && Math.abs(ef.offsetHeight - hh) > 1) ef.style.height = hh + 'px'; }
       const sr2 = SV.getBoundingClientRect(), er = em.getBoundingClientRect(); if (Math.abs(er.width - vw) > .5 || Math.abs(er.left - sr2.left) > .5) { set(em, 'width', vw); set(em, 'margin-left', num(em, 'margin-left') - (er.left - sr2.left)); }
       if (cd) { const id = cw.document; id.querySelectorAll('section').forEach((sc, i, all) => { const fs = sc.querySelector('.fs'), hd = sc.querySelector('.head'); if (!fs || !hd) return;
-          const o = (fs.offsetHeight - fs.getBoundingClientRect().height) / 2, mb = (SG - o).toFixed(1) + 'px';   /* the strips are drawn at 94 %: measure the gaps to what you see */
+          const o = 0, mb = (SG - o).toFixed(1) + 'px';   /* the strips are drawn at 94 %: measure the gaps to what you see */
           if (hd.style.marginBottom !== mb) hd.style.marginBottom = mb; if (sc.id === 'reel') { if (sc.style.paddingTop !== mb) sc.style.paddingTop = mb; }   /* r13: no DOME VIEWER title: its strip sits 80 px under the DEMO REEL line, like the chapter strips */ const pb = i === all.length - 1 ? '0px' : mb; if (sc.style.paddingBottom !== pb) sc.style.paddingBottom = pb; }); }
       mv(em, (e2[1] + LG + 1) - L(em).top);
       /* the galaxy 80 px under the last strip; room under it to centre it in the last window */
-      const lf = cd && [...cw.document.querySelectorAll('section .fs')].pop(), lo = lf ? (lf.offsetHeight - lf.getBoundingClientRect().height) / 2 : 0;
+      const lf = cd && [...cw.document.querySelectorAll('section .fs')].pop(), lo = 0;
       mv(gal, (L(em).bottom - lo + SG) - L(gv).top);
       set(close, 'margin-bottom', Math.max(0, L(gv).top - (A - Hc) / 2 + A - L(close).bottom)); }
     /* the report: each content box against its screen (above / below / left / right, px) */
