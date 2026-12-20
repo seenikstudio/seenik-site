@@ -3,9 +3,12 @@
 // Click = count 1 of the music (Almost Human, 100 BPM, 1 count = 0.6 s). The flower un-draws ON the counts:
 //   count 1 the bounding circle, count 2 the outer ring (12 circles), count 3 the inner ring (6), count 4 the centre circle
 //   becomes a small symmetrical puff of tiny gold sparks (6-fold, same centre and axes as the flower).
-// Each step starts on its count and lands a quarter count early. Burst starts at 1.76 s so the sparks are flying ON count 4
-// (same as the 14 Chapters snowflake). Look from seenik-library song01-intro/1-B-sacred-geometry-builds-01-18/B03_flower_of_life/scene.js.
-const CT = .6, POP = 1.76, S3 = Math.sqrt(3);
+// Each step starts on its count and lands a quarter count early. r2 (Sandy, Dec 20): the burst starts exactly ON count 4.
+// r3 (Sandy, Dec 20): the main beats are 2, 4, 6 and 8. Count 1 = the click and the sound. On count 2 tiny sparks ignite on every node and
+//   the whole flower draws in to one point; it is gone ON count 4 and a BIG gold firework explodes there (6-fold, long trails, glitter);
+//   on count 6 every star breaks into a small six-point crackle; on count 8 the hanging glitter flashes once and is gone.
+// The clock passed to fly() is the music's time; Almost Human's kick blocks start exactly on the 100 BPM grid, so count 4 = the 4th kick. Look from seenik-library song01-intro/1-B-sacred-geometry-builds-01-18/B03_flower_of_life/scene.js.
+const CT = .6, POP = 1.8, S3 = Math.sqrt(3);
 const C = [[0, 0, 0]];
 for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; C.push([Math.cos(a), Math.sin(a), 1]); }
 for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; C.push([2 * Math.cos(a), 2 * Math.sin(a), 2]); const b = a + Math.PI / 6; C.push([S3 * Math.cos(b), S3 * Math.sin(b), 2]); }
@@ -20,46 +23,75 @@ export const STYLES = {
   C: { name: 'Flower seeds', sp: N.filter(([, , d]) => d > .5).map(([x, y, d]) => ({ a: Math.atan2(y, x), d: d * .95, s: d < 1.5 ? .9 : .7, dl: d * .03 })) },
   D: { name: 'Two rings of tiny stars', sp: [...ax(6).map(a => ({ a, d: 1.3, s: 1, dl: 0, st: 1 })), ...ax(12, Math.PI / 12).map(a => ({ a, d: 2.5, s: .7, dl: .06, st: 1 }))] },
 };
-export function drawFlower(cx, W, sec, s, style = 'B', fill = .86) {
-  cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, W, W); cx.translate(W / 2, W / 2);
-  const R = W * .5 / 1.6 * fill / 3;   // canvas is 160 % of the icon box
+const K = 7;   // r3: the canvas is 700 % of the icon box, so the burst has room (pointer-events none)
+const GOLD = (a, k) => k > .66 ? `rgba(255,222,150,${a})` : k > .33 ? `rgba(248,196,110,${a})` : `rgba(196,128,48,${a})`;
+// r3 burst layout (built once): every layer is 6-fold on the flower's own axes, so it mirrors itself
+const OUT = ax(120).map((a, i) => ({ a, m: i % 20 === 0 ? 1.4 : 1, D: 16 * (i % 20 === 0 ? 1.05 : i % 2 ? .96 : 1) })), MID = ax(60, Math.PI / 60).map(a => ({ a, m: .85, D: 10.5 })), INN = ax(36).map(a => ({ a, m: .7, D: 5.5 }));
+const STARS = [...OUT, ...MID, ...INN], KD = 2.5, GV = 1.4;   // drag and a touch of gravity (in circle radii)
+const sd = (D, t) => D * (1 - Math.exp(-KD * t)), sfall = t => GV / KD * (t - (1 - Math.exp(-KD * t)) / KD);
+let _r = 7; const rnd = () => (_r = (_r * 16807) % 2147483647) / 2147483647;
+const GL = Array.from({ length: 1500 }, () => { const o = Math.floor(rnd() * 120), tb = .12 + rnd() * 1.0; return { o, tb, vx: (rnd() - .5) * 1.4, vy: (rnd() - .5) * 1.4, ph: rnd() * 99, f: 18 + rnd() * 30 }; });
+export function drawFlower(cx, W, sec, s, style = 'B', fill = .86, fy = 0) {
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, W, W); cx.translate(W / 2, W / 2 + fy);   // fy: the slow float, drawn sub-pixel smooth
+  const R = W * .5 / K * fill / 3;
   const br = .5 - .5 * Math.cos(sec / CT / 8 * Math.PI * 2), gk = .85 + .15 * br;
-  // what is still drawn: step k starts on count k+1 (k*0.6 s) and is gone a quarter count early (0.45 s later)
-  const step = k => s < 0 ? 1 : 1 - ez((s - k * CT) / (.75 * CT));
-  const pOuter = step(0), pr = [s < 0 ? 1 : 1 - ez((s - 1.5) / .26), step(2), step(1)];   // the centre circle shrinks to a point just before 4, into the sparks
+  const g = s < 0 ? 0 : ez((s - CT) / (1.75 * CT));   // count 2: the flower draws in; a point a quarter count before 4
+  const sc = 1 - .985 * g, lit = 1 + 1.2 * ez((s - CT) / .25) * (s < 0 ? 0 : 1);
   cx.lineCap = 'round';
-  // symmetric un-draw: each arc shrinks from both ends toward its middle (ring circles toward the flower's centre; the bounding circle as 6 arcs)
-  const arc = (x, y, r, a0, p, w, col, blur) => { if (p <= .002 || r <= .5) return; cx.beginPath(); cx.arc(x, y, r, a0 - p * Math.PI, a0 + p * Math.PI); cx.lineWidth = w; cx.strokeStyle = col; cx.shadowColor = 'rgba(241,180,90,.9)'; cx.shadowBlur = blur; cx.stroke(); };
-  for (const pass of [0, 1]) {
-    C.forEach(([x, y, k]) => { const a0 = Math.atan2(y, -x), rr = k === 0 ? R * (s < 0 ? 1 : 1 - ez((s - 1.5) / .26)) : R;   // centre circle shrinks into the sparks
-      if (k === 0) { if (rr > .5) { cx.beginPath(); cx.arc(0, 0, rr, 0, Math.PI * 2); cx.lineWidth = pass ? Math.max(1, R * .035) : R * .16; cx.strokeStyle = pass ? `rgba(246,205,120,${gk})` : `rgba(168,106,38,${.13 * gk})`; cx.shadowColor = 'rgba(241,180,90,.9)'; cx.shadowBlur = pass ? R * .18 : 0; cx.stroke(); } return; }
-      arc(x * R, -y * R, rr, a0, pr[k], pass ? Math.max(1, R * .035) : R * .16, pass ? `rgba(246,205,120,${gk})` : `rgba(168,106,38,${.13 * gk})`, pass ? R * .18 : 0); });
-    for (let j = 0; j < 6; j++) arc(0, 0, 3 * R, j * Math.PI / 3 + Math.PI / 6, pOuter / 6, pass ? Math.max(1.2, R * .045) : R * .2, pass ? `rgba(246,205,120,${gk})` : `rgba(168,106,38,${.15 * gk})`, pass ? R * .22 : 0);
+  if (s < POP) {
+    cx.save(); cx.scale(sc, sc);
+    for (const pass of [0, 1]) {
+      const lw = pass ? Math.max(1, R * .035) / Math.max(sc, .25) : R * .16, col = pass ? `rgba(246,205,120,${Math.min(1, gk * lit)})` : `rgba(168,106,38,${.13 * gk * lit})`;
+      cx.shadowColor = 'rgba(241,180,90,.9)'; cx.shadowBlur = pass ? R * .18 * sc : 0;
+      C.forEach(([x, y]) => { cx.beginPath(); cx.arc(x * R, -y * R, R, 0, Math.PI * 2); cx.lineWidth = lw; cx.strokeStyle = col; cx.stroke(); });
+      cx.beginPath(); cx.arc(0, 0, 3 * R, 0, Math.PI * 2); cx.lineWidth = pass ? Math.max(1.2, R * .045) / Math.max(sc, .25) : R * .2; cx.stroke();
+    }
+    cx.restore(); cx.shadowBlur = 0;
+    const wave = (sec / CT % 8) / 4, ig = s < 0 ? 0 : s - CT;   // count 2: tiny sparks ignite on every node
+    N.forEach(([x, y, d]) => { const gg = Math.exp(-Math.pow((d / 3 - wave) / .12, 2)); let a = .25 + .75 * gg, rr = R * (.05 + .07 * gg) * 3;
+      if (ig >= 0) { const f = Math.exp(-ig * 4); a = 1; rr = R * (.3 + .55 * f) * (.8 + .35 * Math.pow(.5 + .5 * Math.sin(ig * 34 + d * 7), 2)) / Math.max(sc, .35) * sc; }
+      const X = x * R * sc, Y = -y * R * sc; const grd = cx.createRadialGradient(X, Y, 0, X, Y, rr); grd.addColorStop(0, `rgba(255,232,176,${a})`); grd.addColorStop(.4, `rgba(248,190,100,${.6 * a})`); grd.addColorStop(1, 'rgba(248,196,110,0)'); cx.fillStyle = grd; cx.beginPath(); cx.arc(X, Y, rr, 0, Math.PI * 2); cx.fill(); });
+    if (g > .5) { const a = .8 * ez((g - .5) / .5), rr = R * (.3 + .35 * a); const grd = cx.createRadialGradient(0, 0, 0, 0, 0, rr); grd.addColorStop(0, `rgba(250,204,120,${a})`); grd.addColorStop(1, 'rgba(248,190,100,0)'); cx.fillStyle = grd; cx.beginPath(); cx.arc(0, 0, rr, 0, Math.PI * 2); cx.fill(); }   // the gathered point
+    return false;
   }
-  cx.shadowBlur = 0; const wave = (sec / CT % 8) / 4;
-  N.forEach(([x, y, d]) => { const k = d < .5 ? 0 : d < 1.5 ? 1 : 2, v = s < 0 ? 1 : d > 2.1 ? pOuter : pr[k], g = Math.exp(-Math.pow((d / 3 - wave) / .12, 2)), a = v * (.25 + .75 * g);
-    if (a < .02) return; const rr = R * (.05 + .07 * g) * 3; const grd = cx.createRadialGradient(x * R, -y * R, 0, x * R, -y * R, rr); grd.addColorStop(0, `rgba(255,242,208,${a})`); grd.addColorStop(1, 'rgba(255,242,208,0)'); cx.fillStyle = grd; cx.beginPath(); cx.arc(x * R, -y * R, rr, 0, Math.PI * 2); cx.fill(); });
-  if (s >= POP) { const b = s - POP; cx.globalCompositeOperation = 'lighter';
-    for (const q of STYLES[style].sp) { const t = b - q.dl; if (t <= 0) continue; const f = 1 - ez((t - .35) / .75); if (f <= 0) continue;
-      const d = R * q.d * eo(t / .55), x = Math.cos(q.a) * d, y = -Math.sin(q.a) * d, tw = .8 + .2 * Math.sin(t * 28 + q.a * 3);
-      const rr = R * .06 * q.s * (1 + .5 * Math.exp(-t * 9)), al = f * tw;
-      const grd = cx.createRadialGradient(x, y, 0, x, y, rr * 2.6); grd.addColorStop(0, `rgba(255,238,196,${al})`); grd.addColorStop(.35, `rgba(246,192,104,${.65 * al})`); grd.addColorStop(1, 'rgba(246,192,104,0)');
-      cx.fillStyle = grd; cx.beginPath(); cx.arc(x, y, rr * 2.6, 0, Math.PI * 2); cx.fill();
-      if (q.st) { cx.strokeStyle = `rgba(255,236,190,${.8 * al})`; cx.lineWidth = Math.max(1, R * .02); const L = rr * 2.4; cx.beginPath();   // tiny 6-point star, on the flower's axes
-        for (let i = 0; i < 3; i++) { const aa = i * Math.PI / 3; cx.moveTo(x - Math.cos(aa) * L, y - Math.sin(aa) * L); cx.lineTo(x + Math.cos(aa) * L, y + Math.sin(aa) * L); } cx.stroke(); } }
-    cx.globalCompositeOperation = 'source-over'; }
-  return s >= POP + 1.4;   // true once everything is gone
+  // ON count 4: the burst
+  const b = s - POP, END8 = 3 * CT + .75 * CT, fin = 1 - ez((b - 4 * CT) / (.75 * CT));   // count 8 flash, gone a quarter count early
+  cx.globalCompositeOperation = 'lighter';
+  if (b < .3) { const a = 1 - ez(b / .3), rr = R * (1.5 + 3.5 * ez(b / .12)); const grd = cx.createRadialGradient(0, 0, 0, 0, 0, rr); grd.addColorStop(0, `rgba(240,170,70,${.35 * a})`); grd.addColorStop(1, 'rgba(240,160,60,0)'); cx.fillStyle = grd; cx.beginPath(); cx.arc(0, 0, rr, 0, Math.PI * 2); cx.fill(); }
+  const head = (st, t) => { const d = sd(st.D, t); return [Math.cos(st.a) * d * R, (-Math.sin(st.a) * d + sfall(t)) * R]; };
+  const lifeA = 1 - ez((b - 2 * CT) / (1.4 * CT)), hb = .35 + .65 * ez(b / .15);   // hb: the crowded centre doesn't add up to white in the first instant   // heads burn through count 6, then fade by count 7
+  if (lifeA > 0) for (const st of STARS) {
+    const span = .12 + .5 * ez(b / .8), n = 12; let [px, py] = head(st, b);
+    for (let k = 1; k <= n; k++) { const tt = b - span * k / n; if (tt < 0) break; const [qx, qy] = head(st, tt), f = 1 - k / n;
+      cx.strokeStyle = GOLD(.5 * f * f * lifeA * hb, f); cx.lineWidth = Math.max(1, R * .07 * st.m * (.4 + .6 * f)); cx.beginPath(); cx.moveTo(px, py); cx.lineTo(qx, qy); cx.stroke(); px = qx; py = qy; }
+    const [hx, hy] = head(st, b), tw = .8 + .2 * Math.sin(b * 31 + st.a * 7), rr = R * .15 * st.m * tw, ha = lifeA * hb;
+    const grd = cx.createRadialGradient(hx, hy, 0, hx, hy, rr * 2.2); grd.addColorStop(0, `rgba(255,224,156,${ha})`); grd.addColorStop(.35, `rgba(246,184,92,${.6 * ha})`); grd.addColorStop(1, 'rgba(248,192,104,0)');
+    cx.fillStyle = grd; cx.beginPath(); cx.arc(hx, hy, rr * 2.2, 0, Math.PI * 2); cx.fill(); }
+  // count 6: every outer star breaks into a tiny six-point crackle, on the flower's axes
+  const c6 = b - 2 * CT;
+  if (c6 >= 0 && c6 < 1.2) { const a = 1 - ez((c6 - .3) / .7);
+    for (const st of OUT) { const [hx, hy] = head(st, 2 * CT);
+      for (let k = 0; k < 6; k++) { const aa = k * Math.PI / 3 + Math.PI / 6, d = R * 1.5 * eo(c6 / .5) * st.m, x = hx + Math.cos(aa) * d, y = hy - Math.sin(aa) * d + R * .6 * c6 * c6, rr = R * .09 * (1 + .4 * Math.sin(c6 * 50 + k));
+        cx.fillStyle = `rgba(255,220,150,${a})`; cx.beginPath(); cx.arc(x, y, rr, 0, Math.PI * 2); cx.fill(); } } }
+  // glitter shed from the trails; on count 8 it flashes once and goes
+  const fl8 = Math.exp(-Math.pow((b - 4 * CT - .05) / .08, 2));
+  for (const q of GL) { if (b < q.tb) continue; const st = OUT[q.o], age = b - q.tb, [x0, y0] = head(st, q.tb), x = x0 + q.vx * R * (1 - Math.exp(-2 * age)), y = y0 + q.vy * R * (1 - Math.exp(-2 * age)) + R * .5 * age * age;
+    const a = Math.min(1, age / .1) * (.35 + .65 * Math.pow(.5 + .5 * Math.sin(b * q.f + q.ph), 3)) * fin * (1 + 1.5 * fl8), rr = Math.max(.8, R * .045);
+    cx.fillStyle = `rgba(255,214,140,${Math.min(1, a)})`; cx.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
+  cx.globalCompositeOperation = 'source-over';
+  return b > END8 + 1.0 * CT + .1;   // true once everything is gone
 }
 export function mountFlower(host, o = {}) {
-  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:-30%;width:160%;height:160%;pointer-events:none;animation:wsnowFloat 7.4s ease-in-out infinite';
+  const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:-300%;width:700%;height:700%;pointer-events:none;z-index:5';   // r2: the float is drawn in the canvas (the CSS float stepped in whole pixels)
   host.appendChild(cv); const cx = cv.getContext('2d');
   let t0 = performance.now(), clickT = -1, clock = null, alive = true, vis = true;
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cv);
   const frame = () => { if (!alive) return; requestAnimationFrame(frame); if (!vis) return;
     const W = Math.round(cv.clientWidth * Math.min(2, devicePixelRatio || 1)); if (!W) return; if (cv.width !== W) cv.width = cv.height = W;
     const now = performance.now(); let s = -1;
-    if (clickT >= 0) { s = (now - clickT) / 1000; if (clock) { const m = clock(); if (m > 0 && m < 4) s = m; } }   // follow the music's own clock
-    if (drawFlower(cx, W, (now - t0) / 1000, s, o.style || 'B')) { alive = false; cv.remove(); } };
+    if (clickT >= 0) { s = (now - clickT) / 1000; if (clock) { const m = clock(); if (m > 0 && m < 7) s = m; } }   // follow the music's own clock
+    const sec = (now - t0) / 1000, fy = -Math.cos(sec / 7.4 * Math.PI * 2) * 4 * W / cv.clientWidth;   // 4 px up and down every 7.4 s, like the moon
+    if (drawFlower(cx, W, sec, s, o.style || 'B', .86, fy)) { alive = false; cv.remove(); } };
   frame();
   return { fly(clk) { if (clickT < 0) { clickT = performance.now(); clock = clk || null; } } };
 }
