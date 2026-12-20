@@ -333,6 +333,8 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
     const wmax = Math.max(...ts.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width || e.scrollWidth; }));
     if (avail > 50 && wmax > avail) box.style.setProperty('--ex-ts', Math.floor(fs * avail / wmax) + 'px'); };
   addEventListener('resize', fitTx); (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitTx); setTimeout(fitTx, 50);
+  /* r13 (Sandy picked option 3): the headline is written by a sweep of blue light on the beat; letters are spans, so nothing in the layout moves */
+  box.querySelectorAll('.ex-t').forEach(h => { const s = h.textContent; h.setAttribute('aria-label', s); h.innerHTML = [...s].map(c => `<span aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); });
   const st = [...box.querySelectorAll('.st')], dots = [...box.querySelectorAll('.dots button')], n = document.getElementById('exn'); let cur = 0;
   let show = i => { cur = (i + S.length) % S.length; st.forEach((e, j) => { e.classList.toggle('on', j === cur); e.setAttribute('aria-hidden', j === cur ? 'false' : 'true'); }); dots.forEach((d, j) => d.classList.toggle('on', j === cur)); n.textContent = (cur + 1) + ' / ' + S.length; };
   box.querySelector('.prev').addEventListener('click', () => show(cur - 1)); box.querySelector('.next').addEventListener('click', () => show(cur + 1));
@@ -365,7 +367,7 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
       vU = fl > .5 ? .5 + a*.5 : .5 + dc*.5; vA = a; vR = fl > .5 ? length(a) : length(dc); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
     fragmentShader: `uniform sampler2D tB; uniform float fl, w, R, F, H, b; varying vec2 vU, vA; varying float vR; void main(){
       float m = 1.0;
-      if (fl > .5) { float s = mix(length(vA), max(abs(vA.x), abs(vA.y)), w); m *= 1.0 - smoothstep(.996, 1.0, s); }   /* the flyover: inside the circle, opening into the square */
+      if (fl > .5) { float rr = 1.0 - w; vec2 qd = abs(vA) - (1.0 - rr); float sd = length(max(qd, 0.0)) + min(max(qd.x, qd.y), 0.0) - rr; m *= 1.0 - smoothstep(-.004, 0.0, sd); }   /* the flyover: a window over the flat flyover that opens from the circle into the square, as the website intro's frame does (its corner radius eases to square) */
       m *= 1.0 - smoothstep(R - .03, R, vR);   /* iris */
       m *= smoothstep(1.0 - F - .03, 1.0 - F, vR);   /* filling in from the rim */
       m *= smoothstep(H - .03, H, vR);   /* clearing from the centre */
@@ -396,12 +398,16 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
   var draw = () => {
     place(); const g = clock(), gl = ((g % LOOP) + LOOP) % LOOP, ci = Math.floor(gl / CARD), lc = gl - ci * CARD, o = S[ci];
     if (ci !== cur) base(ci);   /* the words change on the same frame as the picture */
+    { const hs = st[ci].querySelectorAll('.ex-t span'), n = hs.length, ps = lc / 2 * 1.3 - .15;   /* light sweep over counts 0-2, left to right */
+      if (ps < 1.4 || hs[0].__d !== ci + '' + Math.floor(g / LOOP)) { hs.forEach((s, i) => { const f = i / Math.max(1, n - 1), o = Math.max(0, Math.min(1, (ps - f) / .15)), gl = Math.exp(-Math.pow((ps - f) / .09, 2));
+        s.style.opacity = o.toFixed(3); s.style.color = `rgb(${238 - 60 * gl | 0},${242 - 20 * gl | 0},255)`; s.style.textShadow = `0 0 ${(4 + 18 * gl).toFixed(1)}px rgba(110,160,255,${(.15 + .85 * gl).toFixed(2)})`; });
+        if (ps >= 1.4) hs[0].__d = ci + '' + Math.floor(g / LOOP); } }
     if (ci !== lastCard) { lastCard = ci; if (o.fly && window.__fz === undefined) { try { vid.currentTime = 0; vid.play().catch(() => {}); } catch (e) {} } }
     U.tB.value = tx3[ci];
     if (o.fly && window.__exRec) { const fi = Math.max(1, Math.min(window.__exRec.length, Math.round(lc * CT * 30) + 1)); U.tB.value = window.__exRec[fi - 1]; }   /* recording only: exact frames */
     let e = 0, R = 2, F = 2, H = 0, b = 1, w = 0, ra = 1, k = 0;
     if (!o.fly) e = TILT * (ez((lc - 2) / 1.5) - ez((lc - 4) / 1.5));   /* flat, slant from the top down, flat */
-    else { k = 1; w = ez((lc - 2.5) / 1.5); ra = 1 - ez((lc - 2) / 1); }   /* the flyover: the outline fades and the circle opens into the square */
+    else { k = 1; const gw = ez((lc - 2) / 2.7); w = gw; ra = 1 - gw; }   /* website intro method: the window grows over 1.6 s (T.circle to T.full) and its thin line fades out over the same time */   /* the flyover: the outline fades and the circle opens into the square */
     if (ci === 0) ra = Math.min(ra, ez(lc / 1));   /* the outline comes back after the flyover */
     if (TR === 'iris') { R = lc < 2 ? 1.5 * ez(lc / 2) : lc > 6 ? 1.5 * (1 - ez((lc - 6) / 2)) : 2; }
     else if (TR === 'hold') { b = ez(lc / .75) * (1 - ez((lc - 6.75) / .75)); }
