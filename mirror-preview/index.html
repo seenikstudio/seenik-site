@@ -6655,11 +6655,11 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
        Everything fades to black, the moon swells and bursts into the gold and white sphere; the chapters page starts loading at NAV
        (0.9 s, sparks in the air) and carries on the same sparks (same seed and clock) over its own fade-in. */
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, MF = window.MoonFW;
-    const FADE = MF ? MF.FADE : .6, NAV = MF && !reduce ? MF.NAV : .6, END = reduce ? .8 : 2.4;
+    const FADE = MF ? MF.FADE : .6, NAV = MF && !reduce ? MF.NAV : .6, END = reduce ? .8 : (MF ? MF.END + .1 : 2.4);
     const cl = x => Math.max(0, Math.min(1, x)), ease = x => (x = cl(x), x * x * (3 - 2 * x));
     const seed = (Math.random() * 1e9) | 0, t0w = Date.now();
     const S = MF && !reduce ? MF.build({ X, Y, R, W, H, seed, vid }) : null;
-    if (S) { try { sessionStorage.setItem(MF.KEY, JSON.stringify({ t0: t0w, x: X / W, y: Y / H, r: R / W, seed })); } catch (err) {} }
+    /* Dec 21 (Sandy): "I want only one explosion. It needs to be the second one" - the burst plays whole here, from the click; the chapters page no longer carries on a second one. */
     let left = false, navd = false; const leave = () => { left = true; document.documentElement.style.background = '#000'; document.body.style.background = '#000'; if (!navd && !window.__msStay) location.href = STORY; navd = true; };   // black first, so no white frame shows
     (function frame() {
       const t = (Date.now() - t0w) / 1000;

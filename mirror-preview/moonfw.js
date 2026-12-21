@@ -1,98 +1,69 @@
-/* Moon click firework: PRAYER LIGHTS in moon white (Sandy, Dec 20; option 5 of the 8 moon firework options).
-   From The Hum 31 "Fireworks for the prayers": three rings of small lights (24 each, same centre, same 24 axes) leave the
-   moon's edge, travel out and rise a little, then each light opens into a small starburst that glitters as it fades.
-   White because it's the moon, but never a glare: no core, no bloom, no flash; the lights start at the moon's edge.
-   Sandy, Dec 20: the next page fades in while the lights are on their way out. So the same firework (same seed, same
-   clock) keeps drawing on the chapters page after it loads: the Mirror page saves {t0, x, y, r, seed} in sessionStorage,
-   and this file, loaded by chapters.html too, picks it up and finishes it on a see-through overlay that ignores clicks.
-   Code + review video recipe: seenik-library website/mirror-studio-preview/moon-firework-options/. */
+/* Moon click: the ORIGINAL moon firework (Mirror r4, Dec 19, seenik-site 1b66564), put back by Sandy, Dec 20 evening:
+   "Yeah, those are the fireworks just put it back" / "I don't want there to be a massive delay in between the next page arriving" /
+   "the sparks can be in the air". Everything else fades to black, the moon swells a touch, then bursts into ONE big sphere of
+   silver moonlight sparks (Dec 20 night, Sandy: "silver sparks like moonlight", no yellow) that droop a little and glitter as they fade. Same drawing as r4; the only change is that the random
+   numbers come from a seed, so the 14 Chapters page (it loads this file too) carries on the very same sparks over its fade-in:
+   the page arrives while the sparks are still in the air. Same clock on both pages (sessionStorage {t0, x, y, r, seed}).
+   Code + review recipe: seenik-library website/mirror-studio-preview/moon-firework-options/. */
 (function () {
-  var TAU = Math.PI * 2, END = 2.1, KEY = 'moonfw';
-  function ss(x) { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); }
-  function drag(v, K, t) { return v * (1 - Math.exp(-K * t)) / K; }
-  function fall(G, K, t) { var f = (1 - Math.exp(-K * t)) / K; return G / K * (t - f); }
+  var KEY = 'moonfw', FADE = .6, BURST = 0, END = BURST + 1.85, NAV = 1.75;   // Dec 21 (Sandy): ONE explosion only, the big one, the instant she clicks; then the chapters page
+  function cl(x) { return Math.max(0, Math.min(1, x)); }
+  function ease(x) { x = cl(x); return x * x * (3 - 2 * x); }
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-
   function build(P) {   // P: {X, Y, R (moon radius), W, H, seed}
-    var X = P.X, Y = P.Y, W = P.W, H = P.H;
-    var Dm = Math.max(Math.hypot(X, Y), Math.hypot(W - X, Y), Math.hypot(X, H - Y), Math.hypot(W - X, H - Y));
-    var s = Dm / 1225, r = rng(P.seed || 5), n = 24, m = 16, rings = [];
-    var RR = [420, 760, 1150], TP = [.42, .52, .62];
-    for (var i = 0; i < 3; i++) {
-      var sp = [];
-      for (var b = 0; b < n; b++) for (var k = 0; k < m; k++) { var a = r() * TAU, v = (250 + r() * 170) * s; sp.push({ b: b, vx: Math.cos(a) * v, vy: Math.sin(a) * v, ph: r() * 99 }); }
-      rings.push({ i: i, R: RR[i] * s, tp: TP[i], t0: i * .05, sp: sp });
+    var r = rng(P.seed || 5), K = 2.2, base = Math.min(P.W, P.H) * .42 * K, sp = [];
+    for (var i = 0; i < 420; i++) { var u = r() * 2 - 1, a = r() * Math.PI * 2, c = Math.sqrt(1 - u * u), s = base * (.8 + r() * .2);   // a sphere of sparks, seen from the front
+      sp.push({ vx: Math.cos(a) * c * s, vy: Math.sin(a) * c * s, life: 1.3 + r() * .5, hue: 210 + r() * 14, lit: 64 + r() * 28, w: 1 + r() * .8, ph: r() * 99 }); }
+    return { X: P.X, Y: P.Y, R: P.R, W: P.W, H: P.H, K: K, grav: P.H * .1, sp: sp, vid: P.vid || null };
+  }
+  function at(S, p, t) { var f = (1 - Math.exp(-S.K * t)) / S.K; return [S.X + p.vx * f, S.Y + (p.vy + S.grav / S.K) * f - S.grav * t / S.K]; }
+  function draw(g, S, t) {   // t = seconds since the click
+    var X = S.X, Y = S.Y, R = S.R;
+    var mA = 1 - ease((t - BURST) / .45), sc = 1 + .06 * ease((t - .35) / .27);
+    if (mA > 0) {   // the moon stays, swells a touch, and fades as the sparks leave it (Mirror page only: it has the moon video)
+      var vid = S.vid;
+      if (vid && vid.readyState >= 2) { g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = mA; g.beginPath(); g.arc(X, Y, R * .83 * sc, 0, 7); g.clip(); g.fillStyle = '#000'; g.fill();
+        g.globalCompositeOperation = 'lighter'; g.drawImage(vid, X - R * sc, Y - R * sc, 2 * R * sc, 2 * R * sc); g.restore(); }
+      if (vid) { var gl = g.createRadialGradient(X, Y, R * .7 * sc, X, Y, R * 2.1 * sc); gl.addColorStop(0, 'rgba(232,238,255,' + (.22 * mA).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(232,238,255,0)');
+        g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gl; g.beginPath(); g.arc(X, Y, R * 2.1 * sc, 0, 7); g.fill(); g.restore(); }
     }
-    return { X: X, Y: Y, MR: P.R, s: s, n: n, rings: rings };
-  }
-  function bead(S, ring, b, tt) {   // a light of a ring at ring time tt
-    var a = b / S.n * TAU, rr = S.MR + ring.R * Math.pow(ss(Math.min(tt / ring.tp, 1)), .7);
-    return [S.X + Math.cos(a) * rr, S.Y + Math.sin(a) * rr - 90 * S.s * tt];
-  }
-  function spark(S, ring, p, ta) {
-    var o = bead(S, ring, p.b, ring.tp);
-    return [o[0] + drag(p.vx, 3, ta), o[1] + drag(p.vy, 3, ta) + fall(260 * S.s, 3, ta) - 90 * S.s * ta];
-  }
-  var HEAD = '244,247,255', TRAIL = '214,226,255';   // moon white with a breath of silver-blue
-  function draw(g, S, t) {
-    var e = 1 - ss((t - 1.55) / .55); if (e <= 0) return;
-    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-    for (var q = 0; q < S.rings.length; q++) {
-      var ring = S.rings[q], tt = t - ring.t0, b, j, p;
-      if (tt <= 0) continue;
-      if (tt < ring.tp) {   // the lights travelling out, short tails
-        g.lineWidth = 1.8;
-        for (j = 0; j < 4; j++) {
-          var ta0 = tt - .07 * j / 4, ta1 = tt - .07 * (j + 1) / 4; if (ta0 < 0) break; if (ta1 < 0) ta1 = 0;
-          g.strokeStyle = 'rgba(' + TRAIL + ',' + (.42 * Math.pow(1 - j / 4, 1.6) * e).toFixed(3) + ')'; g.beginPath();
-          for (b = 0; b < S.n; b++) { var p0 = bead(S, ring, b, ta0), p1 = bead(S, ring, b, ta1); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); }
-          g.stroke();
-        }
-        g.fillStyle = 'rgba(' + HEAD + ',' + (.95 * e).toFixed(3) + ')'; g.beginPath();
-        for (b = 0; b < S.n; b++) { var h = bead(S, ring, b, tt); g.moveTo(h[0] + 2.4, h[1]); g.arc(h[0], h[1], 2.4, 0, TAU); }
-        g.fill();
-      } else {              // each light opens into a small starburst that glitters as it fades
-        var ta = tt - ring.tp, A = (1 - ss((ta - .35) / .8)) * e; if (A <= .005) continue;
-        g.lineWidth = 1.3;
-        for (j = 0; j < 4; j++) {
-          var u0 = ta - .14 * j / 4, u1 = ta - .14 * (j + 1) / 4; if (u0 < 0) break; if (u1 < 0) u1 = 0;
-          g.strokeStyle = 'rgba(' + TRAIL + ',' + (.42 * A * Math.pow(1 - j / 4, 1.6)).toFixed(3) + ')'; g.beginPath();
-          for (var z = 0; z < ring.sp.length; z++) { p = ring.sp[z]; var a0 = spark(S, ring, p, u0), a1 = spark(S, ring, p, u1); g.moveTo(a0[0], a0[1]); g.lineTo(a1[0], a1[1]); }
-          g.stroke();
-        }
-        var buckets = [[], [], [], [], []];   // the twinkle, in 5 brightness steps (one fill per step)
-        for (var y = 0; y < ring.sp.length; y++) { p = ring.sp[y]; var w = .45 + .55 * Math.pow(.5 + .5 * Math.sin(t * 50 + p.ph), 2); buckets[Math.min(4, Math.floor(w * 5))].push(p); }
-        for (var k = 0; k < 5; k++) {
-          if (!buckets[k].length) continue;
-          g.fillStyle = 'rgba(' + HEAD + ',' + (A * (k + .5) / 5).toFixed(3) + ')'; g.beginPath();
-          for (var c = 0; c < buckets[k].length; c++) { var hp = spark(S, ring, buckets[k][c], ta); g.moveTo(hp[0] + 1.5, hp[1]); g.arc(hp[0], hp[1], 1.5, 0, TAU); }
-          g.fill();
-        }
-      }
-    }
+    var tb = t - BURST; if (tb <= 0) return;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    var fl = Math.exp(-tb / .18) * .45; if (fl > .01) { var f = g.createRadialGradient(X, Y, 0, X, Y, R * 1.7); f.addColorStop(0, 'rgba(228,236,255,' + fl.toFixed(3) + ')'); f.addColorStop(1, 'rgba(228,236,255,0)'); g.fillStyle = f; g.beginPath(); g.arc(X, Y, R * 1.7, 0, 7); g.fill(); }
+    g.lineCap = 'round';
+    for (var q = 0; q < S.sp.length; q++) { var p = S.sp[q]; if (tb > p.life) continue; var k = tb / p.life;
+      var A = cl(tb / .05) * (k < .55 ? 1 : 1 - ease((k - .55) / .45));
+      if (k > .6) A *= .45 + .55 * Math.pow(.5 + .5 * Math.sin(tb * 43 + p.ph), 2);   // the crackle: they glitter as they go
+      if (A < .01) continue;
+      var hue = p.hue, lit = p.lit - 22 * k, xy = at(S, p, tb), x = xy[0], y = xy[1], px = x, py = y;
+      for (var j = 1; j <= 6; j++) { var o = at(S, p, Math.max(0, tb - j * .035));   // the fading trail
+        g.strokeStyle = 'hsla(' + hue + ',22%,' + lit + '%,' + (A * .55 * (1 - j / 7)).toFixed(3) + ')'; g.lineWidth = p.w; g.beginPath(); g.moveTo(px, py); g.lineTo(o[0], o[1]); g.stroke(); px = o[0]; py = o[1]; }
+      g.fillStyle = 'hsla(' + hue + ',22%,' + Math.min(96, lit + 12) + '%,' + A.toFixed(3) + ')'; g.beginPath(); g.arc(x, y, p.w * 1.1, 0, 7); g.fill(); }
     g.restore();
   }
-  window.MoonFW = { END: END, KEY: KEY, build: build, draw: draw };
+  window.MoonFW = { KEY: KEY, FADE: FADE, BURST: BURST, END: END, NAV: NAV, build: build, draw: draw };
 
-  /* On the chapters page: finish the firework the Mirror page started, over the page as it fades in. */
+  /* On the chapters page: the same sparks carry on, over the page's fade-in, until the last one has gone. */
+  function land(d) {
+    var start = function () {
+      var W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+      var c = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;background:transparent;z-index:2147483647';
+      c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var st = document.createElement('style'); st.textContent = 'html.moonfw::after{z-index:2147483646!important}';   // the arrival veil sits just under the sparks
+      document.documentElement.appendChild(st); document.documentElement.classList.add('moonfw'); document.body.appendChild(c);
+      var S = build({ X: d.x * W, Y: d.y * H, R: d.r * W, W: W, H: H, seed: d.seed });
+      (function frame() {
+        var t = (Date.now() - d.t0) / 1000;
+        g.clearRect(0, 0, W, H);
+        if (t > END) { c.remove(); st.remove(); document.documentElement.classList.remove('moonfw'); return; }
+        draw(g, S, t); requestAnimationFrame(frame);
+      })();
+    };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  }
+  window.MoonFW.land = land;
   if (/[?&]story=1/.test(location.search) && !/\/mirror-preview\//.test(location.pathname)) {
     var d = null; try { d = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (err) {}
-    if (d && Date.now() - d.t0 < END * 1000 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-      var start = function () {
-        var st = document.createElement('style'); st.textContent = 'html.moonfw::after{z-index:2147483646!important}';   // the chapters page's black arrival veil sits just under the lights
-        document.documentElement.appendChild(st); document.documentElement.classList.add('moonfw');
-        var W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas');
-        cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483647;pointer-events:none;background:transparent';
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); (document.body || document.documentElement).appendChild(cv);
-        var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        var S = build({ X: d.x * W, Y: d.y * H, R: d.r * W, W: W, H: H, seed: d.seed });
-        (function frame() {
-          var t = (Date.now() - d.t0) / 1000; g.clearRect(0, 0, W, H);
-          if (t >= END) { cv.remove(); st.remove(); document.documentElement.classList.remove('moonfw'); return; }
-          draw(g, S, t); requestAnimationFrame(frame);
-        })();
-      };
-      if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
-    }
+    if (d && Date.now() - d.t0 < 4000 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) land(d);
   }
 })();
