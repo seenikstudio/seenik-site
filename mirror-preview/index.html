@@ -6381,7 +6381,7 @@ function elStop() { document.querySelectorAll('.el-vids video').forEach(v => { v
 <script>
 /* Dec 18 preview: a click on any of the 14 worlds opens the worlds page at that song */
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-w]'); if (!t || !window.__seenikShow) return; e.preventDefault(); e.stopPropagation();
-  const n = t.dataset.w; window.__seenikShow('worlds'); setTimeout(() => { const el = document.getElementById('wsong-' + n) || document.getElementById('wsong-2'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 650); }, true);
+  const n = t.dataset.w; location.href = '/worlds-preview/chapters.html?ch=' + encodeURIComponent(n) + '#worlds'; }, true);   /* Dec 21 (Sandy): a chapter tile opens the CURRENT 14 Chapters page at that chapter (the old in-page worlds section is no longer used) */
 /* the pre-visualization plays inside the panel; each song plays through its own Spotify player (a hidden Spotify embed, nothing hosted here). One sound at a time; the site's music stays off on this page */
 (() => {
   let API = null; const q = [], ctl = [];
