@@ -472,7 +472,7 @@ html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER 
   let run = REC, G0 = REC ? (+q.get('start') || 0) * CARD : 2, t0 = performance.now(), vis = true, lastCard = -1, a0 = null, lc0 = -1;
   const mt = () => { const n = performance.now() / 1000, c = au.currentTime; if (c !== lc0) { lc0 = c; if (a0 == null || Math.abs((n - a0) - c) > .15) a0 = n - c; else a0 += ((n - c) - a0) * .08; } return Math.max(0, n - a0) + LEAD; };
   const playing = () => !au.paused && au.readyState > 1;
-  const SH = q.has('c2') ? 1 : 0;   /* Dec 21 PREVIEW (Sandy: "show me what it's like to come in on count two"): ?c2 = every picture arrives one beat later, on count 2; it still leaves at the start of count 8, the music and opening are unchanged */
+  const SH = q.has('c1') ? 0 : 1;   /* Dec 21 LIVE (Sandy approved count 2; ?c1 = the old count-1 arrival). Was the PREVIEW (Sandy: "show me what it's like to come in on count two"): ?c2 = every picture arrives one beat later, on count 2; it still leaves at the start of count 8, the music and opening are unchanged */
   const clock = () => (!run ? G0 : playing() ? (mt() - T0) / CT : G0 + (performance.now() - t0) / 1000 / CT);
   const seekTo = g => { a0 = null; au.currentTime = (((g * CT + T0) % TRK) + TRK) % TRK; };
   const setG = g => { G0 = g; t0 = performance.now(); if (run && !au.paused) seekTo(g); };
@@ -517,7 +517,7 @@ html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER 
     let e = 0, R = 2, F = 2, H = 0, b = 1, w = 0, ra = 1, k = 0;
     if (!o.fly) e = TILT * (ez((lc - 2) / 1.5) - ez((lc - 4) / 1.5));   /* flat, slant from the top down, flat */
     else { k = 1; w = ez((lc - 2) / 2.7); H = 1.45 * ez((lc - 7) / 1); ra = 1 - ez((lc - 7) / 1); }   /* the window opens from the circle into the square (website intro method), the glowing line goes with it; on count 7 the square clears from the inside out, on the beat */   /* the flyover: the outline fades and the circle opens into the square */
-    if (ci === 0) ra = Math.min(ra, ez(lc / 1));   /* the outline comes back after the flyover */
+    if (ci === 0 && g >= LOOP) ra = Math.min(ra, ez(lc / 1));   /* the outline comes back after the flyover; Dec 21 (Sandy): the very first time it is already there (it lives there before Play), so it never blinks in at the start */
     if (TR === 'hold') { const la = lc - SH; b = (la < 0 ? 0 : la < .12 ? ez(la / .12) : 1) * (1 - ez((lc - 7) / .12)); if (o.fly) b = la < 0 ? 0 : la < .12 ? ez(la / .12) : 1; }   /* r14 (Sandy picked B): crisp on the beat: the picture cuts in on beat 1 and out on count 7, the outline holds alone for one beat */
     else if (TR === 'iris') { R = lc < 2 ? 1.5 * ez(lc / 2) : lc > 6 ? 1.5 * (1 - ez((lc - 6) / 2)) : 2; }
 
