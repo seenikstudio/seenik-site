@@ -6611,6 +6611,18 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   document.addEventListener('scroll', () => document.querySelectorAll('#section-view .wsong.tpl').forEach(s => { if (s._t && !s._f) { const r = s.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { s._f = 1; fit(s); } } }), true);
 })();
 /* dome viewer removed (Sandy Dec 21): dome_viewer.js kept in the repo, not on the page */
+/* Dec 21: chapters.html?ch=N lands on chapter N where the page puts a chapter (scroll-margin), re-aligned while the page settles */
+(() => { const m = location.search.match(/[?&]ch=([0-9]{1,2})/); if (!m) return; const n = +m[1]; if (n < 1 || n > 14) return; let stop = false; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, () => { stop = true; }, { once: true, passive: true }));
+  const go = () => { if (stop) return; const el = document.getElementById('wsong-' + n); if (el) el.scrollIntoView({ block: 'start' }); }; [150, 500, 1000, 1800, 3000, 4500].forEach(t => setTimeout(go, t));
+  /* Sandy Dec 21: arriving on one chapter = one big red play button dead centre on its 3D dome; it starts the chapter (music + visuals) and is never shown again */
+  const put = () => { const s = document.getElementById('wsong-' + n), f = s && s.querySelector('.wp-hero'), ic = s && s.querySelector('.wbtn.pv svg'); if (!f || f.querySelector('.wgo')) return !!f;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'wgo'; b.setAttribute('aria-label', 'Play this chapter'); if (ic) b.appendChild(ic.cloneNode(true));
+    b.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:min(132px,28%);aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 0 24px rgba(229,38,44,.65));animation:wgoP 2.4s ease-in-out infinite';
+    const sv = b.querySelector('svg'); if (sv) sv.style.cssText = 'width:100%;height:100%;display:block';
+    b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); b.remove(); const w = s.querySelector('.whp'), v = s.querySelector('.wp-hero video'); if (!w) return; w.click(); setTimeout(() => { if (v && (v.paused || v.muted)) w.click(); }, 80); }, true);
+    f.appendChild(b); return true; };
+  const st = document.createElement('style'); st.textContent = '@keyframes wgoP{0%,100%{scale:1}50%{scale:1.06}}'; document.head.appendChild(st);
+  const t = setInterval(() => { if (put()) clearInterval(t); }, 300); })();
 setInterval(() => { if (document.querySelector('#section-view .wsong')) { const mu = document.getElementById('music'); if (mu && !mu.paused) mu.pause(); } }, 1000);
 </script><script type="module">
 /* live Melting Snowflake icon (Sandy Dec 19, Plan B; the leaf + ladybug was aborted): mounts when the chapters page is open */
