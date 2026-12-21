@@ -1064,6 +1064,7 @@
 .fw-end { display: flex; gap: 18px; justify-content: center; margin-top: var(--title-space, 60px); }
 .fw-go { font: 400 12.5px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--fg); background: none; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 14px 28px; cursor: pointer; transition: border-color .3s, background .3s; }
 .fw-go:hover { border-color: #fff; background: rgba(255,255,255,.06); }
+.mir-partner-go { display: flex; justify-content: center; margin: 34px 0 0; }
 .reel-sec.fx-gate .reel .m { aspect-ratio: 4 / 3; }
 .photo-art-gap { height: var(--title-space, 60px); }
 
@@ -4218,6 +4219,8 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
         /* PAUSED Dec 19 (Sandy): the sound-wave mountains. To bring it back, add after the line above:  + one('seenik-02c', 'The Music Tells the Story', '1280 / 500', ' mir-lined') */
         + sing('Experience the power of<br class="ph-br"> the elemental forces', '', ' mir-wind') + one('seenik-03c', 'Effects that Mirror Nature', '1540 / 462')
         + (window.__msLong ? '<div class="ms-demo"><iframe class="ms-demo-f" src="/mirror-preview/demo-reel/?wide=1&embed=1" title="Demo Reel" scrolling="no" allow="autoplay; fullscreen"></iframe></div>' : '')   /* r10: Demo Reel Explainer, Dome Viewer, Live at the Planetarium */
+        /* Dec 21 (Sandy): under the Demo Reel, above the galaxy: the way to the contact page for the investor and sponsor decks */
+        + sing('Partner with The Mirror', 'Investment and sponsorship packages available on request', ' mir-partner', '<div class="mir-partner-go"><button type="button" class="fw-go" data-go="contact">Request the investor or sponsor deck</button></div>')
         + sing('The same patterns that<br class="ph-br"> build a galaxy build us', '', ' mir-close')
         + `<div class="mir-galaxy gx"><video class="gx-src" src="vid/galaxy-float.mp4" preload-note="" data-ph="vid/galaxy-float-ph.mp4" autoplay muted loop playsinline preload="auto" aria-label="A spiral galaxy turning in space"></video></div><p class="mir-credit gx-credit">Visualization: NASA, ESA, CSA, STScI · F. Summers, G. Bacon, J. DePasquale, L. Hustak, J. Olmsted, A. Pagan</p>`; } },
   };
