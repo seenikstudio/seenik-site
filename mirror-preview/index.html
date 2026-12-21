@@ -6906,7 +6906,13 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
       mv(em, (e2[1] + LG + 1) - L(em).top);
       /* the galaxy 80 px under the last strip; room under it to centre it in the last window */
       const lf = cd && [...cw.document.querySelectorAll('section .fs')].pop(), lo = 0;
-      mv(gal, (L(em).bottom - lo + SG) - L(gv).top);
+      const pill = cd && cw.document.querySelector('#partner .pt-pill');
+      if (pill && pill.offsetHeight && gal.offsetHeight > 50) {   /* Dec 21 (Sandy): the CONTACT pill to the galaxy = the same space as the explainer's film strip to the band's top line. Same visible edges as r9n: the nebula's top at 13 % of its box */
+        const fT = ef.getBoundingClientRect().top, st = [...cw.document.querySelectorAll('#about .fs')].pop(), ph = cw.document.querySelector('#partner .head');
+        const G = st && ph ? ph.getBoundingClientRect().top - st.getBoundingClientRect().bottom : SG;   /* the gap from the explainer's film strip to the band's top line */
+        const pB = fT + pill.getBoundingClientRect().bottom, gr = gal.getBoundingClientRect(), vT = gr.top + gr.height * .13;
+        mv(gal, (pB + G) - vT); }
+      else mv(gal, (L(em).bottom - lo + SG) - L(gv).top);
       set(close, 'margin-bottom', Math.max(0, L(gv).top - (A - Hc) / 2 + A - L(close).bottom)); }
     /* the report: each content box against its screen (above / below / left / right, px) */
     const hc = L(hero), hcy = (hc.top + hc.bottom) / 2, rr = ring(), box = [[hcy - rr / 2, hcy + rr / 2, hero], [L(row).top, L(reel).bottom, reel], [drr ? L(drr).top : L(vids).top, L(wb).bottom, vids], [L(gv).top, L(cb).bottom, gv]];

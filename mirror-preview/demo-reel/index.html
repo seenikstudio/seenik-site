@@ -26,6 +26,11 @@ section { position: relative; z-index: 1; min-height: 100vh; display: grid; plac
 .slide { --w: min(1232px, calc(100vw - 48px));   /* r3: frame as wide as the 14 Chapters frame (1232) */ width: var(--w); display: grid; justify-items: center; }
 /* the header, exactly like the 14 Chapters page: small kicker, title in spaced capitals */
 .head { display: grid; justify-items: center; gap: 12px; text-align: center; margin-bottom: 60px; }   /* r3: 60 px from the title to the frame, as on the 14 Chapters page; no kicker there either */
+#partner { text-align: center; } html:not(.embed) #partner { display: none; }
+html.embed.flow #partner { padding: 0 24px; } html.embed.flow #partner .head { margin-bottom: 36px; }
+.pt-say { margin: 0 0 30px; font: 400 13px/1.6 var(--mono); letter-spacing: .08em; color: var(--muted); }
+.pt-pill { display: inline-block; font: 400 11px/1 var(--mono); letter-spacing: .3em; padding: 11px 18px 11px 21px; text-transform: uppercase; color: var(--fg); text-decoration: none; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; transition: border-color .3s, background .3s; }
+.pt-pill:hover { border-color: #fff; background: rgba(255,255,255,.06); }
 .kick { font: 400 10px/1 var(--mono); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
 h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono); letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; color: var(--fg); }
 .fs { width: 100%; display: grid; }
@@ -229,6 +234,14 @@ html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER 
   </div>
 </section>
 
+<section id="partner">   <!-- Dec 21 (Sandy): under the Demo Reel Explainer, above the galaxy; same title between two lines; a small Contact pill -->
+  <div class="slide">
+    <div class="head"><h1>Partner with The Mirror</h1></div>
+    <p class="pt-say">Investment and sponsorship opportunities available.</p>
+    <div class="pt-go"><a class="pt-pill" href="/mirror-preview/#contact" target="_top">Contact</a></div>
+  </div>
+</section>
+
 <section id="reel">
   <div class="slide">
     <div class="head"><h2>Dome Viewer</h2></div>
@@ -288,7 +301,7 @@ html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER 
   </div>
 </section>
 
-<script>if (document.documentElement.classList.contains('embed')) { const a = document.getElementById('about'), ph = document.getElementById('phone'); if (a && ph) ph.after(a); }   /* r24 (Sandy): inside the Mirror page: Dome Viewer, Live at the Planetarium, then the Demo Reel Explainer */</script>
+<script>if (document.documentElement.classList.contains('embed')) { const a = document.getElementById('about'), ph = document.getElementById('phone'); if (a && ph) ph.after(a); const pt = document.getElementById('partner'); if (a && pt) a.after(pt); }   /* r24 (Sandy): inside the Mirror page: Dome Viewer, Live at the Planetarium, then the Demo Reel Explainer */</script>
 <video id="v" src="/mirror-preview/demo-reel/Mirror_Demo_Reel_r7_domeview_eq.mp4" crossorigin="anonymous" playsinline preload="metadata" style="display:none"></video>
 <script src="/dome/three.min.js"></script>
 <script src="/dome/OrbitControls.js"></script>
@@ -459,6 +472,7 @@ html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER 
   let run = REC, G0 = REC ? (+q.get('start') || 0) * CARD : 2, t0 = performance.now(), vis = true, lastCard = -1, a0 = null, lc0 = -1;
   const mt = () => { const n = performance.now() / 1000, c = au.currentTime; if (c !== lc0) { lc0 = c; if (a0 == null || Math.abs((n - a0) - c) > .15) a0 = n - c; else a0 += ((n - c) - a0) * .08; } return Math.max(0, n - a0) + LEAD; };
   const playing = () => !au.paused && au.readyState > 1;
+  const SH = q.has('c2') ? 1 : 0;   /* Dec 21 PREVIEW (Sandy: "show me what it's like to come in on count two"): ?c2 = every picture arrives one beat later, on count 2; it still leaves at the start of count 8, the music and opening are unchanged */
   const clock = () => (!run ? G0 : playing() ? (mt() - T0) / CT : G0 + (performance.now() - t0) / 1000 / CT);
   const seekTo = g => { a0 = null; au.currentTime = (((g * CT + T0) % TRK) + TRK) % TRK; };
   const setG = g => { G0 = g; t0 = performance.now(); if (run && !au.paused) seekTo(g); };
@@ -504,7 +518,7 @@ html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER 
     if (!o.fly) e = TILT * (ez((lc - 2) / 1.5) - ez((lc - 4) / 1.5));   /* flat, slant from the top down, flat */
     else { k = 1; w = ez((lc - 2) / 2.7); H = 1.45 * ez((lc - 7) / 1); ra = 1 - ez((lc - 7) / 1); }   /* the window opens from the circle into the square (website intro method), the glowing line goes with it; on count 7 the square clears from the inside out, on the beat */   /* the flyover: the outline fades and the circle opens into the square */
     if (ci === 0) ra = Math.min(ra, ez(lc / 1));   /* the outline comes back after the flyover */
-    if (TR === 'hold') { b = (lc < .12 ? ez(lc / .12) : 1) * (1 - ez((lc - 7) / .12)); if (o.fly) b = lc < .12 ? ez(lc / .12) : 1; }   /* r14 (Sandy picked B): crisp on the beat: the picture cuts in on beat 1 and out on count 7, the outline holds alone for one beat */
+    if (TR === 'hold') { const la = lc - SH; b = (la < 0 ? 0 : la < .12 ? ez(la / .12) : 1) * (1 - ez((lc - 7) / .12)); if (o.fly) b = la < 0 ? 0 : la < .12 ? ez(la / .12) : 1; }   /* r14 (Sandy picked B): crisp on the beat: the picture cuts in on beat 1 and out on count 7, the outline holds alone for one beat */
     else if (TR === 'iris') { R = lc < 2 ? 1.5 * ez(lc / 2) : lc > 6 ? 1.5 * (1 - ez((lc - 6) / 2)) : 2; }
 
     else { F = lc < 2 ? 1.1 * ez(lc / 2) : 2; H = lc > 6 ? 1.5 * ez((lc - 6) / 2) : 0; }
@@ -525,5 +539,7 @@ fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/5vh0G0
   b.addEventListener('click', () => { window.__hush = !window.__hush; apply(); }); document.addEventListener('play', apply, true);
   if (document.documentElement.classList.contains('embed')) setInterval(() => { let h = false; try { h = parent.__sndLevel === 0; } catch (e) {} if (h !== !!window.__hush) { window.__hush = h; apply(); } }, 250); })();   /* r22: inside the Mirror page, its one sound button rules */
 </script>
+<script>document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.pt-pill'); if (!a) return;
+  try { const b = parent !== window && parent.document.getElementById('top-contact'); if (b) { e.preventDefault(); b.click(); } } catch (err) {} });</script>
 </body>
 </html>
