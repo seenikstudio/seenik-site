@@ -161,7 +161,7 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 
 .exs .im { position: relative; }
 .exs .im img { mix-blend-mode: screen; }   /* the black round each dome drops out */
-#gl::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1.5px; height: 10px; translate: -50% 0; background: rgba(223,232,255,.8); pointer-events: none; z-index: 2; }   /* r8 (Sandy): the frame's tick, bottom centre: the rim tick lines up with it at Reset */
+#gl::after { content: none; position: absolute; left: 50%; bottom: 0; width: 1.5px; height: 10px; translate: -50% 0; background: rgba(223,232,255,.8); pointer-events: none; z-index: 2; }   /* r8 (Sandy): the frame's tick, bottom centre: the rim tick lines up with it at Reset */
 .exs.has3 .im img { visibility: hidden; }
 .exs .dome3 { position: absolute; z-index: 2; pointer-events: none; }
 .exs .im.cyc img { position: absolute; inset: 0; margin: auto; opacity: 0; transition: opacity 1.2s ease; }
@@ -331,13 +331,14 @@ html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER 
   /* r17 (Sandy): the viewer's rim is the plain thin blue line again (the big glowing outline stays on the Explainer only) */
   const rim = new T3.Mesh(new T3.TorusGeometry(1.0, .004, 6, 256), new T3.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: .7 })); rim.rotation.x = Math.PI / 2; scene.add(rim);
   /* r6: a tiny tick on the rim at the top of the dome master (the reel's front), so up and down can be found */
-  const tk = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(0, 0, -1.008), new T3.Vector3(0, 0, -1.042)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .8 })); scene.add(tk);
+  const tk = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(0, 0, -1.008), new T3.Vector3(0, 0, -1.042)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .8 }));   /* Dec 21 (Sandy): no tick on the viewer (the dome only tilts up and down now) */
   cam.up.set(0, 0, 1);   /* r15 (Sandy): tilt from anywhere, Reset included: the orbit axis lies across the screen, so every drag direction tilts the dome (no turning at the flat view) */
   const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = .3; ctl.maxDistance = 4.2; ctl.rotateSpeed = .6; ctl.zoomSpeed = .8; ctl.autoRotate = false;
   ctl.target.set(0, .3, 0);
   /* the starting view: from below and to the side, so it reads as a dome */
   const OUT = { p: new T3.Vector3(0, -1.927, 3.205), t: new T3.Vector3(0, .3, 0), f: 34 }   /* r15 (Sandy): same distance and lens as Reset, so the dome never changes size when it tilts */, IN = { p: new T3.Vector3(0, .02, .03), t: new T3.Vector3(0, .5, 0), f: 100 }, TOP = { p: new T3.Vector3(0, -3.6, .001), t: new T3.Vector3(0, .3, 0), f: 34 };
   cam.position.copy(TOP.p); cam.fov = TOP.f;   /* r12 (Sandy): the viewer opens flat, in the dome-master view, tick at 6 o'clock */ cam.updateProjectionMatrix();
+  { ctl.update(); const az = ctl.getAzimuthalAngle(); ctl.minAzimuthAngle = az; ctl.maxAzimuthAngle = az; }   /* Dec 21 (Sandy): "restrict it just to go up and down": the dome tilts up and down only, never side to side, never turns */
   let tw = null; const go = (to, btn) => { const a = { p: cam.position.clone(), t: ctl.target.clone(), f: cam.fov }, t0 = performance.now(); tw = k => { const e = Math.min(1, (k - t0) / 1600), s = e * e * (3 - 2 * e); cam.position.lerpVectors(a.p, to.p, s); ctl.target.lerpVectors(a.t, to.t, s); cam.fov = a.f + (to.f - a.f) * s; cam.updateProjectionMatrix(); if (e >= 1) tw = null; };
     inside.setAttribute('aria-pressed', btn === inside ? 'true' : 'false'); };
   inside.addEventListener('click', () => go(inside.getAttribute('aria-pressed') === 'true' ? OUT : IN, inside.getAttribute('aria-pressed') === 'true' ? null : inside));
