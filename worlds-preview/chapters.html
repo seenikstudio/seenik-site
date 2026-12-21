@@ -6610,66 +6610,7 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   let rq = 0; addEventListener('resize', () => { clearTimeout(rq); rq = setTimeout(() => document.querySelectorAll('#section-view .wsong.tpl').forEach(s => { if (s._t) fit(s); }), 150); });
   document.addEventListener('scroll', () => document.querySelectorAll('#section-view .wsong.tpl').forEach(s => { if (s._t && !s._f) { const r = s.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { s._f = 1; fit(s); } } }), true);
 })();
-/* Sandy Dec 21: dome viewer on every chapter dome. Drag = TILT only (no turning, no spin). Scroll = zoom in/out.
-   Small reset button in the dome square's bottom-right corner (opposite "3D ASSET"). No rim tick, no help text.
-   One shared WebGL view: only the dome being tilted/zoomed is 3D; every other dome stays the flat video. */
-(() => {
-  if (!window.THREE) return;
-  const T = THREE, MAXT = 1.0, MAXZ = 3.2, FOV = 34;
-  let R = null, sc, cam, mesh, rim, tex, cv, cur = null, raf = 0;
-  const init = () => {
-    if (R) return true;
-    try {
-      cv = document.createElement('canvas'); cv.className = 'wdome3d';
-      R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-    } catch (e) { R = null; return false; }
-    sc = new T.Scene(); cam = new T.PerspectiveCamera(FOV, 1, .01, 100); cam.up.set(0, 1, 0);
-    const g = new T.SphereGeometry(1, 128, 64, 0, Math.PI * 2, 0, Math.PI / 2);
-    const P = g.attributes.position, U = g.attributes.uv;
-    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i); const th = Math.acos(Math.max(-1, Math.min(1, y))), ph = Math.atan2(z, x), r = th / (Math.PI / 2) * .5; U.setXY(i, .5 + r * Math.cos(ph), .5 + r * Math.sin(ph)); }
-    U.needsUpdate = true; g.rotateX(Math.PI / 2);
-    mesh = new T.Mesh(g, new T.MeshBasicMaterial({ side: T.DoubleSide })); sc.add(mesh);
-    rim = new T.Mesh(new T.TorusGeometry(1, .004, 6, 256), new T.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: .7 })); sc.add(rim);
-    return true;
-  };
-  const st = f => f._dv || (f._dv = { t: 0, z: 1 });
-  const flat = s => s.t < .002 && s.z < 1.002;
-  const place = f => {
-    const v = f.querySelector('video'), fr = f.getBoundingClientRect(), vr = v.getBoundingClientRect(); if (!fr.width || !vr.width) return;
-    cv.style.cssText = `position:absolute;left:0;top:0;width:${fr.width}px;height:${fr.height}px;z-index:2;pointer-events:none`;
-    R.setSize(fr.width, fr.height, false); cam.aspect = fr.width / fr.height;
-    const s = st(f), d0 = fr.height / (vr.width * Math.tan(FOV * Math.PI / 360)), d = d0 / s.z;
-    const cx = (vr.left + vr.width / 2 - fr.left) / fr.width * 2 - 1, cy = 1 - (vr.top + vr.height / 2 - fr.top) / fr.height * 2;
-    cam.setViewOffset(fr.width, fr.height, -cx * fr.width / 2, cy * fr.height / 2, fr.width, fr.height);
-    cam.position.set(0, d * Math.sin(s.t), -d * Math.cos(s.t)); cam.lookAt(0, 0, .25 * s.t / MAXT); cam.updateProjectionMatrix();
-  };
-  const loop = () => { raf = 0; if (!cur) return; place(cur); if (tex) tex.needsUpdate = true; R.render(sc, cam); raf = requestAnimationFrame(loop); };
-  const off = f => { if (!f) return; const v = f.querySelector('video'); if (v) v.style.opacity = ''; if (cv && cv.parentNode === f) f.removeChild(cv); if (cur === f) { cur = null; if (tex) { tex.dispose(); tex = null; } } };
-  const on = f => {
-    if (cur === f) return true; if (!init()) return false; off(cur); cur = f;
-    const v = f.querySelector('video'); tex = new T.VideoTexture(v); mesh.material.map = tex; mesh.material.needsUpdate = true;
-    f.appendChild(cv); v.style.opacity = '0'; if (!raf) raf = requestAnimationFrame(loop); return true;
-  };
-  const upd = f => { const s = st(f); if (flat(s)) { s.t = 0; s.z = 1; off(f); } else on(f); };
-  const reset = f => { const s = st(f); s.t = 0; s.z = 1; off(f); };
-  const heroes = () => document.querySelectorAll('#section-view .wsong .wp-hero');
-  const add = f => {
-    if (f._dvb) return; f._dvb = 1;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'wdreset'; b.setAttribute('aria-label', 'Reset dome');
-    b.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>';
-    b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); reset(f); }); f.appendChild(b);
-    let dn = null;
-    f.addEventListener('pointerdown', e => { if (e.button !== 0 || e.target.closest('button')) return; dn = { y: e.clientY, x: e.clientX, t: st(f).t, m: false }; });
-    addEventListener('pointermove', e => { if (!dn) return; const dy = e.clientY - dn.y; if (!dn.m && Math.hypot(dy, e.clientX - dn.x) > 5) dn.m = true; if (!dn.m) return; const h = f.getBoundingClientRect().height || 400; st(f).t = Math.max(0, Math.min(MAXT, dn.t + dy / h * 2.2)); upd(f); e.preventDefault(); });
-    addEventListener('pointerup', () => { if (dn && dn.m) f._dragged = Date.now(); dn = null; });
-    f.addEventListener('dragstart', e => e.preventDefault());
-    f.addEventListener('wheel', e => { const s = st(f), dz = Math.exp(-e.deltaY * .0015), nz = Math.max(1, Math.min(MAXZ, s.z * dz)); if (Math.abs(nz - s.z) < 1e-4) return; /* at its limit: the page scrolls */ e.preventDefault(); s.z = nz; upd(f); }, { passive: false });
-  };
-  /* a drag is not a click: don't let the end of a tilt pause the panel */
-  window.addEventListener('click', e => { const f = e.target.closest && e.target.closest('.wp-hero'); if (f && f._dragged && Date.now() - f._dragged < 400) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-  setInterval(() => { heroes().forEach(add); if (cur) { const r = cur.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) reset(cur); } }, 500);
-})();
-
+/* dome viewer removed (Sandy Dec 21): dome_viewer.js kept in the repo, not on the page */
 setInterval(() => { if (document.querySelector('#section-view .wsong')) { const mu = document.getElementById('music'); if (mu && !mu.paused) mu.pause(); } }, 1000);
 </script><script type="module">
 /* live Melting Snowflake icon (Sandy Dec 19, Plan B; the leaf + ladybug was aborted): mounts when the chapters page is open */
@@ -6678,7 +6619,7 @@ setInterval(async () => { const c = document.querySelector('#section-view .wleaf
   try { const { mountSnow } = await import('/worlds-preview/w/snow/snowicon.js?v=11'); c.closest('.wleaf3')._ico = mountSnow(c, {}); } catch (e) { console.error('snow', e); }
   busy = false; }, 400);
 </script>
-<style>#section-view .wp-hero .wdreset{display:none;position:absolute;right:12px;bottom:4px;z-index:4;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.55);place-items:center;cursor:pointer}#section-view .wp-hero .wdreset:hover{border-color:#fff}</style><style id="tpl-dec20">@media (min-width: 761px) {
+<style id="tpl-dec20">@media (min-width: 761px) {
 
 #section-view .tpl{width:min(1400px,96vw)!important;margin-left:calc((100% - min(1400px,96vw))/2)!important}
 #section-view .tpl .fs, #section-view .tpl .whead{width:100%!important;max-width:none!important}
@@ -6746,9 +6687,6 @@ html body #section-view .wsong.tpl .wp-mosaic .m-board{display:block!important;w
 html body #section-view .wsong.tpl .wp-pv{flex:none!important}
 html body #section-view .wsong.tpl .wp-pv img{height:auto!important;aspect-ratio:16/9}
 html body #section-view .wsong.tpl .wp-hero figcaption{display:none!important}
-html body #section-view .wsong.tpl .wp-hero .wdreset{display:grid!important}
-html body #section-view .wsong.tpl .wp-hero::after{z-index:3}
-html body #section-view .wsong.tpl .wp-hero{cursor:grab;touch-action:pan-y;user-select:none}
 html body #section-view .wsong.tpl .wp-pair > figure video{max-height:62%;width:auto;max-width:88%;aspect-ratio:1;object-fit:contain;display:block}
 html body #section-view .wsong.tpl .wp-pair > figure video.wflat{aspect-ratio:16/9;width:88%;max-width:88%;height:auto;object-fit:cover}
 html body #section-view .wsong.tpl .wp-pair > figure:first-child canvas{width:100%!important;max-width:100%!important;height:auto;aspect-ratio:1;display:block;min-height:0;flex:1 1 auto;object-fit:contain}
