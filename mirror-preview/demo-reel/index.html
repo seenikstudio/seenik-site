@@ -180,6 +180,12 @@ h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono
 
 /* Dec 20 (Sandy): ?wide=1 preview: a wider, shorter explainer panel so the page below shows; the words use the space that sat empty above them */
 html.wide .slide { --w: min(1352px, calc(96vw - 48px)); }   /* r21 (Sandy): same size as 14 Chapters option B (Ocean): 1352 x 498 at 1512 */
+.flw { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; z-index: 1; pointer-events: none; visibility: hidden; }   /* Dec 21 (Sandy): the Flyovers picture grows out of the dome circle to fill the panel; the mountain stays where it is, the image just expands */
+.flw video { position: absolute; max-width: none; }
+.flw i { position: absolute; background: rgba(38,40,44,.5); }   /* the grey see-through shade behind the words: always there, the growing picture reveals it */
+.exs .st.flyon { z-index: 2; }
+.exs.flyopen .dots { left: 50%; right: auto; translate: -50% 0; padding: 7px 14px; border-radius: 14px; background: rgba(30,32,36,.68); }   /* the dots and 8 / 8 stay readable over the mountains */
+.exs.flyopen .arw { background: rgba(38,40,44,.6); }
 html.wide .panel.exs { aspect-ratio: 1352 / 498; }
 html.wide .exs .st { grid-template-columns: var(--ex-txw, 452px) var(--ex-imw, 450px); justify-content: center; translate: var(--ex-dx, 0px) 0; }   /* r21 (Sandy): words + dome centred as one group, equal space left and right */
 html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clamp(30px, 3vw, 50px); }
@@ -483,6 +489,20 @@ html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER 
   const base = show; show = j => { const c = ((j % S.length) + S.length) % S.length; const g = clock(); setG(Math.floor(g / LOOP) * LOOP + c * CARD); base(c); if (draw) draw(); };
   /* pause / play, bottom-left of the panel; a click anywhere on the panel does the same */
   const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'expp'; box.appendChild(pb);
+  const flw = document.createElement('div'); flw.className = 'flw'; flw.innerHTML = '<video muted playsinline preload="auto"></video><i></i>'; box.appendChild(flw);
+  const wv = flw.firstChild, shd = flw.lastChild; wv.muted = true; wv.src = D + 'squamish_fly_wide.mp4'; window.__flwV = wv; const QF = window.__QF || .89, WA = 2560 / 1166;
+  const flyDraw = (o, lc) => { const sto = box.querySelector('.st.on'); if (!o.fly || lc < SH) { flw.style.visibility = 'hidden'; box.querySelectorAll('.st.flyon').forEach(x => x.classList.remove('flyon')); box.classList.remove('flyopen'); cvx.style.visibility = ''; return 0; } sto.classList.add('flyon');
+    const br = box.getBoundingClientRect(), im = cvx.getBoundingClientRect(), tr = box.querySelector('.st.on .tx').getBoundingClientRect(), PW = br.width, PH = br.height;
+    const cx = im.left - br.left + im.width / 2, cy = im.top - br.top + im.height / 2, Q = Math.min(im.width, im.height) * QF;
+    const t = ez((lc - SH) / 1), sEnd = Math.max(2 * cx / (Q * WA), 2 * (PW - cx) / (Q * WA), 2 * cy / Q, 2 * (PH - cy) / Q) * 1.01, R0 = Q / 2, R1 = Math.hypot(Math.max(cx, PW - cx), Math.max(cy, PH - cy)), rad = R0 + (R1 - R0) * t, sc = Math.min(sEnd, Math.max(1 + (sEnd - 1) * t, 2 * rad / Q));   /* the picture always covers the growing circle */
+    const vw = Q * WA * sc, vh = Q * sc; Object.assign(wv.style, { width: vw + 'px', height: vh + 'px', left: (cx - vw / 2) + 'px', top: (cy - vh / 2) + 'px' });
+    Object.assign(shd.style, { left: (tr.left - br.left - 30) + 'px', top: (tr.top - br.top - 26) + 'px', width: (tr.width + 60) + 'px', height: (tr.height + 52) + 'px' });
+    if (lc < 7) flw.style.clipPath = `circle(${rad}px at ${cx}px ${cy}px)`;
+    else { const k = ez((lc - 7) / 1), hx = k * Math.max(cx, PW - cx) * 1.02, hy = k * Math.max(cy, PH - cy) * 1.02;
+      flw.style.clipPath = `path(evenodd, "M0 0H${PW}V${PH}H0Z M${cx - hx} ${cy - hy}H${cx + hx}V${cy + hy}H${cx - hx}Z")`; }
+    flw.style.visibility = 'visible'; cvx.style.visibility = t > 0 ? 'hidden' : ''; box.classList.toggle('flyopen', t > .5 && lc < 7.5);
+    if (window.__fz !== undefined) window.__flwT = Math.min(wv.duration || 4.7, lc * CT);
+    else { if (wv.paused && run) wv.play().catch(() => {}); if (!run && !wv.paused) wv.pause(); if (Math.abs(wv.currentTime - lc * CT) > .15) wv.currentTime = lc * CT; } return 1; };
   const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'big exbig'; xb.setAttribute('aria-label', 'Play the explainer'); xb.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="url(#pg)"/><path d="M25.5 19v26l21-13z" fill="#fff"/></svg>'; box.appendChild(xb);   /* r22 (Sandy): the dome viewer's play button, in the middle of the explainer's dome, until it plays */
   const paint = () => { box.classList.toggle('run', run); pb.classList.toggle('on', run); pb.setAttribute('aria-label', run ? 'Pause' : 'Play'); };
   const lf = document.querySelector('.wleaf3');
@@ -526,6 +546,7 @@ html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER 
     else if (TR === 'iris') { R = lc < 2 ? 1.5 * ez(lc / 2) : lc > 6 ? 1.5 * (1 - ez((lc - 6) / 2)) : 2; }
 
     else { F = lc < 2 ? 1.1 * ez(lc / 2) : 2; H = lc > 6 ? 1.5 * ez((lc - 6) / 2) : 0; }
+    if (flyDraw(o, lc)) { b = 0; ra = 0; }
     Object.assign(U, {}); U.fl.value = o.fly ? 1 : 0; U.w.value = w; U.k.value = k; U.R.value = R; U.F.value = F; U.H.value = H; U.b.value = b; U.bk.value = (!run && !draw.__go) ? 0 : 1; U.ra.value = ra;   /* r21: before the first click the dome stays the empty black circle, as it always looked */ tick3.material.opacity = .8 * ra; ftk.style.opacity = ra;
     const el = Math.PI / 2 - e, ty = .5, Dd = 1.12 / Math.tan(15 * Math.PI / 180) / Math.min(1, cam.aspect) + ty;   /* r8b (Sandy): the whole circle always shows: fit the rim, never crop it */
     cam.position.set(0, ty - Dd * Math.sin(el), Dd * Math.cos(el)); cam.up.set(0, Math.cos(el), Math.sin(el));   /* a dome, seen from below and tilted from the top down, never a bowl */ cam.lookAt(0, ty, 0);
