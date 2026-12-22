@@ -6,7 +6,8 @@
    the page arrives while the sparks are still in the air. Same clock on both pages (sessionStorage {t0, x, y, r, seed}).
    Code + review recipe: seenik-library website/mirror-studio-preview/moon-firework-options/. */
 (function () {
-  var KEY = 'moonfw', FADE = .6, BURST = 0, END = BURST + 1.85, NAV = 1.75;   // Dec 21 (Sandy): ONE explosion only, the big one, the instant she clicks; then the chapters page
+  var KEY = 'moonfw', FADE = .6, BURST = 0, END = BURST + 1.85, NAV = 1.25;   // Dec 21 night: the chapters page starts loading as the sparks begin to fade (was 1.75; the gap of black after them was too long)
+    //   // Dec 21 (Sandy): ONE explosion only, the big one, the instant she clicks; then the chapters page
   function cl(x) { return Math.max(0, Math.min(1, x)); }
   function ease(x) { x = cl(x); return x * x * (3 - 2 * x); }
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
