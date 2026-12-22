@@ -310,7 +310,18 @@ html body #section-view .wsong.tpl .wp-pair > figure video.wflat{aspect-ratio:16
 html body #section-view .wsong.tpl .wp-pair > figure:first-child canvas{width:100%!important;max-width:100%!important;height:auto;aspect-ratio:1;display:block;min-height:0;flex:1 1 auto;object-fit:contain}
 html body #section-view .wsong.tpl .wp-pair > figure:first-child video{width:100%!important;max-width:100%!important;max-height:none!important;flex:1 1 auto;min-height:0;height:auto}
 }
-
-/* the play button in the centre of the dome, only when a visitor arrives straight on The Hum or Final Montage */
-#section-view .wgo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; aspect-ratio: 1; padding: 0; border: 0; background: none; cursor: pointer; }
-#section-view .wgo svg { display: block; width: 100%; height: 100%; }
+/* the invitation to begin, over the panel of a song that waits (js/chapters.js, Invite) */
+.bl4{position:absolute;inset:0;z-index:20;border-radius:inherit;background:rgba(0,0,0,.55);opacity:0;transition:opacity .9s ease;cursor:pointer}
+.bl4.on{opacity:1}
+.bl4.out{opacity:0;transition:opacity .5s ease;pointer-events:none}
+.bl4 .stack{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+.bl4 .g{font:400 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.24em;color:#9da1a9;text-transform:lowercase;white-space:nowrap}
+.bl4 .line{height:1px;background:rgba(255,255,255,.75);width:0;margin:11px 0 13px;transition:width 1.3s ease .4s}
+.bl4.on .line{width:min(260px,60vw)}
+.bl4.out .line{transition:none}
+.bl4 .pill{position:relative;display:inline-flex;align-items:center;background:#0b0c0e;border:1px solid rgba(255,255,255,.8);color:#fff;font:400 11.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.24em;text-transform:lowercase;padding:9px 18px;border-radius:999px;white-space:nowrap;transition:background .25s,box-shadow .25s,border-color .25s}
+.bl4 .pill:hover,.bl4 .pill.lit{background:#1b1d21;border-color:#fff;box-shadow:0 0 16px rgba(255,255,255,.35)}
+.bl4 .ring{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border:1.5px solid #fff;border-radius:50%;opacity:0;pointer-events:none}
+.bl4 .pill.lit .ring{animation:bl4ring .7s ease-out forwards}
+@keyframes bl4ring{0%{transform:scale(.4);opacity:.95}100%{transform:scale(2.3);opacity:0}}
+@media (max-width:760px){.bl4 .stack{bottom:7%}}

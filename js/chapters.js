@@ -32,13 +32,26 @@ const still = v => { const p = v.getAttribute('poster'); if (!p) return false; i
     vid.appendChild(f); vid.hidden = false; c.classList.add('on'); f.play().catch(() => {});
   });
 })();
+/* The invitation to begin (Sandy Dec 22: "click here to begin", "best with sound on"): a see-through veil over the whole panel of the song in view, only while the songs wait (see "waiting" below).
+   A click on it starts that song with sound; a start from elsewhere (the snowflake) fades it away. When the visitor scrolls to another song the veil fades out there and in here. Look: .bl4 in css/chapters.css */
+const Invite = { el: null, start: null,
+  design(start) { const el = document.createElement('div'); el.className = 'bl4'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Click here to begin. Best with sound on.');
+    el.innerHTML = '<div class="stack"><span class="g">best with sound on</span><span class="line"></span><span class="pill"><span class="ring"></span>click here to begin</span></div>';
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+    el.addEventListener('click', e => { e.stopPropagation(); if (el._done) return; el._done = true; el.querySelector('.pill').classList.add('lit'); start(el);
+      setTimeout(() => { el.classList.remove('on'); el.classList.add('out'); }, 380); setTimeout(() => el.remove(), 930); });
+    return el; },
+  show(panel) { if (this.el && this.el.parentNode === panel) return; this.leave(); panel.appendChild(this.el = this.design(el => this.start(el.parentNode))); },
+  leave() { const el = this.el; this.el = null; if (!el || el._done) return; el._done = true; el.classList.remove('on'); el.classList.add('out'); setTimeout(() => el.remove(), 550); } };
+
 /* Dec 19 (Sandy): each chapter's music and its dome reel are ONE file, so they always move together.
    The chapter on screen starts from its first count with its music; the others stay silent.
    Browsers allow sound only after the visitor's first click on the page; until then the button beside the reel turns the sound on. */
 (() => {
   let on = false, act = null;   /* on = the visitor has clicked on this page, so sound is allowed */
-  onEnter(() => { on = false; act = null; hush = Site.sound.muted(); hushAll(); setMV(MV); });
-  onLeave(() => { els().forEach(m => m.pause()); on = false; act = null; });
+  onEnter(() => { on = false; act = null; waiting = true; hush = Site.sound.muted(); hushAll(); setMV(MV); });
+  onShown(() => { shown = true; pick(); });
+  onLeave(() => { els().forEach(m => m.pause()); on = false; act = null; waiting = shown = false; Invite.leave(); });
   const els = () => [...document.querySelectorAll('#section-view .wp-hero video[data-seg], #section-view audio.wst-au')];
   const box = el => (el.tagName === 'AUDIO' ? el.closest('section') : el.closest('.wpanel')) || el.parentNode;
   const vis = el => { const r = box(el).getBoundingClientRect(), h = innerHeight; if (!r.height) return 0; return Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0)) / Math.min(r.height, h); };
@@ -68,19 +81,33 @@ const still = v => { const p = v.getAttribute('poster'); if (!p) return false; i
     if (el.tagName === 'AUDIO' && quiet) el.pause(); else el.play().catch(() => {}); el.dispatchEvent(new Event('ws-start')); };
   /* the dewy leaf: a click makes the beetle jump out at you, then the music starts (Paradisio for the story arc) */
   const leaf = b => { if (b._busy || !b._ico) return; b._busy = 1; const au = document.querySelector('#section-view audio.wst-au'); b._ico.fly(au ? () => (au.paused ? 0 : au.currentTime) : null); b.classList.add('on');
-      setTimeout(() => { if (au) { if (act && act !== au) act.muted = true; act = au; } if (!on) wake(); else if (au) start(au); }, 0); };  /* Sandy Dec 19: the music starts the instant she clicks */
-  const pick = () => { if (document.hidden) return; let best = null, bv = .7;
+      setTimeout(() => { if (waiting) { begin(au); return; } if (au) { if (act && act !== au) act.muted = true; act = au; } if (!on) wake(); else if (au) start(au); }, 0); };  /* Sandy Dec 19: the music starts the instant she clicks */
+  /* every song waits on its still picture until one click starts them all, with sound (Sandy Dec 22: "if I go directly to the song it's playing it shouldn't be playing"), whether the visitor
+     came straight to a song or scrolled past the snowflake. That click is the snowflake, a song's panel or the invitation; begin(el) is the start, and with nothing given it starts the song in view.
+     While the songs wait, act is the story's music when the story panel is in view (silent, as before the snowflake), and otherwise nothing. */
+  let waiting = false, shown = false;
+  const inView = () => els().filter(el => el.tagName === 'VIDEO').map(el => [vis(el), el]).sort((a, b) => b[0] - a[0])[0];
+  const begin = el => { if (!waiting) return; el = el || (inView() || [])[1]; waiting = false; on = true; act = el; Invite.leave(); if (el && !(el.tagName === 'AUDIO' && (hush || pvOn()))) start(el); paint(); };
+  Invite.start = panel => begin(panel.querySelector('.wp-hero video[data-seg]'));
+  const pick = () => { if (document.hidden) return; if (waiting) { const a = document.querySelector('#section-view audio.wst-au'), s = inView();
+      if (a && vis(a) > .7) { if (act !== a) { act = a; start(a); } } else if (act && vis(act) < .2) act = null;
+      if (!shown) return; const p = !act && s && s[0] > 0 && box(s[1]), was = Invite.el && Invite.el.parentNode;
+      if (!p || !p.querySelector('.wvid').hidden) Invite.leave();   // the story panel is in view, or the visitor is watching this song's pre-visualization
+      else if (!was || was === p || s[0] > vis(was.querySelector('.wp-hero video')) + .1) Invite.show(p);
+      return; } let best = null, bv = .7;
     els().forEach(el => { const v = vis(el); if (v > bv) { bv = v; best = el; } });
     if (!best && act && vis(act) >= (act.tagName === 'AUDIO' ? .2 : .35)) best = act;
     if (best !== act) { if (act) { act.muted = true; if (act.tagName === 'AUDIO' || vis(act) === 0) act.pause(); } act = best; if (act) start(act); }
     els().forEach(el => { if (el === act || el.tagName === 'AUDIO') return; const v = vis(el); if (v > 0 && el.paused && !el._held) el.play().catch(() => {}); else if (v === 0 && !el.paused) el.pause(); });
     paint(); };
-  const wake = () => { if (on) return false; on = true; if (act && !pvOn() && !hush) { if (act.tagName === 'AUDIO') start(act); else { act.muted = false; if (act.paused) act.play().catch(() => {}); } } paint(); return true; };
+  const wake = () => { if (waiting) { if (act) begin(act); return !waiting; } if (on) return false; on = true; if (act && !pvOn() && !hush) { if (act.tagName === 'AUDIO') start(act); else { act.muted = false; if (act.paused) act.play().catch(() => {}); } } paint(); return true; };
   listen('click', e => {
+    if (e.target.closest && e.target.closest('.bl4')) return;   // the invitation starts the song itself
     let b = e.target.closest && e.target.closest('.whp');
     { const pn = !b && e.target.closest && e.target.closest('.wpanel'); if (pn && !e.target.closest('button, a, .wvid, .wst, input')) b = pn.querySelector('.whp'); }  /* Sandy Dec 19: a click anywhere on a panel plays / pauses it */
     const lf = e.target.closest && e.target.closest('.wleaf'); if (lf) { e.preventDefault(); leaf(lf); return; }
     const pan = e.target.closest && e.target.closest('.wpanel'); const own = pan && pan.querySelector('.wp-hero video[data-seg], audio.wst-au');
+    if (waiting && own && own.tagName === 'VIDEO') { if (b) { e.preventDefault(); begin(own); } return; }
     if (own && own !== act && !on) { if (act) act.muted = true; act = own; }
     const woke = wake(); e.__woke = woke;
     if (!b) return; e.preventDefault(); if (woke) return;
@@ -90,10 +117,10 @@ const still = v => { const p = v.getAttribute('poster'); if (!p) return false; i
     paint();
   }, true);
   listen('keydown', () => wake(), true);
-  listen('play', e => { if (e.target.closest && e.target.closest('.wvid')) { if (act) { act.muted = true; if (act.tagName === 'AUDIO') act.pause(); } } }, true);
+  listen('play', e => { if (e.target.closest && e.target.closest('.wvid')) { if (waiting) pick(); if (act) { act.muted = true; if (act.tagName === 'AUDIO') act.pause(); } } }, true);
   const pvOff = () => setTimeout(() => { if (act && on && !pvOn() && !hush) { act.muted = false; if (act.tagName === 'AUDIO' && act.paused) start(act); } }, 50);
   listen('pause', e => { if (e.target.closest && e.target.closest('.wvid')) pvOff(); }, true);
-  listen('ws-pv', pvOff);
+  listen('ws-pv', () => { pvOff(); pick(); });
   listen('visibilitychange', () => { if (document.hidden) { els().forEach(el => el.pause()); } else if (act) { act._held = 0; start(act); } });
   let tq = 0; listen('scroll', () => { if (!tq) tq = setTimeout(() => { tq = 0; pick(); }, 120); }, true);
   every(pick, 400);
@@ -218,21 +245,14 @@ onEnter(async () => { const c = SV.querySelector('.wleaf3-c'); if (!c) return;
 onLeave(() => { const b = SV.querySelector('.wleaf3'); if (b && b._ico) b._ico.remove(); });
 let snowMod = null; const snow = () => snowMod || (snowMod = import('/js/snowicon.js'));
 
-/* The Hum (13) and Final Montage (14) have no pre-visualization button, so arriving straight on one of them shows a play button in the centre of its dome; it starts the chapter and goes away (Sandy Dec 22) */
-const centrePlay = n => { const s = document.getElementById('wsong-' + n), f = s && s.querySelector('.wp-hero'), ref = SV.querySelector('.wbtn.pv:not(.wna) svg'); if (!f || !ref || f.querySelector('.wgo')) return;
-  const b = document.createElement('button'), v = f.querySelector('video'), gone = () => b.remove(); b.type = 'button'; b.className = 'wgo'; b.setAttribute('aria-label', 'Play this chapter'); b.appendChild(ref.cloneNode(true));
-  b.style.width = Math.round(Math.max(40, Math.min(72, ref.getBoundingClientRect().width || 48))) + 'px';
-  b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); gone(); const h = s.querySelector('.whp'); if (!h) return; h.click(); setTimeout(() => { if (v && (v.paused || v.muted)) h.click(); }, 80); }, true);
-  if (v) v.addEventListener('playing', () => { if (!v.muted) gone(); });
-  s.addEventListener('click', e => { if (!b.contains(e.target)) setTimeout(() => { if (v && !v.paused && !v.muted) gone(); }, 120); });
-  f.appendChild(b); };
-
 /* what loads when: everything in a chapter other than the one being opened waits (its addresses sit in data-later) */
 const MEDIA = 'video, audio, .m-board, .wp-pair img';
 const html = v => { const t = document.createElement('template'); t.innerHTML = ChaptersView(); const first = v.ch ? 'wsong-' + v.ch : 'wstory';
   t.content.querySelectorAll('section').forEach(s => { if (s.id !== first) s.querySelectorAll(MEDIA).forEach(m => { ['src', 'poster'].forEach(k => { if (m.hasAttribute(k)) { m.setAttribute('data-later-' + k, m.getAttribute(k)); m.removeAttribute(k); } }); }); });
   /* the opened chapter: pictures first, its clips right after them (they show their still until then) */
   const f = t.content.getElementById(first); if (f) { f.querySelectorAll('img').forEach(i => { i.loading = 'eager'; if (i.matches('.m-board, .wp-pair img')) i.setAttribute('fetchpriority', 'high'); }); f.querySelectorAll('video[src]').forEach(m => { m.setAttribute('data-later-src', m.getAttribute('src')); m.removeAttribute('src'); }); }
+  /* no clip starts by itself, but each is fetched as far ahead as before */
+  t.content.querySelectorAll('video[autoplay]').forEach(m => { m.removeAttribute('autoplay'); m.setAttribute('preload', 'auto'); });
   const d = document.createElement('div'); d.appendChild(t.content); return d.innerHTML; };
 const load = s => { covers(s); const w = [...s.querySelectorAll('[data-later-src], [data-later-poster]')]; w.forEach(m => ['poster', 'src'].forEach(k => { const a = 'data-later-' + k; if (m.hasAttribute(a)) { m.setAttribute(k, m.getAttribute(a)); m.removeAttribute(a); } }));
   return Promise.race([new Promise(r => setTimeout(r, 4000)), Promise.all(w.map(m => m.tagName === 'IMG' ? m.decode().catch(() => {}) : new Promise(r => { if (m.readyState >= 2) r(); else ['loadeddata', 'error'].forEach(e => m.addEventListener(e, r, { once: true })); })))]); };
@@ -250,8 +270,8 @@ const ahead = v => { const key = v.ch || 'story'; if (heldFor === key && held.le
   if (s) covers(s);
   held = s ? [...[...s.querySelectorAll('video[poster]')].map(v => v.getAttribute('poster')), ...[...s.querySelectorAll('img[src]')].map(i => i.getAttribute('src'))].map(u => { const p = new Image(); p.src = u; p.decode().catch(() => {}); return p; }) : []; };
 
-/* where the page opens: a chapter sits 130 px from the top, the story panel 110 px lower than its section */
-const place = v => { if (v.ch) { const e = document.getElementById('wsong-' + v.ch); if (e) e.scrollIntoView({ block: 'start', behavior: 'instant' }); }
+/* where the page opens: a chapter sits 130 px from the top (on a screen too short for that, its panel sits right under the header, so the whole panel shows), the story panel 110 px lower than its section */
+const place = v => { if (v.ch) { const e = document.getElementById('wsong-' + v.ch); if (e) { e.scrollIntoView({ block: 'start', behavior: 'instant' }); const r = e.querySelector('.wpanel').getBoundingClientRect(); if (r.bottom > innerHeight - 8) SV.scrollTop += r.top - 140; } }
   else if (v.story) { const e = document.getElementById('wstory'); if (e) { e.scrollIntoView({ block: 'start', behavior: 'instant' }); SV.scrollTop -= 110; } } };
 /* everything on screen can be drawn: pictures decoded, clips showing their still (the same picture as their first frame), kaleidoscope painted, snowflake there */
 const seen = e => { const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; };
@@ -260,7 +280,7 @@ const ready = () => coversIn && ![...SV.querySelectorAll('img[data-later-src]')]
 
 return {
   enter(v) { open = true; Site.sound.stopSiteMusic(); ins.forEach(f => f(v)); place(v); { const s = document.getElementById(v.ch ? 'wsong-' + v.ch : 'wstory'); coversIn = !s; if (s) Promise.race([covers(s), new Promise(r => setTimeout(r, 250))]).then(() => { coversIn = true; }); }
-    { const s = document.getElementById(v.ch ? 'wsong-' + v.ch : 'wstory'); Promise.race([new Promise(r => setTimeout(r, 1200)), Promise.all([...s.querySelectorAll('img[src]')].map(i => i.decode().catch(() => {})))]).then(() => { if (open && s.isConnected) load(s); }); } requestAnimationFrame(loop); if (v.ch === 13 || v.ch === 14) centrePlay(v.ch); },
+    { const s = document.getElementById(v.ch ? 'wsong-' + v.ch : 'wstory'); Promise.race([new Promise(r => setTimeout(r, 1200)), Promise.all([...s.querySelectorAll('img[src]')].map(i => i.decode().catch(() => {})))]).then(() => { if (open && s.isConnected) load(s); }); } requestAnimationFrame(loop); },
   place, ready, html, ahead,
   shown(v) { shows.forEach(f => f(v)); watch(v); loadRest(v); },
   leave() { outs.forEach(f => f()); open = false; SV.querySelectorAll('.wsong video, .wsong audio').forEach(m => m.pause()); held = []; },
