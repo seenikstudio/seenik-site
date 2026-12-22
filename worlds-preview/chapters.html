@@ -4,8 +4,8 @@
 <base href="/">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
 <meta name="robots" content="noindex,nofollow">
-<script>if(/[?&]story=1/.test(location.search)){document.documentElement.className+=" story-in";if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#worlds");setTimeout(function(){document.documentElement.classList.add("story-go")},1800);}</script>
-<style>html.story-in,html.story-in body{background:#000!important}html.story-in::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;transition:opacity .55s ease,visibility 0s .55s}html.story-go::after{opacity:0;visibility:hidden}</style>
+<script>if(/[?&](story=1|ch=[0-9])/.test(location.search)){document.documentElement.className+=" story-in";if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#worlds");setTimeout(function(){document.documentElement.classList.add("story-go")},2500);}</script>
+<style>html.story-in,html.story-in body{background:#000!important}html.story-in::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}html.story-go::after{opacity:0;visibility:hidden}</style>
 <script defer src="/mirror-preview/moonfw.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -5455,8 +5455,8 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
   })();
 })();
 </script>
-<script src="preview/space-img/eye-data.js"></script>
-<script src="preview/space-img/journey-data.js"></script>
+<script>if(!/[?&](story=1|ch=[0-9])/.test(location.search))document.write('<script src="preview/space-img/eye-data.js"><\/script>')</script>
+<script>if(!/[?&](story=1|ch=[0-9])/.test(location.search))document.write('<script src="preview/space-img/journey-data.js"><\/script>')</script>
 <script>
 // ===== The Mirror: the eye in 3D (space preview) =====
 // Sandy's eye picture is taken apart into layers that sit at different depths and is put back together live:
@@ -6611,14 +6611,13 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
   document.addEventListener('scroll', () => document.querySelectorAll('#section-view .wsong.tpl').forEach(s => { if (s._t && !s._f) { const r = s.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) { s._f = 1; fit(s); } } }), true);
 })();
 /* dome viewer removed (Sandy Dec 21): dome_viewer.js kept in the repo, not on the page */
-/* Dec 21: chapters.html?ch=N lands on chapter N where the page puts a chapter (scroll-margin). The page stays hidden while it settles, then fades in once, already in place (no jumps). No centre play button (Sandy). */
+/* Dec 21: chapters.html?ch=N lands on chapter N where the page puts a chapter (scroll-margin). The black cover (head script) stays until the chapter is in place, then fades gently (Sandy: no other page may flash). */
 (() => { const m = location.search.match(/[?&]ch=([0-9]{1,2})/); if (!m) return; const n = +m[1]; if (n < 1 || n > 14) return;
-  const st = document.createElement('style'); st.textContent = 'html.wch #section-view{opacity:0!important}html.wch-in #section-view{transition:opacity .8s ease}'; document.head.appendChild(st); document.documentElement.classList.add('wch');
-  let stop = false; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, () => { stop = true; }, { once: true, passive: true }));
-  const el = () => document.getElementById('wsong-' + n), go = () => { const e = el(); if (e) e.scrollIntoView({ block: 'start' }); };
-  [100, 400, 800, 1200, 1600].forEach(t => setTimeout(() => { if (!stop) go(); }, t));
-  setTimeout(() => { go(); document.documentElement.classList.add('wch-in'); requestAnimationFrame(() => document.documentElement.classList.remove('wch')); }, 1700);
-  setTimeout(() => { const e = el(); if (!stop && e && Math.abs(e.getBoundingClientRect().top - 130) > 60) go(); }, 3500); })();
+  let stop = false, shown = false; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, () => { stop = true; }, { once: true, passive: true }));
+  const el = () => document.getElementById('wsong-' + n);
+  let ok = 0; const iv = setInterval(() => { const e = el(); if (!e || !e.getBoundingClientRect().height) return; if (!stop) e.scrollIntoView({ block: 'start', behavior: 'instant' }); const t = e.getBoundingClientRect().top;
+    ok = Math.abs(t - 130) < 8 ? ok + 1 : 0; if (ok >= 2 && !shown) { shown = true; document.documentElement.classList.add('story-go'); } if (shown && ok >= 6) clearInterval(iv); }, 80);
+  [700, 1300, 2200].forEach(t => setTimeout(() => { const e = el(); if (!stop && e && Math.abs(e.getBoundingClientRect().top - 130) > 30) e.scrollIntoView({ block: 'start', behavior: 'instant' }); }, t)); })();
 setInterval(() => { if (document.querySelector('#section-view .wsong')) { const mu = document.getElementById('music'); if (mu && !mu.paused) mu.pause(); } }, 1000);
 </script><script type="module">
 /* live Melting Snowflake icon (Sandy Dec 19, Plan B; the leaf + ladybug was aborted): mounts when the chapters page is open */
