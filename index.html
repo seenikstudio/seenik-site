@@ -5,6 +5,7 @@
 <script>/* Dec 21 (Sandy: "why are you covering when you need to be redirecting?"): an address with a page (#mirror, #studio...) opens straight on that page: the home dome and the Artist view are never drawn on the way */
 (function(){var k=(location.hash||'').slice(1);if(k&&k!=='artist'&&!/^proj-/.test(k))document.documentElement.classList.add('direct');})();</script>
 <style>html.direct #stage, html.direct #artist-view:not(.away), html.direct #artist-view.away{visibility:hidden!important}</style>
+<style>html.direct:not(.ms-laid) #section-view{visibility:hidden!important}</style>
 <base href="/">
 <script>window.__msLong = !/[?&]long=0/.test(location.search);   /* r10 preview (Sandy, Dec 20): the Demo Reel lives on this page, under the elementals; the galaxy moves to the very bottom */</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
@@ -4249,6 +4250,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
     svInner.innerHTML = `<div class="sv-head"><h2 class="sv-title"><span class="sv-t">${title}</span>${pg.sub ? `<span class="sv-sub">${pg.sub}</span>` : ''}</h2></div><div class="sv-body${pg.spaced ? ' spaced' : ''}">${pg.render(arg)}</div>`;
     SV.classList.add('on'); SV.scrollTop = 0;
     SV.style.setProperty('--vw', Math.min(SV.clientWidth, PAGE_MAX) + 'px');
+    if (window.__msScreens) try { window.__msScreens(); } catch (e) {}   // Dec 21: the Mirror's screens are sized before the first frame is drawn (no jolt)
     setNav(key === 'worlds' ? 'mirror' : key === 'studio' || key === 'mirror' ? key : 'artist');
     const artBtn = navBtns.find(b => b.dataset.go === 'artist');
     artBtn.textContent = pg.back === 'film' ? 'Film Work' : 'The Artist';
@@ -6929,6 +6931,12 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
     return last; };
   window.__msScreens = () => (run(), last);
   setInterval(run, 250); addEventListener('resize', run);
+  { /* Dec 21 (Sandy: "the mirror giant circle was jolting down and up"): lay the page out every frame from the start, and show the Mirror only once the eye has its final size and place (a few frames, the stars stay) */
+    const D = document.documentElement, t0 = performance.now(); let lastK = '', n = 0;
+    const f = () => { run(); const h = SV.querySelector('.mir-hero'), r = h && h.getBoundingClientRect(), k = r ? [Math.round(r.top), Math.round(r.width)].join() : '';
+      if (SV.classList.contains('ms-screens') && k && k === lastK) n++; else n = 0; lastK = k;
+      if (n >= 3 || performance.now() - t0 > 1500) { D.classList.add('ms-laid'); return; } requestAnimationFrame(f); };
+    f(); }
 })();
 </script>
 <script>
