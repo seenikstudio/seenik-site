@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<meta name="color-scheme" content="dark"><style>html{background:#000}</style>   <!-- Dec 21: dark from the first paint, so no white frame when coming back from a chapter -->
 <base href="/">
 <script>window.__msLong = !/[?&]long=0/.test(location.search);   /* r10 preview (Sandy, Dec 20): the Demo Reel lives on this page, under the elementals; the galaxy moves to the very bottom */</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
@@ -6640,7 +6641,7 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
      Never a white flash or a full-screen fill: sparks, not a wash. Nothing turns. Reduced motion: a plain fade to black. */
   const STORY = '/worlds-preview/chapters.html?story=1#worlds';
   /* Dec 19: fetch the chapters page ahead of time, so it opens right after the firework */
-  addEventListener('load', () => setTimeout(() => { ['/worlds-preview/chapters.html?story=1', '/worlds-preview/arc_band_full.jpg'].forEach(h => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.appendChild(l); }); }, 1500));
+  addEventListener('load', () => setTimeout(() => { ['/worlds-preview/chapters.html?story=1', '/worlds-preview/chapters.html', '/worlds-preview/arc_band_full.jpg', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', '/preview/space-img/space-data.js'].forEach(h => { const l = document.createElement('link'); l.rel = 'prefetch'; l.href = h; document.head.appendChild(l); }); }, 1500));
   let going = false, fwCv = null;
   addEventListener('pageshow', () => { if (fwCv) { fwCv.remove(); fwCv = null; } document.querySelectorAll('#section-view .ms-sky, #section-view .ms-glow').forEach(el => el.style.removeProperty('visibility')); going = false; document.documentElement.style.background = ''; document.body.style.background = ''; });   // coming back: the page is whole again
   document.addEventListener('click', e => {
