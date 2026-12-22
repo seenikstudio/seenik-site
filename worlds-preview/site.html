@@ -6700,4 +6700,16 @@ html body #section-view .wsong.tpl .wp-pair > figure video{max-height:62%;width:
 html body #section-view .wsong.tpl .wp-pair > figure video.wflat{aspect-ratio:16/9;width:88%;max-width:88%;height:auto;object-fit:cover}
 html body #section-view .wsong.tpl .wp-pair > figure:first-child canvas{width:100%!important;max-width:100%!important;height:auto;aspect-ratio:1;display:block;min-height:0;flex:1 1 auto;object-fit:contain}
 html body #section-view .wsong.tpl .wp-pair > figure:first-child video{width:100%!important;max-width:100%!important;max-height:none!important;flex:1 1 auto;min-height:0;height:auto}
-}</style><script>document.addEventListener("click",function(e){var b=e.target.closest(".site-nav [data-go]");if(b){e.preventDefault();e.stopImmediatePropagation();location.href="/#"+b.dataset.go;return;}if(e.target.closest(".chrome .top .mark")){e.preventDefault();e.stopImmediatePropagation();location.href="/";}},true);</script></html>
+}</style><script>document.addEventListener("click",function(e){var b=e.target.closest(".site-nav [data-go]");if(b){e.preventDefault();e.stopImmediatePropagation();location.href="/#"+b.dataset.go;return;}if(e.target.closest(".chrome .top .mark")){e.preventDefault();e.stopImmediatePropagation();location.href="/";}},true);</script><script>/* Sandy Dec 22: The Hum (13) and Final Montage (14) have no pre-viz play button, so arriving straight on one of them shows a normal-size play button in the centre of its dome; it starts the chapter and then goes away */
+(function(){var m=location.search.match(/[?&]ch=([0-9]{1,2})/);if(!m)return;var n=+m[1];if(n!==13&&n!==14)return;
+var put=function(){var s=document.getElementById("wsong-"+n),f=s&&s.querySelector(".wp-hero"),ic=document.querySelector(".wbtn.pv:not(.wna) svg")||(s&&s.querySelector(".wbtn.pv svg"));if(!f||!ic)return false;if(f.querySelector(".wgo"))return true;
+var ref=document.querySelector(".wbtn.pv:not(.wna) svg"),w=ref&&ref.getBoundingClientRect().width||48;
+var b=document.createElement("button");b.type="button";b.className="wgo";b.setAttribute("aria-label","Play this chapter");b.appendChild(ic.cloneNode(true));
+b.style.cssText="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;width:"+Math.round(Math.max(40,Math.min(72,w)))+"px;aspect-ratio:1;padding:0;border:0;background:none;cursor:pointer;opacity:1";
+var sv=b.querySelector("svg");sv.style.cssText="width:100%;height:100%;display:block";
+var v=f.querySelector("video"),gone=function(){b.remove();};
+b.addEventListener("click",function(e){e.stopPropagation();e.preventDefault();gone();var h=s.querySelector(".whp");if(!h)return;h.click();setTimeout(function(){if(v&&(v.paused||v.muted))h.click();},80);},true);
+if(v)v.addEventListener("playing",function(){if(!v.muted)gone();});
+s.addEventListener("click",function(e){if(!b.contains(e.target))setTimeout(function(){if(v&&!v.paused&&!v.muted)gone();},120);});
+f.appendChild(b);return true;};
+var t=setInterval(function(){if(put())clearInterval(t);},250);})();</script></html>
