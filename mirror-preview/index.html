@@ -1,14 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="color-scheme" content="dark"><style>html{background:#000}</style>   <!-- Dec 21: dark from the first paint, so no white frame when coming back from a chapter -->
-<style>html:not(.ms-ready) body{opacity:0}body{transition:opacity .45s ease}</style>
-<script>/* Dec 21 (Sandy: "lock all the elements... how does a professional website function"): the page stays black until its fonts and the pictures on the first screen are ready, then shows once, all together; nothing fills in in front of her. Never waits longer than 1.5 s. */
-(function(){var d=document.documentElement,done=false,go=function(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('ms-ready');});});};
-setTimeout(go,1500);
-document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){var w=[];try{if(document.fonts&&document.fonts.ready)w.push(document.fonts.ready);}catch(e){}
-[].forEach.call(document.images,function(im){var r=im.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight*1.2&&r.width>0&&!im.complete)w.push(im.decode?im.decode().catch(function(){}):new Promise(function(f){im.onload=im.onerror=f;}));});
-Promise.all(w).then(go,go);},120);});})();</script>
+<style>html{background:#000}</style>   <!-- Dec 21: dark from the first paint, so no white frame when coming back from a chapter -->
+<script>/* Dec 21 (Sandy: "why are you covering when you need to be redirecting?"): an address with a page (#mirror, #studio...) opens straight on that page: the home dome and the Artist view are never drawn on the way */
+(function(){var k=(location.hash||'').slice(1);if(k&&k!=='artist'&&!/^proj-/.test(k))document.documentElement.classList.add('direct');})();</script>
+<style>html.direct #stage, html.direct #artist-view:not(.away), html.direct #artist-view.away{visibility:hidden!important}</style>
 <base href="/">
 <script>window.__msLong = !/[?&]long=0/.test(location.search);   /* r10 preview (Sandy, Dec 20): the Demo Reel lives on this page, under the elementals; the galaxy moves to the very bottom */</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
@@ -4265,6 +4261,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
     SV.querySelectorAll('.screen video').forEach(v => { try { const p = v.play(); if (p) p.catch(() => {}); } catch (e) {} });
   }
   function showArtist() {
+    document.documentElement.classList.remove('direct');   // Dec 21: the Artist view and home dome can show again once she goes there
     svKey = null; SV.classList.remove('on'); AV.classList.remove('away'); setNav('artist'); navBtns.forEach(b => b.classList.remove('deep'));
     const artBtn = navBtns.find(b => b.dataset.go === 'artist'); artBtn.textContent = 'The Artist'; artBtn.dataset.back = '';
     remember('artist');
@@ -4288,11 +4285,11 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
     if (m) showSection('proj', +m[1]); else if (PAGES[k]) showSection(k); else { showArtist(); return; }
     if (y) setTimeout(() => { SV.scrollTop = y; }, 400);
   }
-  setTimeout(() => {
+  ((f) => document.documentElement.classList.contains('direct') ? f() : setTimeout(f, 300))(() => {   // Dec 21: a page address opens at once (no 300 ms through the Artist view)
     let k = (location.hash || '').slice(1), y = 0;
     // Oct 25: opening the site always starts at the intro (it no longer jumps back to the last page visited); a direct link like #contact still opens that page
     if (k && (k === 'artist' || PAGES[k] || /^proj-\d+$/.test(k))) jumpTo(k, y);
-  }, 300);
+  });
   SV.addEventListener('pointerdown', e => e.stopPropagation());
   (function evenFit() {   // phone: stretch each line of an even block to the block's full width, measured, not guessed
     const FOLD = '.reel-intro.fw-block, .sv-body > .reel-intro:has(+ .pano), .pano ~ .art-words .art-text, .clip-head, .proj .info > p, .pj-con > .pj-note';
@@ -5008,7 +5005,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
   }); });
 
   // ---- Restart: back to the very beginning from anywhere
-  function resetAll() {
+  function resetAll() { document.documentElement.classList.remove('direct');
     try { music.pause(); } catch (e) {}
     document.body.classList.remove('playing');
     frameEl.classList.remove('show', 'to-band'); frameEl.style.top = ''; skipBtn.hidden = true; document.getElementById('replay').hidden = true;
@@ -5200,7 +5197,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
         const b = (wBase[i] + wHeat[i] * 0.6) * shapeFade * dim;
         wCol[o] = b * 0.96; wCol[o + 1] = b * 0.98; wCol[o + 2] = b;
       }
-      wGeo.attributes.position.needsUpdate = true; wGeo.attributes.color.needsUpdate = true;
+      if (wGeo) { wGeo.attributes.position.needsUpdate = true; wGeo.attributes.color.needsUpdate = true; }   // Dec 21: a page address opens at once, maybe before the word shape is built
     }
 
     // ---- the ring: appears as you move through the letters, follows the cursor, grows near the word's centre
@@ -5315,7 +5312,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
         wPos[o] = p.x; wPos[o + 1] = p.y; wPos[o + 2] = p.z;
         wCol[o] = k; wCol[o + 1] = k * 0.98; wCol[o + 2] = k * 0.95;
       }
-      wGeo.attributes.position.needsUpdate = true; wGeo.attributes.color.needsUpdate = true;
+      if (wGeo) { wGeo.attributes.position.needsUpdate = true; wGeo.attributes.color.needsUpdate = true; }   // Dec 21: a page address opens at once, maybe before the word shape is built
     }
 
     // ---- spiral flow
