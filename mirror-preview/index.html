@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta name="color-scheme" content="dark"><style>html{background:#000}</style>   <!-- Dec 21: dark from the first paint, so no white frame when coming back from a chapter -->
+<style>html:not(.ms-ready) body{opacity:0}body{transition:opacity .45s ease}</style>
+<script>/* Dec 21 (Sandy: "lock all the elements... how does a professional website function"): the page stays black until its fonts and the pictures on the first screen are ready, then shows once, all together; nothing fills in in front of her. Never waits longer than 1.5 s. */
+(function(){var d=document.documentElement,done=false,go=function(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('ms-ready');});});};
+setTimeout(go,1500);
+document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){var w=[];try{if(document.fonts&&document.fonts.ready)w.push(document.fonts.ready);}catch(e){}
+[].forEach.call(document.images,function(im){var r=im.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight*1.2&&r.width>0&&!im.complete)w.push(im.decode?im.decode().catch(function(){}):new Promise(function(f){im.onload=im.onerror=f;}));});
+Promise.all(w).then(go,go);},120);});})();</script>
 <base href="/">
 <script>window.__msLong = !/[?&]long=0/.test(location.search);   /* r10 preview (Sandy, Dec 20): the Demo Reel lives on this page, under the elementals; the galaxy moves to the very bottom */</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
