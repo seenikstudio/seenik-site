@@ -152,7 +152,11 @@ function build(host, root) {
     /* r6: a tiny tick on the rim at the top of the dome master (the reel's front), so up and down can be found */
     const tk = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(0, 0, -1.008), new T3.Vector3(0, 0, -1.042)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .8 }));   /* Dec 21 (Sandy): no tick on the viewer (the dome only tilts up and down now) */
     cam.up.set(0, 0, 1);   /* r15 (Sandy): tilt from anywhere, Reset included: the orbit axis lies across the screen, so every drag direction tilts the dome (no turning at the flat view) */
-    const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = .3; ctl.maxDistance = 4.2; ctl.rotateSpeed = .6; ctl.zoomSpeed = .8; ctl.autoRotate = false;
+    /* Dec 22: scrolling with the pointer over the dome moves the page. Only a trackpad pinch (it arrives as scroll with ctrlKey) still zooms; the magnifier zooms too.
+       To have scroll zoom the dome again, delete this line and the one after the controls. */
+    let ctl; cv.addEventListener('wheel', e => { ctl.enableZoom = e.ctrlKey; }, { passive: true });
+    ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = .3; ctl.maxDistance = 4.2; ctl.rotateSpeed = .6; ctl.zoomSpeed = .8; ctl.autoRotate = false;
+    cv.addEventListener('wheel', () => { ctl.enableZoom = true; }, { passive: true });
     ctl.target.set(0, .3, 0);
     /* the starting view: from below and to the side, so it reads as a dome */
     const OUT = { p: new T3.Vector3(0, -1.927, 3.205), t: new T3.Vector3(0, .3, 0), f: 34 }   /* r15 (Sandy): same distance and lens as Reset, so the dome never changes size when it tilts */, IN = { p: new T3.Vector3(0, .02, .03), t: new T3.Vector3(0, .5, 0), f: 100 }, TOP = { p: new T3.Vector3(0, -3.6, .001), t: new T3.Vector3(0, .3, 0), f: 34 };

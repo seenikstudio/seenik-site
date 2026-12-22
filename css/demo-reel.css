@@ -1,4 +1,6 @@
 /* The Demo Reel element. --dw = the width it sits in, --dh = the window height (inside the Mirror page: tall, so nothing shrinks). */
+/* the browser never holds the page's place by a piece inside the reel (its slides and domes move), so the page doesn't nudge itself while you scroll past */
+:host { overflow-anchor: none; }
 :host { display: block; --dw: 100vw; --dh: 100vh; }
 :host(.embed) { --dh: 3000px; }
 .root { all: initial; display: block; position: relative; font: 400 16px/normal var(--mono); color: var(--fg); -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }

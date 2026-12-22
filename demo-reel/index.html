@@ -3,16 +3,36 @@
 <head>
 <meta charset="utf-8">
 <style>html{background:#000}</style>   <!-- dark from the first paint -->
+<!-- PHONE NOTICE: phones get one line of words and nothing else of the site is loaded. To give phones the site again, delete from here to END PHONE NOTICE and run tools/build.py. -->
+<script>
+(function () {
+  /* a phone = a touch screen whose shorter side is 600 px or less, held either way; a narrow window on a computer and an iPad get the site */
+  if (!(Math.min(screen.width, screen.height) <= 600 && matchMedia('(pointer: coarse)').matches)) return;
+  document.write('<plaintext hidden>');   /* everything after this script becomes plain text, so no script, picture or sound of the site is asked for */
+  var stars = '', r = 7; function n() { r = r * 16807 % 2147483647; return r / 2147483647; }
+  for (var i = 0; i < 70; i++) stars += (i ? ',' : '') + (n() * 100).toFixed(1) + 'vw ' + (n() * 100).toFixed(1) + 'vh 0 ' + (n() < .12 ? .5 : 0) + 'px rgba(' + (n() < .15 ? '255,205,150,' : '225,235,255,') + (.15 + n() * .55).toFixed(2) + ')';
+  document.head.innerHTML = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>The Mirror · Demo Reel · Seenik</title>'
+    + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&display=block&text=' + encodeURIComponent('Mobile version coming soon. Best viewed on desktop.') + '">'
+    + '<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}i{position:fixed;left:0;top:0;width:1px;height:1px;border-radius:50%;box-shadow:' + stars + '}'
+    + 'p{position:fixed;inset:0;margin:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#eef2ff;font:400 16px/1.9 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.02em;-webkit-text-size-adjust:100%}</style>';
+  document.body.innerHTML = '<i aria-hidden="true"></i><p><span>Mobile version coming soon. </span><span>Best viewed on desktop.</span></p>';
+})();
+</script>
+<!-- END PHONE NOTICE -->
 <base href="/">
-<script src="/js/address.js?v=2f219b1d"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Mirror · Demo Reel · Seenik</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@400&family=Nunito:wght@900&family=Ubuntu:wght@300;400;500&family=Roboto:wght@700&family=Figtree:wght@400;700&display=swap">
-<link rel="stylesheet" href="/css/site.css?v=c6176ffd">
-<link rel="stylesheet" href="/css/chapters.css?v=8f907ab1">
-<link rel="stylesheet" href="/css/mirror.css?v=6508ca9c">
+<title>Seenik Dome Immersion</title>
+<!-- The site's files are named inside a script, in the order they load. Written as plain tags, a browser reads ahead and downloads them on phones too, before the phone notice can stop it. -->
+<script>
+document.write(
+  '<script src="/js/address.js?v=2f219b1d"><\/script>',
+  '<link rel="preconnect" href="https://fonts.googleapis.com">',
+  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@400&family=Nunito:wght@900&family=Ubuntu:wght@300;400;500&family=Roboto:wght@700&family=Figtree:wght@400;700&display=swap">',
+  '<link rel="stylesheet" href="/css/site.css?v=c6176ffd">',
+  '<link rel="stylesheet" href="/css/chapters.css?v=8f907ab1">',
+  '<link rel="stylesheet" href="/css/mirror.css?v=6508ca9c">');
+</script>
 </head>
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
@@ -60,35 +80,38 @@
   </div>
 </div>
 
-<script src="/js/three.min.js?v=eb854986"></script>
-<script src="/js/sky-data.js?v=87b671dd"></script>
-<script src="/js/router.js?v=73825c6d"></script>
-<script src="/js/space.js?v=5cacdf1d"></script>
-<script src="/js/app.js?v=315e9845"></script>
-<script src="/js/opening-strip.js?v=ec5ac96e"></script>
-<script src="/js/mirror-eye.js?v=ee296db8"></script>
-<script src="/js/card-tilt.js?v=2a9d9e3d"></script>
-<script src="/js/elementals.js?v=49dc69c8"></script>
-<script src="/js/statements-fit.js?v=a1fe1af1"></script>
-<script src="/js/statements-reveal.js?v=87747762"></script>
-<script src="/js/studio-grounded.js?v=637a718f"></script>
-<script src="/js/phone-loops.js?v=59dc5723"></script>
-<script src="/js/galaxy.js?v=b5110dea"></script>
-<script src="/js/sound-logo-artist.js?v=45c316b0"></script>
-<script src="/js/sound-laser.js?v=0cb0875d"></script>
-<script src="/js/sound-drop.js?v=d06deb19"></script>
-<script src="/js/sound-wave.js?v=a4c6ef04"></script>
-<script src="/js/sound-eye.js?v=4b192919"></script>
-<script src="/js/title-sound-data.js?v=ad0afda8"></script>
-<script src="/js/sound-title.js?v=e1b37b4f"></script>
-<script src="/js/moonfw.js?v=b16f8015"></script>
-<script src="/js/moon-to-chapters.js?v=d302be5d"></script>
-<script src="/js/statements-centre.js?v=2c43a849"></script>
-<script src="/js/mirror-layout.js?v=0026c44f"></script>
-<script src="/js/chapters-view.js?v=4b0c2319"></script>
-<script src="/js/chapters.js?v=baac0e58"></script>
-<script src="/js/reel-portal.js?v=d3335936"></script>
-<script src="/js/demo-reel.js?v=d05d691a"></script>
-<script src="/js/start.js?v=c47b15e0"></script>
+<script>
+document.write(
+  '<script src="/js/three.min.js?v=eb854986"><\/script>',
+  '<script src="/js/sky-data.js?v=87b671dd"><\/script>',
+  '<script src="/js/router.js?v=73825c6d"><\/script>',
+  '<script src="/js/space.js?v=5cacdf1d"><\/script>',
+  '<script src="/js/app.js?v=315e9845"><\/script>',
+  '<script src="/js/opening-strip.js?v=ec5ac96e"><\/script>',
+  '<script src="/js/mirror-eye.js?v=ee296db8"><\/script>',
+  '<script src="/js/card-tilt.js?v=2a9d9e3d"><\/script>',
+  '<script src="/js/elementals.js?v=49dc69c8"><\/script>',
+  '<script src="/js/statements-fit.js?v=a1fe1af1"><\/script>',
+  '<script src="/js/statements-reveal.js?v=87747762"><\/script>',
+  '<script src="/js/studio-grounded.js?v=637a718f"><\/script>',
+  '<script src="/js/phone-loops.js?v=59dc5723"><\/script>',
+  '<script src="/js/galaxy.js?v=b5110dea"><\/script>',
+  '<script src="/js/sound-logo-artist.js?v=45c316b0"><\/script>',
+  '<script src="/js/sound-laser.js?v=0cb0875d"><\/script>',
+  '<script src="/js/sound-drop.js?v=d06deb19"><\/script>',
+  '<script src="/js/sound-wave.js?v=a4c6ef04"><\/script>',
+  '<script src="/js/sound-eye.js?v=4b192919"><\/script>',
+  '<script src="/js/title-sound-data.js?v=ad0afda8"><\/script>',
+  '<script src="/js/sound-title.js?v=e1b37b4f"><\/script>',
+  '<script src="/js/moonfw.js?v=b16f8015"><\/script>',
+  '<script src="/js/moon-to-chapters.js?v=d302be5d"><\/script>',
+  '<script src="/js/statements-centre.js?v=2c43a849"><\/script>',
+  '<script src="/js/mirror-layout.js?v=0026c44f"><\/script>',
+  '<script src="/js/chapters-view.js?v=4b0c2319"><\/script>',
+  '<script src="/js/chapters.js?v=baac0e58"><\/script>',
+  '<script src="/js/reel-portal.js?v=d3335936"><\/script>',
+  '<script src="/js/demo-reel.js?v=5f6578d8"><\/script>',
+  '<script src="/js/start.js?v=c47b15e0"><\/script>');
+</script>
 </body>
 </html>
