@@ -4,7 +4,6 @@
 <meta name="color-scheme" content="dark"><style>html{background:#000}</style>
 <base href="/">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
-<meta name="robots" content="noindex,nofollow">
 <script>if(/[?&](story=1|ch=[0-9])/.test(location.search)){document.documentElement.className+=" story-in";if(!location.hash)history.replaceState(null,"",location.pathname+location.search+"#worlds");setTimeout(function(){document.documentElement.classList.add("story-go")},2500);}</script>
 <style>html.story-in,html.story-in body{background:#000!important}html.story-in::after{content:"";position:fixed;inset:0;background:#000;z-index:2147483647;pointer-events:none;transition:opacity .5s ease,visibility 0s .5s}html.story-go::after{opacity:0;visibility:hidden}html.story-in #artist-view{transition:none!important}html.story-in #artist-view.away{visibility:hidden}</style>
 <script defer src="/mirror-preview/moonfw.js"></script>
@@ -6701,4 +6700,4 @@ html body #section-view .wsong.tpl .wp-pair > figure video{max-height:62%;width:
 html body #section-view .wsong.tpl .wp-pair > figure video.wflat{aspect-ratio:16/9;width:88%;max-width:88%;height:auto;object-fit:cover}
 html body #section-view .wsong.tpl .wp-pair > figure:first-child canvas{width:100%!important;max-width:100%!important;height:auto;aspect-ratio:1;display:block;min-height:0;flex:1 1 auto;object-fit:contain}
 html body #section-view .wsong.tpl .wp-pair > figure:first-child video{width:100%!important;max-width:100%!important;max-height:none!important;flex:1 1 auto;min-height:0;height:auto}
-}</style></html>
+}</style><script>document.addEventListener("click",function(e){var b=e.target.closest(".site-nav [data-go]");if(b){e.preventDefault();e.stopImmediatePropagation();location.href="/#"+b.dataset.go;return;}if(e.target.closest(".chrome .top .mark")){e.preventDefault();e.stopImmediatePropagation();location.href="/";}},true);</script></html>
