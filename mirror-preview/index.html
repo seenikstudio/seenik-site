@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta name="color-scheme" content="dark"><style>html{background:#000}</style>   <!-- Dec 21: dark from the first paint, so no white frame when coming back from a chapter -->
+<style>html:not(.ms-ready) body{opacity:0}body{transition:opacity .45s ease}</style>
+<script>/* Dec 21 (Sandy: "lock all the elements... how does a professional website function"): the page stays black until its fonts and the pictures on the first screen are ready, then shows once, all together; nothing fills in in front of her. Never waits longer than 1.5 s. */
+(function(){var d=document.documentElement,done=false,go=function(){if(done)return;done=true;requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('ms-ready');});});};
+setTimeout(go,1500);
+document.addEventListener('DOMContentLoaded',function(){setTimeout(function(){var w=[];try{if(document.fonts&&document.fonts.ready)w.push(document.fonts.ready);}catch(e){}
+[].forEach.call(document.images,function(im){var r=im.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight*1.2&&r.width>0&&!im.complete)w.push(im.decode?im.decode().catch(function(){}):new Promise(function(f){im.onload=im.onerror=f;}));});
+Promise.all(w).then(go,go);},120);});})();</script>
 <base href="/">
 <script>window.__msLong = !/[?&]long=0/.test(location.search);   /* r10 preview (Sandy, Dec 20): the Demo Reel lives on this page, under the elementals; the galaxy moves to the very bottom */</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700&display=swap">
@@ -4776,6 +4783,7 @@ html body #section-view .mir-credit.gx-credit { display: none !important; }   /*
       { const j2 = slots.findIndex(s => s.kind === 'low' && s.n === 2); if (j2 >= 0) { let bi = -1; pieces.forEach((pc, i) => { if (bi < 0 || pc.ix.length > pieces[bi].ix.length) bi = i; }); if (bi >= 0) { slotOf[bi] = j2; taken[j2] = 1; } } }   /* r9 (Sandy): the open sky above "14 CHAPTERS" gets the most complex structure, never a lone stick */
       for (const [, i, j] of pairs) if (slotOf[i] < 0 && !taken[j] && !(slots[j].kind === 'low' && pieces[i].ix.length < 3 && pieces.some((pc, m) => m !== i && slotOf[m] < 0 && pc.ix.length >= 3))) { slotOf[i] = j; taken[j] = 1; }   /* r9: lone sticks drift elsewhere; the low spots get real structures */
       for (const [, i, j] of pairs) if (slotOf[i] < 0 && !taken[j]) { slotOf[i] = j; taken[j] = 1; }   // each piece takes the nearest free home, so nothing crosses the page needlessly
+      slotOf.forEach((v, i) => { if (v >= 0 || !slots.length) return; let j = slots.findIndex((_, jj) => !taken[jj]); if (j < 0) { slots.push(Object.assign({}, slots[i % slots.length], { x: pieces[i].x, y: pieces[i].y })); j = slots.length - 1; } slotOf[i] = j; taken[j] = 1; });   // Dec 21: a piece that found no free home gets one (it used to throw 'can't convert undefined to object')
       cl = []; pts = []; links = []; seams = []; const at = new Int32Array(src.length);   // (src may hold the second field too)
       pieces.forEach((pc, k) => {
         const th = hand ? (Math.random() - .5) * .4 : 0, co = Math.cos(th), si = Math.sin(th), ext = [1e9, 1e9, -1e9, -1e9];   // at most a gentle turn on the way

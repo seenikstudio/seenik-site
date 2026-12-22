@@ -352,6 +352,9 @@ html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER 
   const fit = () => { const w = box.clientWidth, h = box.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !h) return; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { R.setPixelRatio(d); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } };
   const loop = k => { requestAnimationFrame(loop); fit(); if (tw) tw(k); ctl.update(); R.render(scene, cam); }; requestAnimationFrame(loop);
   const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  { const warm = () => { if (v.preload !== 'auto' && v.paused && !v.currentTime) { v.preload = 'auto'; try { v.load(); } catch (e) {} } };   /* Dec 21 (Sandy: "I want to press play and then have it start immediately"): the reel starts buffering as soon as the viewer comes near, not on the click */
+    try { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { warm(); io.disconnect(); } }, { rootMargin: '1200px 0px' }); io.observe(viewer || cv); } catch (e) { warm(); }
+    setTimeout(warm, 6000); }
   const play = () => { if (v.paused) { if (!pv.paused) pv.pause(); mat.map = vt; mat.needsUpdate = true; v.play().catch(() => {}); } else v.pause(); };
   window.__vPlay = () => { v.muted = !!window.__hush; if (v.paused) play(); };   /* r25 (Sandy): the Mirror page's dome portal plays the reel here, with sound */
   document.getElementById('bigPlay').addEventListener('click', play); pp.addEventListener('click', play);

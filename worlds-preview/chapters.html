@@ -6616,8 +6616,10 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 (() => { const m = location.search.match(/[?&]ch=([0-9]{1,2})/); if (!m) return; const n = +m[1]; if (n < 1 || n > 14) return;
   let stop = false, shown = false; ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(ev => addEventListener(ev, () => { stop = true; }, { once: true, passive: true }));
   const el = () => document.getElementById('wsong-' + n);
+  /* Sandy Dec 22: the chapter appears complete: its pictures decoded and every video showing a frame (at most ~1.5 s extra) */
+  let late = 0; const ready = e => [...e.querySelectorAll('img')].every(i => { const r = i.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight || !r.width || (i.complete && i.naturalWidth); }) && [...e.querySelectorAll('video')].every(v => { const r = v.getBoundingClientRect(); return !r.width || r.bottom < 0 || r.top > innerHeight || v.readyState >= 2; }) && [...e.querySelectorAll('canvas.wkal')].every(c => c._t !== undefined);
   let ok = 0; const iv = setInterval(() => { const e = el(); if (!e || !e.getBoundingClientRect().height) return; if (!stop) e.scrollIntoView({ block: 'start', behavior: 'instant' }); const t = e.getBoundingClientRect().top;
-    ok = Math.abs(t - 130) < 4 && document.readyState !== 'loading' ? ok + 1 : 0; if (ok >= 6 && !shown) { shown = true; document.documentElement.classList.add('story-go'); } if (shown && ok >= 20) clearInterval(iv); }, 80);
+    ok = Math.abs(t - 130) < 4 && document.readyState !== 'loading' ? ok + 1 : 0; if (ok >= 4 && !shown && (ready(e) || ++late > 10)) { shown = true; document.documentElement.classList.add('story-go'); } if (shown && ok >= 20) clearInterval(iv); }, 80);
   [700, 1300, 2200].forEach(t => setTimeout(() => { const e = el(); if (!stop && e && Math.abs(e.getBoundingClientRect().top - 130) > 30) e.scrollIntoView({ block: 'start', behavior: 'instant' }); }, t)); })();
 setInterval(() => { if (document.querySelector('#section-view .wsong')) { const mu = document.getElementById('music'); if (mu && !mu.paused) mu.pause(); } }, 1000);
 </script><script type="module">
