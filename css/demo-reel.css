@@ -1,0 +1,213 @@
+/* The Demo Reel element. --dw = the width it sits in, --dh = the window height (inside the Mirror page: tall, so nothing shrinks). */
+/* the browser never holds the page's place by a piece inside the reel (its slides and domes move), so the page doesn't nudge itself while you scroll past */
+:host { overflow-anchor: none; }
+:host { display: block; --dw: 100vw; --dh: 100vh; }
+:host(.embed) { --dh: 3000px; }
+.root { all: initial; display: block; position: relative; font: 400 16px/normal var(--mono); color: var(--fg); -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; }
+/* Dec 19 (Sandy): The Mirror demo reel on its own page, opened from the dome under 14 Chapters on the Mirror page.
+   r2 (Sandy): proportions match the 14 Chapters page: the same small kicker + title, the same slide (film-strip sprockets, a rounded 16:9 panel).
+   Inside each slide the viewer is a screen with space around it. Slide 1: the dome viewer, its words beside it. Slide 2: the phone, its words above it. Nothing turns by itself. */
+:host { --fg: #f2f4f7; --muted: rgba(242,244,247,.6); --line: rgba(242,244,247,.22); --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+* { box-sizing: border-box; }
+section { position: relative; z-index: 1; min-height: var(--dh); display: grid; place-items: center; padding: 64px 24px 40px; }
+/* the slide is as big as fits the window, 16:9, like the 14 Chapters slides */
+.slide { --w: min(1232px, calc(var(--dw) - 48px));   /* r3: frame as wide as the 14 Chapters frame (1232) */ width: var(--w); display: grid; justify-items: center; }
+/* the header, exactly like the 14 Chapters page: small kicker, title in spaced capitals */
+.head { display: grid; justify-items: center; gap: 12px; text-align: center; margin-bottom: 60px; }   /* r3: 60 px from the title to the frame, as on the 14 Chapters page; no kicker there either */
+#partner { text-align: center; } :host(.page) #partner { display: none; }
+:host(.embed.flow) #partner { padding: 0 24px; } :host(.embed.flow) #partner .head { margin-bottom: 36px; }
+.pt-say { margin: 0 0 30px; font: 400 13px/1.6 var(--mono); letter-spacing: .08em; color: var(--muted); }
+.pt-pill { display: inline-block; font: 400 11px/1 var(--mono); letter-spacing: .3em; padding: 11px 18px 11px 21px; text-transform: uppercase; color: var(--fg); text-decoration: none; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; transition: border-color .3s, background .3s; }
+.pt-pill:hover { border-color: #fff; background: rgba(255,255,255,.06); }
+.kick { font: 400 10px/1 var(--mono); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
+h1, h2 { margin: 0; font: 400 calc(clamp(18px, calc(var(--dw) * 0.022), 28px) * .8)/1.3 var(--mono); letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; color: var(--fg); }
+.fs { width: 100%; display: grid; }
+.sprockets { height: 12px; background: repeating-linear-gradient(90deg, var(--line) 0 16px, transparent 16px 30px); -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); opacity: .7; }
+.row { padding: 14px 0 12px; }   /* the panel runs the full frame width, as on 14 Chapters */
+.panel { position: relative; width: 100%; aspect-ratio: 16 / 9; padding: clamp(20px, calc(var(--dw) * 0.026), 40px); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; background: rgba(6,7,10,.78); overflow: hidden; }
+/* slide 1: the screen (dome viewer) and its words beside it */
+.viewer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .5fr); gap: clamp(24px, calc(var(--dw) * 0.03), 48px); align-items: center; }
+.screen { position: relative; height: 100%; min-height: 0; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 14px 40px rgba(0,0,0,.6); cursor: grab; touch-action: none; }
+.screen:active { cursor: grabbing; }
+.screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.big { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; translate: -50% -50%; border: 0; padding: 0; background: none; cursor: pointer; transition: opacity .5s, scale .4s; z-index: 2; }
+.big svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }
+.big:hover { scale: 1.06; }
+.viewer.on .big { opacity: 0; pointer-events: none; }
+.side { display: grid; align-content: center; gap: clamp(14px, calc(var(--dh) * 0.022), 22px); min-width: 0; }
+.side h3 { margin: 0; font: 400 12px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--fg); }
+.side ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+.side li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 6px; font: 400 12.5px/1.55 var(--mono); color: var(--muted); }
+.side li::before { content: counter(s, decimal-leading-zero); color: var(--fg); }
+.ctl { display: flex; flex-wrap: wrap; gap: 8px; }
+.ctl button { font: 400 10.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--fg); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 9px 13px; cursor: pointer; }
+.ctl button:hover, .ctl button[aria-pressed="true"] { background: rgba(255,255,255,.16); }
+.bar { height: 14px; display: grid; align-items: center; cursor: pointer; touch-action: none; }
+.bar i { display: block; height: 2px; background: rgba(255,255,255,.16); position: relative; }
+.bar b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(242,244,247,.85); }
+.time { font: 400 11px/1 var(--mono); color: var(--muted); letter-spacing: .08em; }
+.rule { height: 1px; background: rgba(255,255,255,.1); }
+.credit { margin: 0; font: 400 12px/1.6 var(--mono); color: var(--muted); }
+.credit strong { color: var(--fg); font-weight: 400; }
+/* Spotify: opens the track in Spotify (the app if it's installed), so the artist gets the listen */
+.sp { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+.sp .pill { display: inline-flex; align-items: center; gap: 10px; background: #282828; border-radius: 12px; padding: 6px 14px 6px 6px; transition: background .3s; }
+.sp:hover .pill { background: #333; }
+.sp .cv { width: 40px; height: 40px; border-radius: 6px; background: #111; object-fit: cover; display: block; }
+.sp .tx { display: grid; gap: 2px; text-align: left; font-family: 'Figtree', system-ui, sans-serif; }
+.sp .tx b { font-size: 14px; font-weight: 700; }
+.sp .tx small { font-size: 12px; color: #b3b3b3; }
+.sp svg { width: 40px; height: 40px; display: block; flex: none; }
+/* slide 2: the words above, the phone under them */
+.phone-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(14px, calc(var(--dh) * 0.022), 24px); justify-items: center; }
+.cap { margin: 0; text-align: center; font: 400 13px/1.7 var(--mono); color: var(--muted); }
+.cap strong { color: var(--fg); font-weight: 400; }
+.phone { position: relative; width: 84%; height: auto; max-height: 100%; align-self: center; aspect-ratio: 2336 / 1080; border-radius: 6% / 13%; background: #0b0b0d; padding: 1.4% 3.2%; box-shadow: 0 0 0 1.5px #2b2c31, 0 0 0 3px #111, 0 24px 60px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.06); }
+.phone::before { content: ""; position: absolute; left: 1.15%; top: 50%; width: .9%; aspect-ratio: 1; border-radius: 50%; translate: 0 -50%; background: radial-gradient(circle at 40% 40%, #2a3040, #07080b 70%); }   /* the camera hole */
+.phone::after { content: ""; position: absolute; right: -0.45%; top: 26%; width: .45%; height: 14%; border-radius: 0 3px 3px 0; background: #1d1e22; }   /* a side button */
+.phone .scr { position: relative; width: 100%; height: 100%; border-radius: 2.2% / 4.8%; overflow: hidden; background: #000; cursor: pointer; }
+.phone video { width: 100%; height: 100%; display: block; object-fit: cover; }
+.phone.on .big { opacity: 0; pointer-events: none; }
+.in { opacity: 0; scale: .94; transition: opacity 1.4s ease, scale 1.6s cubic-bezier(.2,.7,.2,1); }
+.in.ms-in { opacity: 1; scale: 1; }   /* each slide expands in slowly as it comes into view */
+@media (max-width: 860px) {
+  .slide { --w: calc(var(--dw) - 24px); }
+  .panel { aspect-ratio: auto; padding: 14px; }
+  .viewer { grid-template-columns: 1fr; }
+  .screen { aspect-ratio: 1; height: auto; }
+  .phone { height: auto; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .in { opacity: 1; scale: 1; transition: none; } }
+/* r4 (Sandy, Dec 19): the same SEENIK header as the 14 Chapters page, so the title sits at the same height (227 px) */
+#reel { padding-top: 227px; align-items: start; }   /* the title at 227 px, as on the 14 Chapters page */
+#phone { padding-top: 227px; align-items: start; }
+@media (max-width: 860px) { #reel, #phone { padding-top: 150px; } }
+
+/* Dec 19 r6 (Sandy): the explainer comes first, built from her Demo Reel Explainer deck (her images, simpler words), in the order each thing appears in the reel, plus the new Low Ceiling (sun) slide.
+   Two versions to compare: ?ex=slides (default, a slideshow) and ?ex=panel (one panel). */
+#about { padding-top: 227px; align-items: start; }
+#reel { padding-top: 110px; }
+#phone { padding-top: 70px; }
+.exk { font: 400 11px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: #f2b35b; }
+.ex-t { margin: 0; font: 500 clamp(24px, calc(var(--dw) * 0.025), 38px)/1.15 'Ubuntu', system-ui, sans-serif; color: var(--fg); }
+.ex-p { margin: 0; font: 400 clamp(12.5px, calc(var(--dw) * 0.0102), 15px)/1.7 var(--mono); color: var(--muted); }
+.ex-p strong { color: var(--fg); font-weight: 400; }
+.ex-by { font: 400 11px/1.4 var(--mono); letter-spacing: .14em; color: rgba(242,244,247,.45); }
+/* slideshow */
+.exs { padding: 0; }
+.exs .st { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: clamp(24px, calc(var(--dw) * 0.03), 56px); align-items: center; padding: clamp(36px, calc(var(--dw) * 0.042), 64px) clamp(56px, calc(var(--dw) * 0.06), 92px); opacity: 0; visibility: hidden; transition: none; }
+.exs .st.on { opacity: 1; visibility: visible; transition: none;   /* r10 (Sandy): no transitions between slides */ }
+
+.exs .st { align-items: start; }   /* r12 (Sandy): the words sit in exactly the same place on every slide, nothing bounces */
+.exs .st .im { align-self: center; }
+.wsnd-sec { display: grid; place-items: center; width: 100%; margin: clamp(-34px, calc(var(--dw) * -0.024), -12px) 0 clamp(14px, calc(var(--dw) * 0.02), 30px); }   /* r14 (Sandy): the 14 Chapters "click here for sound" snowflake, same sizes and spacing, until its own icon comes */
+.wleaf3 { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(0.15 * clamp(24px, calc(var(--dw) * 0.033), 56px)); margin: 0; width: 100%; position: relative; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer; }
+.wsnd-t { font: 400 clamp(24px, calc(var(--dw) * 0.033), 56px)/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .041em; text-transform: uppercase; color: #f4f6fb; text-shadow: 0 0 22px rgba(205,222,255,.28), 0 2px 14px rgba(0,0,0,.7); transition: opacity 1.2s; }
+.wleaf3.on .wsnd-t { opacity: .35; }
+.wsnd-l { text-align: right; justify-self: end; } .wsnd-r { text-align: left; justify-self: start; }
+.wleaf3-c { position: relative; display: block; width: calc(0.94 * clamp(118px, calc(var(--dw) * 0.115), 200px)); aspect-ratio: 1; }
+@keyframes wsnowFloat { 0%, 100% { translate: 0 -4px; } 50% { translate: 0 4px; } }
+@media (max-width: 760px) { .wleaf3 { gap: calc(0.15 * calc(var(--dw) * 0.056)); } .wsnd-t { font-size: calc(var(--dw) * 0.056); } .wleaf3-c { width: calc(var(--dw) * 0.22); } }
+
+.exs .exftk { display: none; position: absolute; width: 1.5px; height: 10px; translate: -50% 0; background: rgba(223,232,255,.8); z-index: 2; pointer-events: none; }   /* the frame's tick, as on the dome viewer */
+.exs .st .tx { align-self: start; margin-top: var(--ex-top, 190px); }
+.exs .ex-t { white-space: nowrap; font-size: var(--ex-ts, clamp(24px, calc(var(--dw) * 0.025), 38px)); }   /* every headline on one line, all the same size */
+.exs .tx { display: grid; gap: clamp(12px, calc(var(--dh) * 0.018), 20px); align-content: center; }
+.exs .im { height: 100%; min-height: 0; display: grid; place-items: center; }
+.exs .im img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 10px; }
+.exs .im img.round { border-radius: 50%; }
+.exs .arw { position: absolute; top: 50%; translate: 0 -50%; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.35); color: var(--fg); cursor: pointer; display: grid; place-items: center; }
+.exs .arw:hover { background: rgba(255,255,255,.12); }
+.exs .arw::before { content: ""; width: 9px; height: 9px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
+.exs .prev { left: 14px; } .exs .prev::before { rotate: 45deg; margin-left: 4px; }
+.exs .next { right: 14px; } .exs .next::before { rotate: -135deg; margin-right: 4px; }
+.exs .dots { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 3; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.exs .dots button { width: 7px; height: 7px; padding: 0; border-radius: 50%; border: 0; background: rgba(255,255,255,.28); cursor: pointer; }
+.exs .dots button.on { background: #fff; box-shadow: 0 0 8px rgba(200,225,255,.8); }
+.exs .expp { position: absolute; left: 20px; bottom: 12px; z-index: 3; width: 30px; height: 30px; padding: 0; border: 1px solid rgba(242,244,247,.22); border-radius: 50%; cursor: pointer; background: rgba(0,0,0,.35) no-repeat 50% 50% / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f2f4f7'%3E%3Cpath d='M7 4l13 8-13 8z'/%3E%3C/svg%3E"); }
+.exs .expp.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f2f4f7'%3E%3Crect x='6' y='4' width='4' height='16'/%3E%3Crect x='14' y='4' width='4' height='16'/%3E%3C/svg%3E"); }   /* r17 (Sandy): pause / play in the panel corner */
+.exs .expp:hover { border-color: #f2f4f7; }
+.exs .dots span { margin-left: 10px; font: 400 10.5px/1 var(--mono); letter-spacing: .16em; color: var(--muted); }
+
+.exs .im { position: relative; }
+.exs .im img { mix-blend-mode: screen; }   /* the black round each dome drops out */
+#gl::after { content: none; position: absolute; left: 50%; bottom: 0; width: 1.5px; height: 10px; translate: -50% 0; background: rgba(223,232,255,.8); pointer-events: none; z-index: 2; }   /* r8 (Sandy): the frame's tick, bottom centre: the rim tick lines up with it at Reset */
+.exs.has3 .im img { visibility: hidden; }
+.exs .dome3 { position: absolute; z-index: 2; pointer-events: none; }
+.exs .im.cyc img { position: absolute; inset: 0; margin: auto; opacity: 0; transition: opacity 1.2s ease; }
+.exs .im.cyc img.on { opacity: 1; }
+/* one panel */
+.exp { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: clamp(24px, calc(var(--dw) * 0.03), 48px); align-items: center; }
+.exp .tx { display: grid; gap: clamp(12px, calc(var(--dh) * 0.018), 18px); align-content: center; }
+.exp .gr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, calc(var(--dw) * 0.012), 18px); align-content: center; }
+.exp .tile { display: grid; gap: 7px; align-content: start; }
+.exp .tile img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); display: block; background: #000; }
+.exp .tile b { font: 500 13px/1.2 'Ubuntu', system-ui, sans-serif; color: var(--fg); }
+.exp .tile b i { font: 400 10px/1 var(--mono); font-style: normal; color: #f2b35b; letter-spacing: .14em; margin-right: 6px; }
+.exp .tile small { font: 400 10.5px/1.45 var(--mono); color: var(--muted); }
+.exp .tile.sun img { object-fit: cover; object-position: 96% 50%; }
+@media (max-width: 860px) { #about { padding-top: 150px; } .exs { aspect-ratio: auto; min-height: 640px; } .exs .st { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding: 28px 22px 56px; } .exp { grid-template-columns: 1fr; } .exp .gr { grid-template-columns: repeat(2, 1fr); } }
+
+/* Dec 20 (Sandy): ?wide=1 preview: a wider, shorter explainer panel so the page below shows; the words use the space that sat empty above them */
+:host(.wide) .slide { --w: min(1352px, calc(calc(var(--dw) * 0.96) - 48px)); }   /* r21 (Sandy): same size as 14 Chapters option B (Ocean): 1352 x 498 at 1512 */
+:host(.wide) .panel.exs { aspect-ratio: 1352 / 498; }
+:host(.wide) .exs .st { grid-template-columns: var(--ex-txw, 452px) var(--ex-imw, 450px); justify-content: center; translate: var(--ex-dx, 0px) 0; }   /* r21 (Sandy): words + dome centred as one group, equal space left and right */
+:host(.wide) .exs .st { padding-top: clamp(26px, calc(var(--dw) * 0.026), 44px); padding-bottom: clamp(30px, calc(var(--dw) * 0.03), 50px); }
+/* r22 Dec 20 (Sandy): this page also lives INSIDE the Mirror page (?embed=1): no header, back link, stars, sound button, or Flower of Life with its words; each section is one window tall (the Mirror page passes its window height in --wh and its menu bar in --T) */
+:host(.embed) section, :host(.embed) #about { min-height: calc(var(--wh, var(--dh)) - var(--T, 0px)); padding: 40px 24px; align-items: center; }
+/* Dec 21 (Sandy): the Flyovers picture, growing out of the dome circle to fill the panel */
+.flw { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; z-index: 1; pointer-events: none; visibility: hidden; }
+.flw img, .flw video { position: absolute; max-width: none; }
+.flw i { position: absolute; background: rgba(38,40,44,.5); }   /* the grey see-through shade behind the words */
+.exs .st.flyon { z-index: 2; }
+.exs.flyopen .dots { left: 50%; right: auto; translate: -50% 0; padding: 7px 14px; border-radius: 14px; background: rgba(30,32,36,.68); }   /* the dots and 8 / 8 stay readable over the mountains */
+.exs.flyopen .arw { background: rgba(38,40,44,.6); }
+.exs .exbig { z-index: 4; }
+.exs.run .exbig { opacity: 0; pointer-events: none; }
+/* r24 Dec 20 (Sandy): inside the Mirror page the viewer's own small title goes (the title sits above the strip); the two instructions are big, with a hand and a magnifier, and both are buttons: the hand tilts the dome, the magnifier zooms in */
+.vtips { display: none; }
+:host(.embed) .side h3, :host(.embed) .side ol { display: none; }
+:host(.embed) .vtips { display: grid; gap: 12px; }
+:host(.embed) #reel .slide { --w: min(1352px, calc(calc(var(--dw) * 0.96) - 48px)); }
+:host(.embed) .panel.viewer { aspect-ratio: 1352 / 540; grid-template-columns: auto minmax(0, 400px); grid-template-rows: minmax(0, 1fr); justify-content: center; gap: clamp(40px, calc(var(--dw) * 0.05), 80px); }   /* r24d (Sandy): the viewer panel about the explainer's size (a touch taller), the dome screen and the instructions balanced, centred as one group */
+:host(.embed) .viewer .screen { height: 100%; width: auto; aspect-ratio: 1.12; }   /* r24b (Sandy): the dome viewer a little bigger: as wide as the explainer panel */
+:host(.embed.flow) section, :host(.embed.flow) #about { min-height: 0; padding: 0 24px 80px; align-items: start; }   /* r25 (Sandy, Dec 20): one spacing rule: 80 px from a strip to the next title line */
+:host(.embed.flow) #about { padding-bottom: 0; } :host(.embed.flow) #reel, :host(.embed.flow) #phone { padding-top: 0; }
+:host(.embed.flow) .head { margin: 0 0 80px; padding: 49px 0; position: relative; width: 100%; }   /* title between two faint lines, 48 px each side; 80 px from the lower line to the strip */
+:host(.embed.flow) .head::before, :host(.embed.flow) .head::after { content: ''; position: absolute; left: calc(50% - var(--lw, 1172px) / 2); width: var(--lw, 1172px); height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.85) 30%, rgba(255,255,255,.85) 70%, transparent); box-shadow: 0 0 8px rgba(170,200,255,.6); animation: hl-sweep 6s ease-in-out infinite; }
+:host(.embed.flow) .head::before { top: 0; } :host(.embed.flow) .head::after { bottom: 0; animation-direction: reverse; }
+:host(.embed.flow) #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER title on the Mirror page */   /* shared with the line under DEMO REEL on the Mirror page */
+@keyframes hl-sweep { 0%,100% { opacity: .5; transform: scaleX(.86); } 50% { opacity: 1; transform: scaleX(1.04); } }
+.vtip { all: unset; cursor: pointer; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 14px; font: 400 clamp(15px, calc(var(--dw) * 0.0125), 19px)/1.3 var(--mono); color: var(--fg); padding: 6px 0; }
+.vtip svg { width: 34px; height: 34px; color: #f2f4f7; filter: drop-shadow(0 0 8px rgba(170,200,255,.35)); transition: scale .25s; }
+.vtip:hover svg { scale: 1.12; }
+.vtip:focus-visible { outline: 1px solid rgba(255,255,255,.5); outline-offset: 4px; border-radius: 6px; }
+/* on its own page: "Live at the Planetarium" has the same title between two lines as on the Mirror page, and #phone lands with it just under the header */
+:host(.page) #phone { padding-top: 104px; }
+:host(.page) #phone .head { margin: 0 0 44px; padding: 49px 0; position: relative; width: 100%; }
+:host(.page) #phone .head::before, :host(.page) #phone .head::after { content: ''; position: absolute; left: calc(50% - min(1172px, 100%) / 2); width: min(1172px, 100%); height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.85) 30%, rgba(255,255,255,.85) 70%, transparent); box-shadow: 0 0 8px rgba(170,200,255,.6); animation: hl-sweep 6s ease-in-out infinite; }
+:host(.page) #phone .head::before { top: 0; } :host(.page) #phone .head::after { bottom: 0; animation-direction: reverse; }
+@media (max-width: 860px) { :host(.page) #phone { padding-top: 150px; } }
+
+/* the phone clip's timeline: laid over the bottom of the clip, so nothing on the page moves; same line and time as the Dome Viewer */
+.ptl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 26px 3% 10px; background: linear-gradient(transparent, rgba(0,0,0,.6)); cursor: default; }
+.ptl .bar { height: 24px; }
+.ptl .bar i { background: rgba(255,255,255,.34); }
+.ptl .bar b::after { content: ""; position: absolute; right: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #f2f4f7; opacity: 0; transition: opacity .2s; }
+.ptl:hover .bar b::after, .ptl .bar.held b::after, .ptl .bar:focus-visible b::after { opacity: 1; }
+.bar:focus-visible { outline: 1px solid rgba(255,255,255,.5); outline-offset: 2px; border-radius: 4px; }
+.ptl .time { color: var(--fg); }
+@media (hover: none) { .ptl .bar b::after { opacity: 1; } }
+:host(.embed) .wsnd-sec { display: none !important; }
+/* phone, inside the Mirror page: the same single-column layout as the Demo Reel's own page */
+@media (max-width: 760px) {
+  :host(.embed) .slide, :host(.embed) #reel .slide { --w: calc(var(--dw) - 24px); }
+  :host(.embed.flow) section, :host(.embed.flow) #about { padding-inline: 12px; }
+  :host(.embed) .panel.viewer { aspect-ratio: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; gap: 20px; }
+  :host(.embed) .viewer .screen { width: 100%; height: auto; aspect-ratio: 1; }
+  :host(.embed) .panel.exs { aspect-ratio: auto; min-height: 640px; }
+  :host(.embed) .exs .st { grid-template-columns: minmax(0, 1fr); translate: none; padding: 28px 22px 56px; }
+  :host(.embed.flow) .head { margin-bottom: 40px; padding: 32px 0; }
+}

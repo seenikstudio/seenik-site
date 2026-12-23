@@ -1,570 +1,118 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head><script>if (/[?&]wide=1/.test(location.search)) document.documentElement.classList.add('wide'); if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>html{background:#000}</style>   <!-- dark from the first paint -->
+<!-- PHONE NOTICE: phones get one line of words and nothing else of the site is loaded. To give phones the site again, delete from here to END PHONE NOTICE and run tools/build.py. -->
+<script>
+(function () {
+  /* a phone = a touch screen whose shorter side is 600 px or less, held either way; a narrow window on a computer and an iPad get the site */
+  if (!(Math.min(screen.width, screen.height) <= 600 && matchMedia('(pointer: coarse)').matches)) return;
+  document.write('<plaintext hidden>');   /* everything after this script becomes plain text, so no script, picture or sound of the site is asked for */
+  var stars = '', r = 7; function n() { r = r * 16807 % 2147483647; return r / 2147483647; }
+  for (var i = 0; i < 70; i++) stars += (i ? ',' : '') + (n() * 100).toFixed(1) + 'vw ' + (n() * 100).toFixed(1) + 'vh 0 ' + (n() < .12 ? .5 : 0) + 'px rgba(' + (n() < .15 ? '255,205,150,' : '225,235,255,') + (.15 + n() * .55).toFixed(2) + ')';
+  document.head.innerHTML = '<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>The Mirror · Demo Reel · Seenik</title>'
+    + '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&display=block&text=' + encodeURIComponent('Mobile version coming soon. Best viewed on desktop.') + '">'
+    + '<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}i{position:fixed;left:0;top:0;width:1px;height:1px;border-radius:50%;box-shadow:' + stars + '}'
+    + 'p{position:fixed;inset:0;margin:0;padding:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#eef2ff;font:400 16px/1.9 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.02em;-webkit-text-size-adjust:100%}</style>';
+  document.body.innerHTML = '<i aria-hidden="true"></i><p><span>Mobile version coming soon. </span><span>Best viewed on desktop.</span></p>';
+})();
+</script>
+<!-- END PHONE NOTICE -->
 <meta name="robots" content="noindex">
-<title>The Mirror · Demo Reel · Seenik</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Italiana&family=Ubuntu:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
-<style>
-/* Dec 19 (Sandy): The Mirror demo reel on its own page, opened from the dome under 14 Chapters on the Mirror page.
-   r2 (Sandy): proportions match the 14 Chapters page: the same small kicker + title, the same slide (film-strip sprockets, a rounded 16:9 panel).
-   Inside each slide the viewer is a screen with space around it. Slide 1: the dome viewer, its words beside it. Slide 2: the phone, its words above it. Nothing turns by itself. */
-:root { --fg: #f2f4f7; --muted: rgba(242,244,247,.6); --line: rgba(242,244,247,.22); --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-html, body { margin: 0; background: #000; color: var(--fg); }
-body { font-family: var(--mono); overflow-x: hidden; opacity: 0; animation: dIn 1.2s ease .1s forwards; }
-@keyframes dIn { to { opacity: 1; } }
-#stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
-.back { position: fixed; top: 22px; left: 26px; z-index: 5; font: 400 11px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); text-decoration: none; }
-.back:hover { color: var(--fg); }
-section { position: relative; z-index: 1; min-height: 100vh; display: grid; place-items: center; padding: 64px 24px 40px; }
-/* the slide is as big as fits the window, 16:9, like the 14 Chapters slides */
-.slide { --w: min(1232px, calc(100vw - 48px));   /* r3: frame as wide as the 14 Chapters frame (1232) */ width: var(--w); display: grid; justify-items: center; }
-/* the header, exactly like the 14 Chapters page: small kicker, title in spaced capitals */
-.head { display: grid; justify-items: center; gap: 12px; text-align: center; margin-bottom: 60px; }   /* r3: 60 px from the title to the frame, as on the 14 Chapters page; no kicker there either */
-#partner { text-align: center; } html:not(.embed) #partner { display: none; }
-html.embed.flow #partner { padding: 0 24px; } html.embed.flow #partner .head { margin-bottom: 36px; }
-.pt-say { margin: 0 0 30px; font: 400 13px/1.6 var(--mono); letter-spacing: .08em; color: var(--muted); }
-.pt-pill { display: inline-block; font: 400 11px/1 var(--mono); letter-spacing: .3em; padding: 11px 18px 11px 21px; text-transform: uppercase; color: var(--fg); text-decoration: none; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; transition: border-color .3s, background .3s; }
-.pt-pill:hover { border-color: #fff; background: rgba(255,255,255,.06); }
-.kick { font: 400 10px/1 var(--mono); letter-spacing: .32em; text-transform: uppercase; color: var(--muted); }
-h1, h2 { margin: 0; font: 400 calc(clamp(18px, 2.2vw, 28px) * .8)/1.3 var(--mono); letter-spacing: .34em; padding-left: .34em; text-transform: uppercase; color: var(--fg); }
-.fs { width: 100%; display: grid; }
-.sprockets { height: 12px; background: repeating-linear-gradient(90deg, var(--line) 0 16px, transparent 16px 30px); -webkit-mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); opacity: .7; }
-.row { padding: 14px 0 12px; }   /* the panel runs the full frame width, as on 14 Chapters */
-.panel { position: relative; width: 100%; aspect-ratio: 16 / 9; padding: clamp(20px, 2.6vw, 40px); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; background: rgba(6,7,10,.78); overflow: hidden; }
-/* slide 1: the screen (dome viewer) and its words beside it */
-.viewer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .5fr); gap: clamp(24px, 3vw, 48px); align-items: center; }
-.screen { position: relative; height: 100%; min-height: 0; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 14px 40px rgba(0,0,0,.6); cursor: grab; touch-action: none; }
-.screen:active { cursor: grabbing; }
-.screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.big { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; translate: -50% -50%; border: 0; padding: 0; background: none; cursor: pointer; transition: opacity .5s, scale .4s; z-index: 2; }
-.big svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }
-.big:hover { scale: 1.06; }
-.viewer.on .big { opacity: 0; pointer-events: none; }
-.side { display: grid; align-content: center; gap: clamp(14px, 2.2vh, 22px); min-width: 0; }
-.side h3 { margin: 0; font: 400 12px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--fg); }
-.side ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
-.side li { counter-increment: s; display: grid; grid-template-columns: 24px 1fr; gap: 6px; font: 400 12.5px/1.55 var(--mono); color: var(--muted); }
-.side li::before { content: counter(s, decimal-leading-zero); color: var(--fg); }
-.ctl { display: flex; flex-wrap: wrap; gap: 8px; }
-.ctl button { font: 400 10.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--fg); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 9px 13px; cursor: pointer; }
-.ctl button:hover, .ctl button[aria-pressed="true"] { background: rgba(255,255,255,.16); }
-.bar { height: 14px; display: grid; align-items: center; cursor: pointer; }
-.bar i { display: block; height: 2px; background: rgba(255,255,255,.16); position: relative; }
-.bar b { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(242,244,247,.85); }
-.time { font: 400 11px/1 var(--mono); color: var(--muted); letter-spacing: .08em; }
-.rule { height: 1px; background: rgba(255,255,255,.1); }
-.credit { margin: 0; font: 400 12px/1.6 var(--mono); color: var(--muted); }
-.credit strong { color: var(--fg); font-weight: 400; }
-/* Spotify: opens the track in Spotify (the app if it's installed), so the artist gets the listen */
-.sp { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
-.sp .pill { display: inline-flex; align-items: center; gap: 10px; background: #282828; border-radius: 12px; padding: 6px 14px 6px 6px; transition: background .3s; }
-.sp:hover .pill { background: #333; }
-.sp .cv { width: 40px; height: 40px; border-radius: 6px; background: #111; object-fit: cover; display: block; }
-.sp .tx { display: grid; gap: 2px; text-align: left; font-family: 'Figtree', system-ui, sans-serif; }
-.sp .tx b { font-size: 14px; font-weight: 700; }
-.sp .tx small { font-size: 12px; color: #b3b3b3; }
-.sp svg { width: 40px; height: 40px; display: block; flex: none; }
-.down { all: unset; cursor: pointer; margin-top: 18px; font: 400 10px/1 var(--mono); letter-spacing: .32em; padding-left: .32em; text-transform: uppercase; color: var(--muted); display: grid; justify-items: center; gap: 8px; }
-.down::after { content: ""; width: 9px; height: 9px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; rotate: 45deg; }
-/* slide 2: the words above, the phone under them */
-.phone-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(14px, 2.2vh, 24px); justify-items: center; }
-.cap { margin: 0; text-align: center; font: 400 13px/1.7 var(--mono); color: var(--muted); }
-.cap strong { color: var(--fg); font-weight: 400; }
-.phone { position: relative; width: 84%; height: auto; max-height: 100%; align-self: center; aspect-ratio: 2336 / 1080; border-radius: 6% / 13%; background: #0b0b0d; padding: 1.4% 3.2%; box-shadow: 0 0 0 1.5px #2b2c31, 0 0 0 3px #111, 0 24px 60px rgba(0,0,0,.8), inset 0 0 0 1px rgba(255,255,255,.06); }
-.phone::before { content: ""; position: absolute; left: 1.15%; top: 50%; width: .9%; aspect-ratio: 1; border-radius: 50%; translate: 0 -50%; background: radial-gradient(circle at 40% 40%, #2a3040, #07080b 70%); }   /* the camera hole */
-.phone::after { content: ""; position: absolute; right: -0.45%; top: 26%; width: .45%; height: 14%; border-radius: 0 3px 3px 0; background: #1d1e22; }   /* a side button */
-.phone .scr { position: relative; width: 100%; height: 100%; border-radius: 2.2% / 4.8%; overflow: hidden; background: #000; cursor: pointer; }
-.phone video { width: 100%; height: 100%; display: block; object-fit: cover; }
-.phone.on .big { opacity: 0; pointer-events: none; }
-.in { opacity: 0; scale: .94; transition: opacity 1.4s ease, scale 1.6s cubic-bezier(.2,.7,.2,1); }
-.in.ms-in { opacity: 1; scale: 1; }   /* each slide expands in slowly as it comes into view */
-@media (max-width: 860px) {
-  .back { top: 14px; left: 14px; }
-  .slide { --w: calc(100vw - 24px); }
-  .panel { aspect-ratio: auto; padding: 14px; }
-  .viewer { grid-template-columns: 1fr; }
-  .screen { aspect-ratio: 1; height: auto; }
-  .phone { height: auto; width: 100%; }
-}
-@media (prefers-reduced-motion: reduce) { body { animation: none; opacity: 1; } .in { opacity: 1; scale: 1; transition: none; } }
-/* r4 (Sandy, Dec 19): the same SEENIK header as the 14 Chapters page, so the title sits at the same height (227 px) */
-.chrome { position: fixed; left: 0; right: 0; top: 0; z-index: 6; padding: 20px 24px 0; pointer-events: none; }
-.chrome .top { position: relative; display: flex; justify-content: space-between; align-items: flex-start; }
-.mark { display: inline-grid; gap: 10px; justify-items: start; pointer-events: auto; text-decoration: none; color: var(--fg); }
-.mark b { font: 400 clamp(30px, 4.2vw, 48px)/1 "Italiana", "Didot", Georgia, serif; letter-spacing: .3em; text-transform: uppercase; -webkit-text-stroke: 1.1px currentColor; paint-order: stroke fill; }
-.mark span { font: 400 clamp(12px, 1.3vw, 15px)/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; white-space: nowrap; }
-.site-nav { position: absolute; left: 50%; top: 26px; transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(620px, 46vw); pointer-events: auto; }
-.site-nav a { display: block; text-align: center; white-space: nowrap; font: 400 clamp(13px, 1.05vw, 18px)/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; padding: 14px 0; color: rgba(242,244,247,.52); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.12); transition: color .5s; }
-.site-nav a:hover { color: var(--fg); }
-.site-nav a[aria-current="page"] { color: #fff; text-shadow: 0 0 12px rgba(200,225,255,.55); }
-.site-nav::after { content: ""; position: absolute; left: calc(100% / 3); bottom: 0; width: calc(100% / 3); height: 2px; background: linear-gradient(90deg, transparent, rgba(220,235,255,.95) 30%, #fff 50%, rgba(220,235,255,.95) 70%, transparent); box-shadow: 0 0 10px 1px rgba(170,205,255,.7); }   /* the line of light under The Mirror */
-.top-contact { margin-top: 24px; pointer-events: auto; font: 400 11px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--fg); text-decoration: none; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 10px 16px; transition: border-color .3s; }
-.top-contact:hover { border-color: var(--fg); }
-#reel { padding-top: 227px; align-items: start; }   /* the title at 227 px, as on the 14 Chapters page */
-#phone { padding-top: 227px; align-items: start; }
-.back { display: none; }
-@media (max-width: 860px) { .chrome { padding: 14px 16px 0; } .site-nav { top: 72px; width: calc(100vw - 32px); } .site-nav a { font-size: 11px; letter-spacing: .12em; padding: 12px 0; } #reel, #phone { padding-top: 150px; } }
-
-/* Dec 19 r6 (Sandy): the explainer comes first, built from her Demo Reel Explainer deck (her images, simpler words), in the order each thing appears in the reel, plus the new Low Ceiling (sun) slide.
-   Two versions to compare: ?ex=slides (default, a slideshow) and ?ex=panel (one panel). */
-#about { padding-top: 227px; align-items: start; }
-#reel { padding-top: 110px; }
-#phone { padding-top: 70px; }
-.exk { font: 400 11px/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: #f2b35b; }
-.ex-t { margin: 0; font: 500 clamp(24px, 2.5vw, 38px)/1.15 'Ubuntu', system-ui, sans-serif; color: var(--fg); }
-.ex-p { margin: 0; font: 400 clamp(12.5px, 1.02vw, 15px)/1.7 var(--mono); color: var(--muted); }
-.ex-p strong { color: var(--fg); font-weight: 400; }
-.ex-by { font: 400 11px/1.4 var(--mono); letter-spacing: .14em; color: rgba(242,244,247,.45); }
-/* slideshow */
-.exs { padding: 0; }
-.exs .st { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 56px); align-items: center; padding: clamp(36px, 4.2vw, 64px) clamp(56px, 6vw, 92px); opacity: 0; visibility: hidden; transition: none; }
-.exs .st.on { opacity: 1; visibility: visible; transition: none;   /* r10 (Sandy): no transitions between slides */ }
-
-.exs .st { align-items: start; }   /* r12 (Sandy): the words sit in exactly the same place on every slide, nothing bounces */
-.exs .st .im { align-self: center; }
-.wsnd-sec { display: grid; place-items: center; width: 100%; margin: clamp(-34px, -2.4vw, -12px) 0 clamp(14px, 2vw, 30px); }   /* r14 (Sandy): the 14 Chapters "click here for sound" snowflake, same sizes and spacing, until its own icon comes */
-.wleaf3 { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: calc(0.15 * clamp(24px, 3.3vw, 56px)); margin: 0; width: 100%; position: relative; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer; }
-.wsnd-t { font: 400 clamp(24px, 3.3vw, 56px)/1 'Ubuntu', system-ui, sans-serif; letter-spacing: .041em; text-transform: uppercase; color: #f4f6fb; text-shadow: 0 0 22px rgba(205,222,255,.28), 0 2px 14px rgba(0,0,0,.7); transition: opacity 1.2s; }
-.wleaf3.on .wsnd-t { opacity: .35; }
-.wsnd-l { text-align: right; justify-self: end; } .wsnd-r { text-align: left; justify-self: start; }
-.wleaf3-c { position: relative; display: block; width: calc(0.94 * clamp(118px, 11.5vw, 200px)); aspect-ratio: 1; }
-@keyframes wsnowFloat { 0%, 100% { translate: 0 -4px; } 50% { translate: 0 4px; } }
-@media (max-width: 760px) { .wleaf3 { gap: calc(0.15 * 5.6vw); } .wsnd-t { font-size: 5.6vw; } .wleaf3-c { width: 22vw; } }
-
-.exs .exftk { display: none; position: absolute; width: 1.5px; height: 10px; translate: -50% 0; background: rgba(223,232,255,.8); z-index: 2; pointer-events: none; }   /* the frame's tick, as on the dome viewer */
-.exs .st .tx { align-self: start; margin-top: var(--ex-top, 190px); }
-.exs .ex-t { white-space: nowrap; font-size: var(--ex-ts, clamp(24px, 2.5vw, 38px)); }   /* every headline on one line, all the same size */
-.exs .tx { display: grid; gap: clamp(12px, 1.8vh, 20px); align-content: center; }
-.exs .im { height: 100%; min-height: 0; display: grid; place-items: center; }
-.exs .im img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 10px; }
-.exs .im img.round { border-radius: 50%; }
-.exs .arw { position: absolute; top: 50%; translate: 0 -50%; z-index: 3; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.22); background: rgba(0,0,0,.35); color: var(--fg); cursor: pointer; display: grid; place-items: center; }
-.exs .arw:hover { background: rgba(255,255,255,.12); }
-.exs .arw::before { content: ""; width: 9px; height: 9px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
-.exs .prev { left: 14px; } .exs .prev::before { rotate: 45deg; margin-left: 4px; }
-.exs .next { right: 14px; } .exs .next::before { rotate: -135deg; margin-right: 4px; }
-.exs .dots { position: absolute; left: 0; right: 0; bottom: 18px; z-index: 3; display: flex; justify-content: center; align-items: center; gap: 10px; }
-.exs .dots button { width: 7px; height: 7px; padding: 0; border-radius: 50%; border: 0; background: rgba(255,255,255,.28); cursor: pointer; }
-.exs .dots button.on { background: #fff; box-shadow: 0 0 8px rgba(200,225,255,.8); }
-#snd { position: fixed; top: 16px; right: 22px; z-index: 20; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: rgba(0,0,0,.55); color: var(--fg); display: grid; place-items: center; cursor: pointer; padding: 0; }   /* r17 (Sandy): the site's sound button, top right of the header on every page (same as 14 Chapters) */
-#snd:hover { border-color: var(--fg); } #snd svg { width: 22px; height: 22px; }
-.exs .expp { position: absolute; left: 20px; bottom: 12px; z-index: 3; width: 30px; height: 30px; padding: 0; border: 1px solid rgba(242,244,247,.22); border-radius: 50%; cursor: pointer; background: rgba(0,0,0,.35) no-repeat 50% 50% / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f2f4f7'%3E%3Cpath d='M7 4l13 8-13 8z'/%3E%3C/svg%3E"); }
-.exs .expp.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f2f4f7'%3E%3Crect x='6' y='4' width='4' height='16'/%3E%3Crect x='14' y='4' width='4' height='16'/%3E%3C/svg%3E"); }   /* r17 (Sandy): pause / play in the panel corner */
-.exs .expp:hover { border-color: #f2f4f7; }
-.exs .dots span { margin-left: 10px; font: 400 10.5px/1 var(--mono); letter-spacing: .16em; color: var(--muted); }
-
-.exs .im { position: relative; }
-.exs .im img { mix-blend-mode: screen; }   /* the black round each dome drops out */
-#gl::after { content: none; position: absolute; left: 50%; bottom: 0; width: 1.5px; height: 10px; translate: -50% 0; background: rgba(223,232,255,.8); pointer-events: none; z-index: 2; }   /* r8 (Sandy): the frame's tick, bottom centre: the rim tick lines up with it at Reset */
-.exs.has3 .im img { visibility: hidden; }
-.exs .dome3 { position: absolute; z-index: 2; pointer-events: none; }
-.exs .im.cyc img { position: absolute; inset: 0; margin: auto; opacity: 0; transition: opacity 1.2s ease; }
-.exs .im.cyc img.on { opacity: 1; }
-/* one panel */
-.exp { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 48px); align-items: center; }
-.exp .tx { display: grid; gap: clamp(12px, 1.8vh, 18px); align-content: center; }
-.exp .gr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); align-content: center; }
-.exp .tile { display: grid; gap: 7px; align-content: start; }
-.exp .tile img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); display: block; background: #000; }
-.exp .tile b { font: 500 13px/1.2 'Ubuntu', system-ui, sans-serif; color: var(--fg); }
-.exp .tile b i { font: 400 10px/1 var(--mono); font-style: normal; color: #f2b35b; letter-spacing: .14em; margin-right: 6px; }
-.exp .tile small { font: 400 10.5px/1.45 var(--mono); color: var(--muted); }
-.exp .tile.sun img { object-fit: cover; object-position: 96% 50%; }
-@media (max-width: 860px) { #about { padding-top: 150px; } .exs { aspect-ratio: auto; min-height: 640px; } .exs .st { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); padding: 28px 22px 56px; } .exp { grid-template-columns: 1fr; } .exp .gr { grid-template-columns: repeat(2, 1fr); } }
-
-/* Dec 20 (Sandy): ?wide=1 preview: a wider, shorter explainer panel so the page below shows; the words use the space that sat empty above them */
-html.wide .slide { --w: min(1352px, calc(96vw - 48px)); }   /* r21 (Sandy): same size as 14 Chapters option B (Ocean): 1352 x 498 at 1512 */
-.flw { position: absolute; inset: 0; border-radius: 18px; overflow: hidden; z-index: 1; pointer-events: none; visibility: hidden; }   /* Dec 21 (Sandy): the Flyovers picture grows out of the dome circle to fill the panel; the mountain stays where it is, the image just expands */
-.flw video { position: absolute; max-width: none; }
-.flw i { position: absolute; background: rgba(38,40,44,.5); }   /* the grey see-through shade behind the words: always there, the growing picture reveals it */
-.exs .st.flyon { z-index: 2; }
-.exs.flyopen .dots { left: 50%; right: auto; translate: -50% 0; padding: 7px 14px; border-radius: 14px; background: rgba(30,32,36,.68); }   /* the dots and 8 / 8 stay readable over the mountains */
-.exs.flyopen .arw { background: rgba(38,40,44,.6); }
-html.wide .panel.exs { aspect-ratio: 1352 / 498; }
-html.wide .exs .st { grid-template-columns: var(--ex-txw, 452px) var(--ex-imw, 450px); justify-content: center; translate: var(--ex-dx, 0px) 0; }   /* r21 (Sandy): words + dome centred as one group, equal space left and right */
-html.wide .exs .st { padding-top: clamp(26px, 2.6vw, 44px); padding-bottom: clamp(30px, 3vw, 50px); }
-/* r22 Dec 20 (Sandy): this page also lives INSIDE the Mirror page (?embed=1): no header, back link, stars, sound button, or Flower of Life with its words; each section is one window tall (the Mirror page passes its window height in --wh and its menu bar in --T) */
-html.embed, html.embed body { background: transparent; }
-html.embed body { opacity: 1; animation: none; }
-html.embed #snd, html.embed #stars, html.embed .back, html.embed .chrome, html.embed .wsnd-sec { display: none !important; }
-html.embed section, html.embed #about { min-height: calc(var(--wh, 100vh) - var(--T, 0px)); padding: 40px 24px; align-items: center; }
-html:not(.embed) .emb-only { display: none; }
-.exs .exbig { z-index: 4; }
-.exs.run .exbig { opacity: 0; pointer-events: none; }
-/* r24 Dec 20 (Sandy): inside the Mirror page the viewer's own small title goes (the title sits above the strip); the two instructions are big, with a hand and a magnifier, and both are buttons: the hand tilts the dome, the magnifier zooms in */
-.vtips { display: none; }
-html.embed .side h3, html.embed .side ol { display: none; }
-html.embed .vtips { display: grid; gap: 12px; }
-html.embed #reel .slide { --w: min(1352px, calc(96vw - 48px)); }
-html.embed .panel.viewer { aspect-ratio: 1352 / 540; grid-template-columns: auto minmax(0, 400px); grid-template-rows: minmax(0, 1fr); justify-content: center; gap: clamp(40px, 5vw, 80px); }   /* r24d (Sandy): the viewer panel about the explainer's size (a touch taller), the dome screen and the instructions balanced, centred as one group */
-html.embed .viewer .screen { height: 100%; width: auto; aspect-ratio: 1.12; }   /* r24b (Sandy): the dome viewer a little bigger: as wide as the explainer panel */
-html.embed.flow section, html.embed.flow #about { min-height: 0; padding: 0 24px 80px; align-items: start; }   /* r25 (Sandy, Dec 20): one spacing rule: 80 px from a strip to the next title line */
-html.embed.flow #about { padding-bottom: 0; } html.embed.flow #reel, html.embed.flow #phone { padding-top: 0; }
-html.embed.flow .head { margin: 0 0 80px; padding: 49px 0; position: relative; width: 100%; }   /* title between two faint lines, 48 px each side; 80 px from the lower line to the strip */
-html.embed.flow .head::before, html.embed.flow .head::after { content: ''; position: absolute; left: calc(50% - var(--lw, 1172px) / 2); width: var(--lw, 1172px); height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.85) 30%, rgba(255,255,255,.85) 70%, transparent); box-shadow: 0 0 8px rgba(170,200,255,.6); animation: hl-sweep 6s ease-in-out infinite; }
-html.embed.flow .head::before { top: 0; } html.embed.flow .head::after { bottom: 0; animation-direction: reverse; }
-html.embed.flow #reel .head { display: none; }   /* r13 (Sandy): no DOME VIEWER title on the Mirror page */   /* shared with the line under DEMO REEL on the Mirror page */
-@keyframes hl-sweep { 0%,100% { opacity: .5; transform: scaleX(.86); } 50% { opacity: 1; transform: scaleX(1.04); } }
-.vtip { all: unset; cursor: pointer; display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 14px; font: 400 clamp(15px, 1.25vw, 19px)/1.3 var(--mono); color: var(--fg); padding: 6px 0; }
-.vtip svg { width: 34px; height: 34px; color: #f2f4f7; filter: drop-shadow(0 0 8px rgba(170,200,255,.35)); transition: scale .25s; }
-.vtip:hover svg { scale: 1.12; }
-.vtip:focus-visible { outline: 1px solid rgba(255,255,255,.5); outline-offset: 4px; border-radius: 6px; }
-</style>
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seenik Dome Immersion</title>
+<!-- The site's files are named inside a script, in the order they load. Written as plain tags, a browser reads ahead and downloads them on phones too, before the phone notice can stop it. -->
+<script>
+document.write(
+  '<script src="/js/address.js?v=2f219b1d"><\/script>',
+  '<link rel="preconnect" href="https://fonts.googleapis.com">',
+  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@400&family=Nunito:wght@900&family=Ubuntu:wght@300;400;500&family=Roboto:wght@700&family=Figtree:wght@400;700&display=swap">',
+  '<link rel="stylesheet" href="/css/site.css?v=c6176ffd">',
+  '<link rel="stylesheet" href="/css/chapters.css?v=1ce1d516">',
+  '<link rel="stylesheet" href="/css/mirror.css?v=6508ca9c">');
+</script>
 </head>
 <body>
-<button type="button" id="snd" aria-label="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+<canvas id="space" aria-hidden="true"></canvas>
+<div id="space-grade" aria-hidden="true"></div>
+<div class="bmask" id="bm-top"></div><div class="bmask" id="bm-mid"></div><div class="bmask" id="bm-bot"></div>
+<canvas id="stage" aria-label="A floating geometric shape made of particles that scatters when you move through it"></canvas>
 <canvas id="stars" aria-hidden="true"></canvas>
-<a class="back" href="/mirror-preview/#mirror">‹ The Mirror</a>
-<header class="chrome"><div class="top">
-  <a class="mark" href="/mirror-preview/"><b>Seenik</b><span>Dome Immersion</span></a>
-  <nav class="site-nav" aria-label="Site"><a href="/mirror-preview/#studio">The Studio</a><a href="/mirror-preview/#mirror" aria-current="page">The Mirror</a><a href="/mirror-preview/#artist">The Artist</a></nav>
-  <a class="top-contact" href="/mirror-preview/#contact">Contact</a>
-</div></header>
+<p id="space-credit">Space imagery: ESA/Hubble &amp; ESA/Webb (CC BY 4.0)</p>
 
-<section id="about">
-  <div class="slide">
-    <div class="head"><h1>Demo Reel Explainer</h1></div>
-    <div class="wsnd-sec"><button type="button" class="wleaf3" aria-label="Click here for sound"><span class="wsnd-t wsnd-l">Click here</span><span class="wleaf3-c"></span><span class="wsnd-t wsnd-r">for sound</span></button></div>
-    <div class="fs in">
-      <div class="sprockets" aria-hidden="true"></div>
-      <div class="row"><div class="panel" id="ex"></div></div>
-      <div class="sprockets" aria-hidden="true"></div>
+<div class="chrome">
+  <div class="top">
+    <div class="mark">
+      <h1>Seenik</h1>
+      <span>Dome Immersion</span>
     </div>
+    <nav class="site-nav" aria-label="Site"><button type="button" data-go="studio">The Studio</button><button type="button" data-go="mirror">The Mirror</button><button type="button" data-go="artist">The Artist</button></nav>
+    <div class="top-actions"><button id="restart" type="button">Restart</button><button id="top-contact" type="button">Contact</button><button id="skip-intro" type="button" hidden>Skip intro</button><button id="replay-intro" type="button" hidden>Replay intro</button><button id="sound" type="button" aria-pressed="false" hidden><i></i><span>Sound off</span></button></div>
   </div>
-</section>
-
-<section id="partner">   <!-- Dec 21 (Sandy): under the Demo Reel Explainer, above the galaxy; same title between two lines; a small Contact pill -->
-  <div class="slide">
-    <div class="head"><h1>Partner with The Mirror</h1></div>
-    <p class="pt-say">Investment and sponsorship opportunities available.</p>
-    <div class="pt-go"><a class="pt-pill" href="/mirror-preview/#contact" target="_top">Contact</a></div>
-  </div>
-</section>
-
-<section id="reel">
-  <div class="slide">
-    <div class="head"><h2>Dome Viewer</h2></div>
-    <div class="fs in">
-      <div class="sprockets" aria-hidden="true"></div>
-      <div class="row">
-        <div class="panel viewer" id="viewer">
-          <div class="screen" id="gl">
-            <canvas id="glc" aria-label="Dome viewer: drag to tilt and look around"></canvas>
-            <button type="button" class="big" id="bigPlay" aria-label="Play the demo reel"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="pg" cx="36%" cy="28%" r="80%"><stop offset="0" stop-color="#ff8a80"/><stop offset=".42" stop-color="#e5262c"/><stop offset="1" stop-color="#6e0a0e"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#pg)"/><path d="M25.5 19v26l21-13z" fill="#fff"/></svg></button>
-          </div>
-          <div class="side">
-            <h3>Dome viewer</h3>
-            <ol>
-              <li>Drag to tilt the dome.</li>
-              <li>Zoom in and out.</li>
-            </ol>
-            <div class="vtips"><button type="button" class="vtip" id="vtilt" aria-label="Tilt the dome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6.5 6.5 0 0 1-5.3-2.7L3.5 15.6a1.6 1.6 0 0 1 2.4-2.1L8 15.5"/></svg><span>Drag to tilt the dome.</span></button><button type="button" class="vtip" id="vzoom" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M10.5 7.5v6M7.5 10.5h6"/></svg><span>Zoom in and out.</span></button></div>
-            <div class="ctl">
-              <button type="button" id="pp">Play</button>
-              <button type="button" id="inside" aria-pressed="false">Inside the dome</button>
-              <button type="button" id="master">Reset</button>
-            </div>
-            <div><div class="bar" id="bar" aria-hidden="true"><i><b id="pr"></b></i></div><span class="time" id="tm">0:00 / 5:17</span></div>
-            <div class="rule" aria-hidden="true"></div>
-            <p class="credit">Music: <strong>“Da Da Da” by Daily House</strong>. Not licensed for The Mirror; used here for this demo reel only.</p>
-            <a class="sp" href="https://open.spotify.com/track/5vh0G0Kq0fGWvKzC4cEJOp" target="_blank" rel="noopener" aria-label="Listen to Da Da Da by Daily House on Spotify">
-              <span class="pill"><img class="cv" id="cv" alt="" draggable="false"><span class="tx"><b>Da Da Da</b><small>Daily House · Listen on Spotify</small></span></span>
-              <svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="sg" cx="36%" cy="28%" r="80%"><stop offset="0" stop-color="#9dffc0"/><stop offset=".42" stop-color="#1ed760"/><stop offset="1" stop-color="#0a5a26"/></radialGradient></defs><circle cx="32" cy="32" r="31" fill="url(#sg)"/><g fill="none" stroke="#0b0b0b" stroke-linecap="round"><path d="M17 26.5c9.5-3 21-2.2 30 2.8" stroke-width="4.2"/><path d="M19 34.3c7.8-2.3 17-1.6 24.2 2.3" stroke-width="3.5"/><path d="M20.8 41.5c6.1-1.7 13-1.2 18.6 1.8" stroke-width="2.9"/></g></svg>
-            </a>
-          </div>
-        </div>
-      </div>
-      <div class="sprockets" aria-hidden="true"></div>
+  <div></div>
+  <button type="button" id="click-here" hidden>Click here</button>
+  <button type="button" id="coin-hit" aria-label="Click" hidden></button>
+  <div id="ring-label" aria-hidden="true">Click</div>
+  <div id="playbar"><span class="sndwrap"><span class="vol"><input id="vol" type="range" min="0" max="100" value="50" aria-label="Volume"></span><button type="button" id="snd" aria-label="Mute"></button></span><button type="button" id="back" hidden><svg aria-hidden="true"><rect class="track"></rect><rect class="prog"></rect></svg>Skip<small id="skip-left"></small></button><button type="button" id="replay" hidden>Replay</button></div>
+  <div id="frame" aria-hidden="true"></div>
+  <section id="section-view" aria-label="Section"><div class="sv-inner"></div></section>
+  <section id="artist-view" aria-label="The Artist">
+    <div class="stage">
+      <header class="who">
+        <h1 class="name waiting" id="av-name">Sandy Heidebrecht</h1>
+        <div class="sub"><span>Film &amp; TV · Immersive · Creator of The Mirror ·</span><a href="#contact" id="av-contact">Contact</a></div>
+      </header>
+      <div class="rows" id="av-rows"></div>
     </div>
-  </div>
-</section>
-
-<section id="phone">
-  <div class="slide">
-    <div class="head emb-only"><h2>Live at the Planetarium</h2></div>
-    <div class="fs in">
-      <div class="sprockets" aria-hidden="true"></div>
-      <div class="row">
-        <div class="panel phone-panel">
-          <p class="cap">A short clip I filmed on my phone at the <strong>H.R. MacMillan Space Centre</strong>.<br>On the dome, everything looks and sounds much bigger.</p>
-          <div class="phone" id="ph">
-            <div class="scr" id="scr">
-              <video id="pv" src="/mirror-preview/demo-reel/Mirror_in_the_dome_phone.mp4" poster="/mirror-preview/demo-reel/phone_poster.jpg" playsinline preload="metadata"></video>
-              <button type="button" class="big" id="phPlay" aria-label="Play the phone video"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="url(#pg)"/><path d="M25.5 19v26l21-13z" fill="#fff"/></svg></button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="sprockets" aria-hidden="true"></div>
+    <button type="button" id="av-corner">Contact</button>
+  </section>
+  <div id="artist-head" hidden><h2>Sandy Heidebrecht</h2><p>Film &amp; TV · Immersive · Creator of <i>The Mirror</i></p><span class="contact">Contact</span></div>
+  <div class="band" id="band-top" aria-hidden="true"></div><div class="band" id="band-bot" aria-hidden="true"></div>
+  <audio id="music" src="music.mp3" preload="none"></audio>
+  <div class="bottom">
+    <div class="modes" hidden role="group" aria-label="What the particles form">
+      <button type="button" class="mode" id="m-shape" aria-pressed="true">Shape</button>
+      <button type="button" class="mode" id="m-flow" aria-pressed="false">Spiral</button>
     </div>
+    <div class="hint" hidden><b>Move through it</b> &nbsp;·&nbsp; click to burst</div>
   </div>
-</section>
+</div>
 
-<script>if (document.documentElement.classList.contains('embed')) { const a = document.getElementById('about'), ph = document.getElementById('phone'); if (a && ph) ph.after(a); const pt = document.getElementById('partner'); if (a && pt) a.after(pt); }   /* r24 (Sandy): inside the Mirror page: Dome Viewer, Live at the Planetarium, then the Demo Reel Explainer */</script>
-<video id="v" src="/mirror-preview/demo-reel/Mirror_Demo_Reel_r7_domeview_eq.mp4" crossorigin="anonymous" playsinline preload="metadata" style="display:none"></video>
-<script src="/dome/three.min.js"></script>
-<script src="/dome/OrbitControls.js"></script>
 <script>
-/* a still field of stars (no motion) */
-(() => { const c = document.getElementById('stars'), x = c.getContext('2d');
-  const draw = () => { const d = Math.min(2, devicePixelRatio || 1); c.width = innerWidth * d; c.height = innerHeight * d; x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
-    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; const n = Math.round(innerWidth * innerHeight / 2600);
-    for (let i = 0; i < n; i++) { const a = r() ** 3 * .85 + .08, z = (r() ** 4 * 1.3 + .35) * d; x.fillStyle = `rgba(235,240,255,${a.toFixed(3)})`; x.beginPath(); x.arc(r() * c.width, r() * c.height, z, 0, 7); x.fill(); } };
-  draw(); addEventListener('resize', draw); })();
-/* slides expand in as they come into view */
-(() => { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('ms-in'); io.unobserve(e.target); } }), { threshold: .15 }); document.querySelectorAll('.in').forEach(el => io.observe(el)); })();
-
-/* the dome viewer: the reel's dome half (zenith to horizon) on a 3D half-sphere, as the audience sees it from inside. The viewer never turns by itself: only the visitor moves it. */
-(() => {
-  const T3 = window.THREE, cv = document.getElementById('glc'), box = document.getElementById('gl'), viewer = document.getElementById('viewer'), v = document.getElementById('v');
-  const pv = document.getElementById('pv');
-  const pp = document.getElementById('pp'), inside = document.getElementById('inside'), master = document.getElementById('master'), bar = document.getElementById('bar'), pr = document.getElementById('pr'), tm = document.getElementById('tm');
-  if (!T3) return;
-  const R = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setClearColor(0, 0);
-  const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(40, 1, .01, 100);
-  const still = new T3.TextureLoader().load('/mirror-preview/demo-reel/hive_top_clean.jpg');   /* before play: the reel's opening hive */
-  const vt = new T3.VideoTexture(v); vt.minFilter = T3.LinearMipmapLinearFilter; vt.magFilter = T3.LinearFilter; vt.generateMipmaps = true; vt.anisotropy = R.capabilities.getMaxAnisotropy(); still.anisotropy = vt.anisotropy; still.minFilter = T3.LinearMipmapLinearFilter;   /* r17 (Sandy): crisp lines: mipmaps + anisotropy, so the fine lines near the centre don't break up */
-  const mat = new T3.MeshBasicMaterial({ map: still, side: T3.DoubleSide });
-  const geo = new T3.SphereGeometry(1, 192, 96, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(-1, 1, 1);   /* reads the right way round from inside */
-  { const dm = new T3.Mesh(geo, mat); dm.rotation.y = -Math.PI / 2; scene.add(dm); }   /* r17 (Sandy): the picture read upside down / mirrored; turned so THE MIRROR reads exactly like the dome master (checked against the reel frame at 74 s), front still at 6 o'clock */   /* r8 (Sandy): the dome master's bottom faces the viewer, so the tick sits at 6 o'clock */
-  /* r17 (Sandy): the viewer's rim is the plain thin blue line again (the big glowing outline stays on the Explainer only) */
-  const rim = new T3.Mesh(new T3.TorusGeometry(1.0, .004, 6, 256), new T3.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: .7 })); rim.rotation.x = Math.PI / 2; scene.add(rim);
-  /* r6: a tiny tick on the rim at the top of the dome master (the reel's front), so up and down can be found */
-  const tk = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(0, 0, -1.008), new T3.Vector3(0, 0, -1.042)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .8 }));   /* Dec 21 (Sandy): no tick on the viewer (the dome only tilts up and down now) */
-  cam.up.set(0, 0, 1);   /* r15 (Sandy): tilt from anywhere, Reset included: the orbit axis lies across the screen, so every drag direction tilts the dome (no turning at the flat view) */
-  const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.minDistance = .3; ctl.maxDistance = 4.2; ctl.rotateSpeed = .6; ctl.zoomSpeed = .8; ctl.autoRotate = false;
-  ctl.target.set(0, .3, 0);
-  /* the starting view: from below and to the side, so it reads as a dome */
-  const OUT = { p: new T3.Vector3(0, -1.927, 3.205), t: new T3.Vector3(0, .3, 0), f: 34 }   /* r15 (Sandy): same distance and lens as Reset, so the dome never changes size when it tilts */, IN = { p: new T3.Vector3(0, .02, .03), t: new T3.Vector3(0, .5, 0), f: 100 }, TOP = { p: new T3.Vector3(0, -3.6, .001), t: new T3.Vector3(0, .3, 0), f: 34 };
-  cam.position.copy(TOP.p); cam.fov = TOP.f;   /* r12 (Sandy): the viewer opens flat, in the dome-master view, tick at 6 o'clock */ cam.updateProjectionMatrix();
-  { ctl.update(); const az = ctl.getAzimuthalAngle(); ctl.minAzimuthAngle = az; ctl.maxAzimuthAngle = az; }   /* Dec 21 (Sandy): "restrict it just to go up and down": the dome tilts up and down only, never side to side, never turns */
-  let tw = null; const go = (to, btn) => { const a = { p: cam.position.clone(), t: ctl.target.clone(), f: cam.fov }, t0 = performance.now(); tw = k => { const e = Math.min(1, (k - t0) / 1600), s = e * e * (3 - 2 * e); cam.position.lerpVectors(a.p, to.p, s); ctl.target.lerpVectors(a.t, to.t, s); cam.fov = a.f + (to.f - a.f) * s; cam.updateProjectionMatrix(); if (e >= 1) tw = null; };
-    inside.setAttribute('aria-pressed', btn === inside ? 'true' : 'false'); };
-  inside.addEventListener('click', () => go(inside.getAttribute('aria-pressed') === 'true' ? OUT : IN, inside.getAttribute('aria-pressed') === 'true' ? null : inside));
-  master.addEventListener('click', () => go(TOP, null));
-  { const vt = document.getElementById('vtilt'), vz = document.getElementById('vzoom');   /* r24 (Sandy): the hand tilts the dome (flat <-> tilted); the magnifier zooms in, and from close up it zooms back out */
-    if (vt) vt.addEventListener('click', () => { const flat = Math.abs(cam.position.clone().sub(ctl.target).normalize().y) > .97; go(flat ? OUT : TOP, null); });
-    if (vz) vz.addEventListener('click', () => { const d = cam.position.distanceTo(ctl.target), dir = cam.position.clone().sub(ctl.target).normalize(), nd = d > 1.6 ? d * .55 : 3.9; go({ p: ctl.target.clone().add(dir.multiplyScalar(nd)), t: ctl.target.clone(), f: 34 }, null); }); }   /* r8 (Sandy): Reset = the flat dome-master view, tick at 6 o'clock */   /* r6: Reset = back to the starting side view */
-  ctl.addEventListener('start', () => { tw = null; });
-  /* wide field of view when close: inside the dome it feels like sitting under it */
-  ctl.addEventListener('change', () => { if (tw) return; const d = cam.position.distanceTo(ctl.target), f = d < .9 ? 34 + (1 - d / .9) * 66 : 34;   /* r15 (Sandy): no auto-shrink: the size only changes when she zooms */ if (Math.abs(f - cam.fov) > .3) { cam.fov = f; cam.updateProjectionMatrix(); } });
-  const fit = () => { const w = box.clientWidth, h = box.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w || !h) return; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { R.setPixelRatio(d); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } };
-  const loop = k => { requestAnimationFrame(loop); fit(); if (tw) tw(k); ctl.update(); R.render(scene, cam); }; requestAnimationFrame(loop);
-  const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-  { const warm = () => { if (v.preload !== 'auto' && v.paused && !v.currentTime) { v.preload = 'auto'; try { v.load(); } catch (e) {} } };   /* Dec 21 (Sandy: "I want to press play and then have it start immediately"): the reel starts buffering as soon as the viewer comes near, not on the click */
-    try { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { warm(); io.disconnect(); } }, { rootMargin: '1200px 0px' }); io.observe(viewer || cv); } catch (e) { warm(); }
-    setTimeout(warm, 6000); }
-  const play = () => { if (v.paused) { if (!pv.paused) pv.pause(); mat.map = vt; mat.needsUpdate = true; v.play().catch(() => {}); } else v.pause(); };
-  window.__vPlay = () => { v.muted = !!window.__hush; if (v.paused) play(); };   /* r25 (Sandy): the Mirror page's dome portal plays the reel here, with sound */
-  document.getElementById('bigPlay').addEventListener('click', play); pp.addEventListener('click', play);
-  /* r6: a click or tap on the dome plays and pauses; a drag only tilts */
-  let dn = null; cv.addEventListener('pointerdown', e => { dn = { x: e.clientX, y: e.clientY, t: performance.now() }; });
-  cv.addEventListener('pointerup', e => { if (dn && Math.hypot(e.clientX - dn.x, e.clientY - dn.y) < 6 && performance.now() - dn.t < 350) play(); dn = null; });
-  /* r6: when the ring of fire appears (189 s), tilt to the side view so the low ceiling shows; then the visitor is free again */
-  let lastT = 0; v.addEventListener('timeupdate', () => { const t = v.currentTime; if (lastT < 188.4 && t >= 188.4 && t < 196) go(OUT, null); lastT = t; });
-  v.addEventListener('seeked', () => { lastT = v.currentTime; });
-  v.addEventListener('play', () => { if (window.__exPause) window.__exPause(); viewer.classList.add('on'); pp.textContent = 'Pause'; }); v.addEventListener('pause', () => { pp.textContent = 'Play'; }); v.addEventListener('ended', () => { viewer.classList.remove('on'); pp.textContent = 'Play'; });
-  v.addEventListener('timeupdate', () => { pr.style.width = (v.duration ? v.currentTime / v.duration * 100 : 0) + '%'; tm.textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration || 316.8); });
-  bar.addEventListener('click', e => { const b = bar.getBoundingClientRect(); if (v.duration) { v.currentTime = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * v.duration; mat.map = vt; mat.needsUpdate = true; } });
-  /* the phone: one sound at a time */
-  const ph = document.getElementById('ph'), scr = document.getElementById('scr');
-  scr.addEventListener('click', () => { if (pv.paused) { if (!v.paused) v.pause(); pv.play().catch(() => {}); } else pv.pause(); });
-  pv.addEventListener('play', () => { if (window.__exPause) window.__exPause(); ph.classList.add('on'); }); pv.addEventListener('pause', () => ph.classList.remove('on')); pv.addEventListener('ended', () => ph.classList.remove('on'));
-})();
-
-/* r6: the explainer, from Sandy's Demo Reel Explainer deck, in the order each thing appears in the reel */
-(() => {
-  const D = '/mirror-preview/demo-reel/';
-  /* Dec 20 (Sandy): word for word from her Canva deck "FINALTheMirror_Demo_Reel_Explainer" (DAHakOkhj5U): her kicker, title and paragraphs, one <p> per line of the slide.
-     Only spelling typos fixed (cinematic, signature, I'm, its). The Low Ceiling slide is not in that deck: its words wait for Sandy. s = the grid caption (not shown in the panel). */
-  const S = [
-    { k: 'Hive · Torus · Tunnel', t: 'Living Geometry', img: 'ex7_geometry.jpg', s: 'Hive · Torus · Tunnel', p: ['Sacred geometries open the feature, representing the building blocks of life and creating the container for the story. Mathematically exact and locked to the beat.'] },
-    { k: 'Fascia', t: 'Clockwork', img: 'ex4_clockwork.jpg', s: 'Fascia', p: ['Bands I called fascia move together like gears in a clock, stretching and pulsing with the music. Built in code.'] },
-    { k: 'The Blue Jewel', t: 'Space', img: 'ex4_space.jpg', s: 'The Blue Jewel', p: ['Earth as a perfect sphere, wrapped in NASA satellite imagery. A proof of concept in 3JS, to be built upon in Unreal Engine at full cinematic quality.'] },
-    { k: 'Whale', t: 'Block-ins Built in Code', img: 'ex4_whale.jpg', s: 'Whale', p: ['A 16-metre humpback whale, built entirely in code with no models or textures, to be recreated by a 3D artist in Maya and Unreal Engine.'] },
-    { k: 'The Sun', t: 'The Low Ceiling', img: 'ex4_sun.jpg', s: 'The Sun', p: ['An effect you can only feel in a dome: the sun fills the whole sky, and the ceiling seems to come down over the audience.'] },
-    { k: 'Cymatics in Blender', t: 'Shaping Sound', img: 'ex4_sound.jpg', s: 'Cymatics in Blender', p: ['447 cymatic patterns from real Chladni plate physics, shifting in golden sand. These particle transitions play throughout the film, across fire, water, earth and sand.'] },
-    { k: 'K-Patterns', t: 'Real Nature', img: 'ex4_nature.jpg', s: 'K-Patterns', p: ['Real moving imagery from licensed stock, our signature 2D asset. Kaleidoscoped, or placed at the zenith, the one spot on the dome with no warping.'] },
-    { k: 'Terrain from Real Data', t: 'Flyovers', img: 'ex3_places.jpg', fly: 1, s: 'Terrain from Real Data', p: ['Squamish and Howe Sound, flown from real elevation and satellite data. A block-in to test flight comfort on the dome, to be remade in Unreal Engine.'] }
-  ];
-  const box = document.getElementById('ex'); if (!box) return;
-  const mode = new URLSearchParams(location.search).get('ex') === 'panel' ? 'panel' : 'slides';
-  const tx = (o, h) => `<div class="tx"><span class="exk">${o.k}</span><${h} class="ex-t">${o.t}</${h}>${o.p.map(x => `<p class="ex-p">${x}</p>`).join('')}${o.by ? `<span class="ex-by">${o.by}</span>` : ''}</div>`;
-  if (mode === 'panel') {
-    box.classList.add('exp');
-    box.innerHTML = `<div class="gr" style="grid-column:1/-1">${S.map((o, i) => `<div class="tile ${o.cls || ''}"><img src="${D + o.img}" alt="" loading="lazy"><b><i>${String(i + 1).padStart(2, '0')}</i>${o.t}</b><small>${o.s}</small></div>`).join('')}</div>`;
-    return;
-  }
-  box.classList.add('exs');
-  box.innerHTML = S.map((o, i) => `<div class="st${i ? '' : ' on'}" aria-hidden="${i ? 'true' : 'false'}">${tx(o, 'h3')}<div class="im${o.imgs ? ' cyc' : ''}">${(o.imgs || [o.img]).map((m, j) => `<img src="${D + m}" alt=""${j ? '' : ' class="on"'}>`).join('')}</div></div>`).join('')
-    + `<button type="button" class="arw prev" aria-label="Previous slide"></button><button type="button" class="arw next" aria-label="Next slide"></button><div class="dots">${S.map((o, i) => `<button type="button" aria-label="Slide ${i + 1}: ${o.t}"${i ? '' : ' class="on"'}></button>`).join('')}<span id="exn">1 / ${S.length}</span></div>`;
-  /* r12 (Sandy): one fixed place for the words on every slide: the orange kicker on the same line, every headline on ONE line at one shared size */
-  const fitTx = () => { const h = box.clientHeight; box.style.setProperty('--ex-top', Math.round(h * (document.documentElement.classList.contains('wide') ? .06 : .3)) + 'px');
-    if (document.documentElement.classList.contains('wide')) { const s0 = box.querySelector('.st'), cs = getComputedStyle(s0), ih = s0.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); box.style.setProperty('--ex-imw', Math.round(ih) + 'px'); box.style.setProperty('--ex-txw', Math.round(box.clientWidth * .345) + 'px'); 
-      const ch = ih, mh = Math.max(...[...box.querySelectorAll('.st .tx')].map(e => e.offsetHeight)); if (mh > 20) box.querySelectorAll('.st .tx').forEach(e => { e.style.marginTop = Math.max(0, Math.round((ch - e.offsetHeight) / 2)) + 'px'; }); }   /* r24c (Sandy): each slide's words centred on the dome on their own */   /* r23 (Sandy): the words sit centred against the dome (the tallest slide's words centred, so every slide keeps the same top line) */
-    if (document.documentElement.classList.contains('wide')) requestAnimationFrame(() => { box.style.setProperty('--ex-dx', '0px'); const s1 = box.querySelector('.st.on') || box.querySelector('.st'), im = s1.querySelector('.im'), br = box.getBoundingClientRect(), bw = box.offsetWidth, sc = br.width / bw || 1;   /* r21 (Sandy): centre the group by what you see: words' left edge to the dome's blue rim */
-      const L = Math.min(...[...s1.querySelectorAll('.tx > *')].map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left; })), ir = im.getBoundingClientRect(), Rr = ir.left + ir.width / 2 + ir.height * .445;
-      box.style.setProperty('--ex-dx', Math.round(((br.right - Rr) - (L - br.left)) / 2 / sc) + 'px'); });
-    const ts = [...box.querySelectorAll('.ex-t')], tx = box.querySelector('.st .tx'); if (!ts.length || !tx) return; box.style.removeProperty('--ex-ts');
-    const fs = parseFloat(getComputedStyle(ts[0]).fontSize), avail = tx.clientWidth || tx.getBoundingClientRect().width;
-    const wmax = Math.max(...ts.map(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width || e.scrollWidth; }));
-    if (avail > 50 && wmax > avail) box.style.setProperty('--ex-ts', Math.floor(fs * avail / wmax) + 'px'); };
-  addEventListener('resize', fitTx); (document.fonts ? document.fonts.ready : Promise.resolve()).then(fitTx); setTimeout(fitTx, 50);
-  /* r13 (Sandy picked option 3): the headline is written by a sweep of blue light on the beat; letters are spans, so nothing in the layout moves */
-  box.querySelectorAll('.ex-t').forEach(h => { const s = h.textContent; h.setAttribute('aria-label', s); h.innerHTML = [...s].map(c => `<span aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</span>`).join(''); });
-  const st = [...box.querySelectorAll('.st')], dots = [...box.querySelectorAll('.dots button')], n = document.getElementById('exn'); let cur = 0;
-  let show = i => { cur = (i + S.length) % S.length; st.forEach((e, j) => { e.classList.toggle('on', j === cur); e.setAttribute('aria-hidden', j === cur ? 'false' : 'true'); }); dots.forEach((d, j) => d.classList.toggle('on', j === cur)); n.textContent = (cur + 1) + ' / ' + S.length; };
-  box.querySelector('.prev').addEventListener('click', () => show(cur - 1)); box.querySelector('.next').addEventListener('click', () => show(cur + 1));
-  dots.forEach((d, j) => d.addEventListener('click', () => show(j)));
-  addEventListener('keydown', e => { const r = box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; if (e.key === 'ArrowRight') show(cur + 1); if (e.key === 'ArrowLeft') show(cur - 1); });
-  let sx = null; box.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true }); box.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
-  /* r12 Dec 19 (Sandy): every picture is one live dome inside a glowing blue outline, the same size on every card. 8 counts per card on the story arc song
-     "Almost Human" (100 BPM, 0.6 s a count; the clip starts on beat 1), each card switching on beat 1. Flat > 45 deg slant (dome seen from below) > flat, then the
-     move to the next card (?tr=iris | hold | fill, Sandy is choosing). The last card is our real Squamish flyover: the circle opens straight into the square and it
-     flies through. Nothing turns. Sound only after a click. */
-  const T3 = window.THREE, cvx = document.createElement('canvas'); if (!T3) return;
-  let rd; try { rd = new T3.WebGLRenderer({ canvas: cvx, antialias: true, alpha: true }); } catch (e) { return; }
-  cvx.className = 'dome3'; box.appendChild(cvx); box.classList.add('has3');
-  rd.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-  const q = new URLSearchParams(location.search), TR = ['iris', 'hold', 'fill'].includes(q.get('tr')) ? q.get('tr') : 'hold';
-  const CT = .6, CARD = 8, LOOP = S.length * CARD;   /* counts */
-  const sc = new T3.Scene(), cam = new T3.PerspectiveCamera(30, 1, .1, 50), ld = new T3.TextureLoader();
-  const vid = document.createElement('video'); vid.muted = true; vid.playsInline = true; vid.preload = 'auto'; vid.crossOrigin = 'anonymous'; vid.src = D + 'squamish_fly.mp4'; window.__exVid = vid;
-  const vtex = new T3.VideoTexture(vid); vtex.minFilter = T3.LinearFilter;
-  if (window.__fz !== undefined && window.__exRecN) window.__exRec = Array.from({ length: window.__exRecN }, (_, i) => new T3.TextureLoader().load(D + '_rec/' + String(i + 1).padStart(3, '0') + '.jpg'));
-  const tx3 = S.map(o => { if (o.fly) return vtex; const t = ld.load(D + o.img); t.anisotropy = 8; t.minFilter = T3.LinearMipmapLinearFilter; return t; });
-  const NG = 96, pos = [], idx = [];
-  for (let j = 0; j <= NG; j++) for (let i = 0; i <= NG; i++) pos.push(i / NG * 2 - 1, j / NG * 2 - 1, 0);
-  for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) { const a = j * (NG + 1) + i, b = a + 1, c = a + NG + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
-  const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
-  const U = { tB: { value: tx3[0] }, fl: { value: 0 }, w: { value: 0 }, k: { value: 0 }, R: { value: 2 }, F: { value: 2 }, H: { value: 0 }, b: { value: 1 }, ra: { value: 1 }, bk: { value: 1 } };
-  const mat = new T3.ShaderMaterial({ uniforms: U, side: T3.DoubleSide, transparent: true, depthWrite: false,
-    vertexShader: `uniform float fl; varying vec2 vU, vA; varying float vR; void main(){ vec2 a = position.xy; vec2 dc = vec2(a.x*sqrt(1.0-a.y*a.y*.5), a.y*sqrt(1.0-a.x*a.x*.5)); float r = min(1.0, length(dc)), th = r*1.5707963, ph = atan(dc.y, dc.x);
-      vec3 dome = vec3(sin(th)*cos(ph), cos(th), sin(th)*sin(ph)); vec3 p = fl > .5 ? vec3(a.x, 0.0, a.y) : dome;
-      vU = fl > .5 ? .5 + a*.5 : .5 + dc*.5; vA = a; vR = fl > .5 ? length(a) : length(dc); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
-    fragmentShader: `uniform sampler2D tB; uniform float fl, w, R, F, H, b, bk; varying vec2 vU, vA; varying float vR; void main(){
-      float m = 1.0;
-      float sh = vR; if (fl > .5) { float n = 2.0 / (1.0 - .95 * w); vec2 aa = abs(vA) + 1e-5; sh = pow(pow(aa.x, n) + pow(aa.y, n), 1.0 / n); m *= 1.0 - smoothstep(.996, 1.0, sh); }   /* the flyover: a window over the flat flyover that opens from the circle into the square, as the website intro's frame does (its corner radius eases to square) */
-      m *= 1.0 - smoothstep(R - .03, R, vR);   /* iris */
-      m *= smoothstep(1.0 - F - .03, 1.0 - F, vR);   /* filling in from the rim */
-      m *= smoothstep(H - .03, H, sh);   /* clearing from the centre (the square clears from the inside out) */
-      m *= b; gl_FragColor = vec4(texture2D(tB, vU).rgb * m * bk, m);   /* premultiplied: nothing of a hidden picture leaks through */ }` });
-  sc.add(new T3.Mesh(geo, mat));
-  /* the glowing blue outline (rim ring + soft glow along the dome's silhouette when it tilts); on the flyover it fades as the circle opens into the square */
-  /* r12 (Sandy): the SAME outline as the dome viewer (same thin bright core, same soft blue glow); on the flyover it fades as the circle opens into the square */
-  const UG = { w: U.w, ra: U.ra };
-  const ringGeo = (() => { const N = 720, p = [], ix = []; for (let i = 0; i <= N; i++) { const f = i / N * Math.PI * 2; p.push(f, -1, 0, f, 1, 0); if (i < N) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
-    const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g; })();
-  const ringMat = (hw, a, col, soft) => new T3.ShaderMaterial({ uniforms: UG, transparent: true, depthTest: false, depthWrite: false, blending: T3.AdditiveBlending, side: T3.DoubleSide,
-    vertexShader: `uniform float w; varying float vS; void main(){ float f = position.x; vS = position.y; vec2 c = vec2(cos(f), sin(f)); float n = 2.0 / (1.0 - .95 * w); vec2 ac = abs(c) + 1e-5;
-      float s = pow(pow(ac.x, n) + pow(ac.y, n), 1.0 / n); vec2 b = c / s; vec2 ab = abs(b) + 1e-5; vec2 nr = normalize(sign(c) * vec2(pow(ab.x, n - 1.0), pow(ab.y, n - 1.0)));
-      vec2 P = b + nr * vS * ${hw.toFixed(4)}; gl_Position = projectionMatrix * modelViewMatrix * vec4(P.x, 0.0, P.y, 1.0); }`,
-    fragmentShader: `uniform float ra; varying float vS; void main(){ float g = ${soft ? 'exp(-vS*vS*3.0)' : '1.0'}; gl_FragColor = vec4(vec3(${col}) * g * ${a.toFixed(3)} * ra, 1.0); }` });
-  /* r14 (Sandy): the same thin glowing blue line as the dome viewer (bright thin core + soft blue glow); on the flyover it follows the circle out into the square and keeps glowing */
-  const rimParts = [[.0035, 1, '.61, .77, 1.0', false], [.012, .35, '.37, .6, 1.0', true], [.028, .14, '.37, .6, 1.0', true]].map(([hw, a, c, s]) => { const m = new T3.Mesh(ringGeo, ringMat(hw, a, c, s)); m.renderOrder = 3; m.frustumCulled = false; sc.add(m); return m; });
-  const shell = { visible: false };
-  /* the same tick as the dome viewer: on the rim at 6 o'clock, with its partner on the frame below */
-  const tick3 = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(0, 0, -1.008), new T3.Vector3(0, 0, -1.042)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .8, depthTest: false })); tick3.renderOrder = 4; tick3.visible = false;   /* Dec 21 (Sandy): no tick under the circle (the dome doesn't turn any more) */
-  const ftk = document.createElement('i'); ftk.className = 'exftk'; box.appendChild(ftk);
-  const ez = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x)), TILT = 45 * Math.PI / 180;
-  /* r17 (Sandy): the clock, in counts, locked to the music. Firefox reports the music's position in coarse steps, so a steady clock is locked to it
-     (same method as the 14 Chapters page), plus a hair of lead for the speakers. r18 (Sandy: the waveform decides): the kick blocks of Almost Human start exactly on the 100 BPM grid
-     (checked on the Sub & kick waveform), so count 1 = 0.00 s: every cut lands on the start of a kick block. Nothing moves until she clicks the Flower (or the panel). */
-  const AD = (() => { try { return parent !== window && parent.document ? parent.document : document; } catch (e) { return document; } })(), au = AD.createElement('audio'); au.src = D + 'almost_human_story.m4a';   /* r22: when this page sits inside the Mirror page, the music belongs to the Mirror page, so its Demo Reel click can start it */ au.preload = 'auto'; au.loop = true;   /* 153.6 s = 256 counts = 4 times round the 64-count explainer */
-  const T0 = 0, LEAD = .04, TRK = 153.6, REC = q.has('rec'); window.__exAu = au;
-  let run = REC, G0 = REC ? (+q.get('start') || 0) * CARD : 2, t0 = performance.now(), vis = true, lastCard = -1, a0 = null, lc0 = -1;
-  const mt = () => { const n = performance.now() / 1000, c = au.currentTime; if (c !== lc0) { lc0 = c; if (a0 == null || Math.abs((n - a0) - c) > .15) a0 = n - c; else a0 += ((n - c) - a0) * .08; } return Math.max(0, n - a0) + LEAD; };
-  const playing = () => !au.paused && au.readyState > 1;
-  const SH = q.has('c1') ? 0 : 1;   /* Dec 21 LIVE (Sandy approved count 2; ?c1 = the old count-1 arrival). Was the PREVIEW (Sandy: "show me what it's like to come in on count two"): ?c2 = every picture arrives one beat later, on count 2; it still leaves at the start of count 8, the music and opening are unchanged */
-  const clock = () => (!run ? G0 : playing() ? (mt() - T0) / CT : G0 + (performance.now() - t0) / 1000 / CT);
-  const seekTo = g => { a0 = null; au.currentTime = (((g * CT + T0) % TRK) + TRK) % TRK; };
-  const setG = g => { G0 = g; t0 = performance.now(); if (run && !au.paused) seekTo(g); };
-  const base = show; show = j => { const c = ((j % S.length) + S.length) % S.length; const g = clock(); setG(Math.floor(g / LOOP) * LOOP + c * CARD); base(c); if (draw) draw(); };
-  /* pause / play, bottom-left of the panel; a click anywhere on the panel does the same */
-  const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'expp'; box.appendChild(pb);
-  const flw = document.createElement('div'); flw.className = 'flw'; flw.innerHTML = '<video muted playsinline preload="auto"></video><i></i>'; box.appendChild(flw);
-  const wv = flw.firstChild, shd = flw.lastChild; wv.muted = true; wv.src = D + 'squamish_fly_wide.mp4'; window.__flwV = wv; const QF = window.__QF || .89, WA = 2560 / 1166;
-  const flyDraw = (o, lc) => { const sto = box.querySelector('.st.on'); if (!o.fly || lc < SH) { flw.style.visibility = 'hidden'; box.querySelectorAll('.st.flyon').forEach(x => x.classList.remove('flyon')); box.classList.remove('flyopen'); cvx.style.visibility = ''; return 0; } sto.classList.add('flyon');
-    const br = box.getBoundingClientRect(), im = cvx.getBoundingClientRect(), tr = box.querySelector('.st.on .tx').getBoundingClientRect(), PW = br.width, PH = br.height;
-    const cx = im.left - br.left + im.width / 2, cy = im.top - br.top + im.height / 2, Q = Math.min(im.width, im.height) * QF;
-    const t = ez((lc - SH) / 1), sEnd = Math.max(2 * cx / (Q * WA), 2 * (PW - cx) / (Q * WA), 2 * cy / Q, 2 * (PH - cy) / Q) * 1.01, R0 = Q / 2, R1 = Math.hypot(Math.max(cx, PW - cx), Math.max(cy, PH - cy)), rad = R0 + (R1 - R0) * t, sc = Math.min(sEnd, Math.max(1 + (sEnd - 1) * t, 2 * rad / Q));   /* the picture always covers the growing circle */
-    const vw = Q * WA * sc, vh = Q * sc; Object.assign(wv.style, { width: vw + 'px', height: vh + 'px', left: (cx - vw / 2) + 'px', top: (cy - vh / 2) + 'px' });
-    Object.assign(shd.style, { left: (tr.left - br.left - 30) + 'px', top: (tr.top - br.top - 26) + 'px', width: (tr.width + 60) + 'px', height: (tr.height + 52) + 'px' });
-    if (lc < 7) flw.style.clipPath = `circle(${rad}px at ${cx}px ${cy}px)`;
-    else { const k = ez((lc - 7) / 1), hx = k * Math.max(cx, PW - cx) * 1.02, hy = k * Math.max(cy, PH - cy) * 1.02;
-      flw.style.clipPath = `path(evenodd, "M0 0H${PW}V${PH}H0Z M${cx - hx} ${cy - hy}H${cx + hx}V${cy + hy}H${cx - hx}Z")`; }
-    flw.style.visibility = 'visible'; cvx.style.visibility = t > 0 ? 'hidden' : ''; box.classList.toggle('flyopen', t > .5 && lc < 7.5);
-    if (window.__fz !== undefined) window.__flwT = Math.min(wv.duration || 4.7, lc * CT);
-    else { if (wv.paused && run) wv.play().catch(() => {}); if (!run && !wv.paused) wv.pause(); if (Math.abs(wv.currentTime - lc * CT) > .15) wv.currentTime = lc * CT; } return 1; };
-  const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'big exbig'; xb.setAttribute('aria-label', 'Play the explainer'); xb.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="url(#pg)"/><path d="M25.5 19v26l21-13z" fill="#fff"/></svg>'; box.appendChild(xb);   /* r22 (Sandy): the dome viewer's play button, in the middle of the explainer's dome, until it plays */
-  const paint = () => { box.classList.toggle('run', run); pb.classList.toggle('on', run); pb.setAttribute('aria-label', run ? 'Pause' : 'Play'); };
-  const lf = document.querySelector('.wleaf3');
-  const start = () => { hushOthers(); run = true; if (draw) draw.__go = 1; G0 = 0; t0 = performance.now(); a0 = null; au.currentTime = 0; au.muted = !!window.__hush; au.play().catch(() => {});
-    if (lf && !lf._busy) { lf._busy = 1; lf.classList.add('on'); if (lf._ico) lf._ico.fly(() => (playing() ? mt() - T0 : -1)); } paint(); if (draw) draw(); };
-  const pause = () => { G0 = clock(); run = false; au.pause(); paint(); };
-  const resume = () => { hushOthers(); run = true; t0 = performance.now(); seekTo(G0); au.muted = !!window.__hush; au.play().catch(() => {}); paint(); };
-  window.__exPause = () => { if (run) pause(); };
-  window.__exStart = () => { window.__exHold = performance.now() + 2500; if (run) return; if (!lf || !lf._busy) start(); else resume(); };   /* r22: the Mirror page's Demo Reel click starts it */
-  const hushOthers = () => ['v', 'pv'].forEach(id => { const m = document.getElementById(id); if (m && !m.paused) m.pause(); });   /* one sound at a time */
-  const toggle = () => { if (!lf || !lf._busy) start(); else if (run) pause(); else resume(); };
-  paint(); pb.addEventListener('click', e => { e.stopPropagation(); toggle(); });
-  box.addEventListener('click', e => { if (e.target.closest('button, a')) return; toggle(); });
-  xb.addEventListener('click', e => { e.stopPropagation(); toggle(); });
-  /* the Flower of Life: one click un-draws it on the counts and starts the explainer from its first card with the music, on count 1 */
-  { const c = lf && lf.querySelector('.wleaf3-c');
-    if (c) import('./flower_icon.js?v=7').then(({ mountFlower }) => { lf._ico = mountFlower(c, { style: 'A' }); }).catch(() => {});   /* sparks = option A until Sandy picks */
-    if (lf) lf.addEventListener('click', () => { if (!lf._busy) start(); }); }
-  const place = () => { const im = box.querySelector('.st.on .im') || box.querySelector('.im'), br = box.getBoundingClientRect(), r = im.getBoundingClientRect(); const w = Math.max(10, r.width), h = Math.max(10, r.height);
-    if (cvx.__w !== w || cvx.__h !== h) { rd.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); cvx.__w = w; cvx.__h = h; }
-    cvx.style.left = (r.left - br.left) + 'px'; cvx.style.top = (r.top - br.top) + 'px'; ftk.style.left = (r.left - br.left + w / 2) + 'px'; xb.style.left = (r.left - br.left + w / 2) + 'px'; xb.style.top = (r.top - br.top + h / 2) + 'px'; ftk.style.top = (r.top - br.top + h - 10) + 'px'; cvx.style.width = w + 'px'; cvx.style.height = h + 'px'; };
-  new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(box);
-  /* r17 (Sandy): scroll away and the explainer music fades out at once and the explainer pauses; a click on the panel picks it up again */
-  let fadeT = null; new IntersectionObserver(es => { const e = es[0]; if (((e.boundingClientRect.top < 0 && e.intersectionRatio < .6) || e.intersectionRatio < .25) && run && !fadeT && !(performance.now() < (window.__exHold || 0))) {   /* r22: not while the Mirror page is gliding down to it */ const v0 = au.volume, s0 = performance.now();
-      fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - s0) / 600); au.volume = v0 * (1 - k); if (k >= 1) { clearInterval(fadeT); fadeT = null; pause(); au.volume = 1; } }, 30); } }, { threshold: [0, .25, .6, .8, 1] }).observe(box);
-  var draw = () => {
-    place(); const g = clock(), gl = ((g % LOOP) + LOOP) % LOOP, ci = Math.floor(gl / CARD), lc = gl - ci * CARD, o = S[ci];
-    if (ci !== cur) base(ci);   /* the words change on the same frame as the picture */
-    { const hs = st[ci].querySelectorAll('.ex-t span'), n = hs.length, ps = run ? lc / 2 * 1.3 - .15 : 9;   /* light sweep over counts 0-2, left to right; r21b (Sandy): when it isn't playing (arrows, paused), every title shows in full */
-      if (ps < 1.4 || hs[0].__d !== ci + '' + Math.floor(g / LOOP)) { hs.forEach((s, i) => { const f = i / Math.max(1, n - 1), o = Math.max(0, Math.min(1, (ps - f) / .15)), gl = Math.exp(-Math.pow((ps - f) / .09, 2));
-        s.style.opacity = o.toFixed(3); s.style.color = `rgb(${238 - 60 * gl | 0},${242 - 20 * gl | 0},255)`; s.style.textShadow = `0 0 ${(4 + 18 * gl).toFixed(1)}px rgba(110,160,255,${(.15 + .85 * gl).toFixed(2)})`; });
-        if (ps >= 1.4) hs[0].__d = run ? ci + '' + Math.floor(g / LOOP) : ''; } }
-    if (ci !== lastCard) { lastCard = ci; if (o.fly && window.__fz === undefined) { try { vid.currentTime = 0; vid.play().catch(() => {}); } catch (e) {} } }
-    U.tB.value = tx3[ci];
-    if (o.fly && window.__exRec) { const fi = Math.max(1, Math.min(window.__exRec.length, Math.round(lc * CT * 30) + 1)); U.tB.value = window.__exRec[fi - 1]; }   /* recording only: exact frames */
-    let e = 0, R = 2, F = 2, H = 0, b = 1, w = 0, ra = 1, k = 0;
-    if (!o.fly) e = TILT * (ez((lc - 2) / 1.5) - ez((lc - 4) / 1.5));   /* flat, slant from the top down, flat */
-    else { k = 1; w = ez((lc - 2) / 2.7); H = 1.45 * ez((lc - 7) / 1); ra = 1 - ez((lc - 7) / 1); }   /* the window opens from the circle into the square (website intro method), the glowing line goes with it; on count 7 the square clears from the inside out, on the beat */   /* the flyover: the outline fades and the circle opens into the square */
-    if (ci === 0 && g >= LOOP) ra = Math.min(ra, ez(lc / 1));   /* the outline comes back after the flyover; Dec 21 (Sandy): the very first time it is already there (it lives there before Play), so it never blinks in at the start */
-    if (TR === 'hold') { const la = lc - SH; b = (la < 0 ? 0 : la < .12 ? ez(la / .12) : 1) * (1 - ez((lc - 7) / .12)); if (o.fly) b = la < 0 ? 0 : la < .12 ? ez(la / .12) : 1; }   /* r14 (Sandy picked B): crisp on the beat: the picture cuts in on beat 1 and out on count 7, the outline holds alone for one beat */
-    else if (TR === 'iris') { R = lc < 2 ? 1.5 * ez(lc / 2) : lc > 6 ? 1.5 * (1 - ez((lc - 6) / 2)) : 2; }
-
-    else { F = lc < 2 ? 1.1 * ez(lc / 2) : 2; H = lc > 6 ? 1.5 * ez((lc - 6) / 2) : 0; }
-    if (flyDraw(o, lc)) { b = 0; ra = 0; }
-    Object.assign(U, {}); U.fl.value = o.fly ? 1 : 0; U.w.value = w; U.k.value = k; U.R.value = R; U.F.value = F; U.H.value = H; U.b.value = b; U.bk.value = (!run && !draw.__go) ? 0 : 1; U.ra.value = ra;   /* r21: before the first click the dome stays the empty black circle, as it always looked */ tick3.material.opacity = .8 * ra; ftk.style.opacity = ra;
-    const el = Math.PI / 2 - e, ty = .5, Dd = 1.12 / Math.tan(15 * Math.PI / 180) / Math.min(1, cam.aspect) + ty;   /* r8b (Sandy): the whole circle always shows: fit the rim, never crop it */
-    cam.position.set(0, ty - Dd * Math.sin(el), Dd * Math.cos(el)); cam.up.set(0, Math.cos(el), Math.sin(el));   /* a dome, seen from below and tilted from the top down, never a bowl */ cam.lookAt(0, ty, 0);
-    rd.render(sc, cam); };
-  (function fr() { requestAnimationFrame(fr); if (!vis || document.hidden) { if (au.paused) t0 += 16; return; } const im = box.querySelector('.st.on .im'), k = im ? (q => [q.left, q.top, q.width, q.height].map(Math.round).join())(im.getBoundingClientRect()) + ',' + Math.round(box.getBoundingClientRect().left) : '';   /* r21: re-draw at rest when the layout moves (fonts, resize), so the dome sits on its column */
-    if (run || !draw.__once || k !== draw.__k) { draw.__once = 1; draw.__k = k; draw(); } })();
-})();
-/* the track's cover, from Spotify's public page info */
-fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/5vh0G0Kq0fGWvKzC4cEJOp').then(r => r.json()).then(j => { if (j.thumbnail_url) document.getElementById('cv').src = j.thumbnail_url; }).catch(() => {});
+document.write(
+  '<script src="/js/three.min.js?v=eb854986"><\/script>',
+  '<script src="/js/sky-data.js?v=87b671dd"><\/script>',
+  '<script src="/js/router.js?v=73825c6d"><\/script>',
+  '<script src="/js/space.js?v=5cacdf1d"><\/script>',
+  '<script src="/js/app.js?v=315e9845"><\/script>',
+  '<script src="/js/opening-strip.js?v=ec5ac96e"><\/script>',
+  '<script src="/js/mirror-eye.js?v=ee296db8"><\/script>',
+  '<script src="/js/card-tilt.js?v=2a9d9e3d"><\/script>',
+  '<script src="/js/elementals.js?v=49dc69c8"><\/script>',
+  '<script src="/js/statements-fit.js?v=a1fe1af1"><\/script>',
+  '<script src="/js/statements-reveal.js?v=87747762"><\/script>',
+  '<script src="/js/studio-grounded.js?v=637a718f"><\/script>',
+  '<script src="/js/phone-loops.js?v=59dc5723"><\/script>',
+  '<script src="/js/galaxy.js?v=b5110dea"><\/script>',
+  '<script src="/js/sound-logo-artist.js?v=45c316b0"><\/script>',
+  '<script src="/js/sound-laser.js?v=0cb0875d"><\/script>',
+  '<script src="/js/sound-drop.js?v=d06deb19"><\/script>',
+  '<script src="/js/sound-wave.js?v=a4c6ef04"><\/script>',
+  '<script src="/js/sound-eye.js?v=4b192919"><\/script>',
+  '<script src="/js/title-sound-data.js?v=ad0afda8"><\/script>',
+  '<script src="/js/sound-title.js?v=e1b37b4f"><\/script>',
+  '<script src="/js/moonfw.js?v=b16f8015"><\/script>',
+  '<script src="/js/moon-to-chapters.js?v=d302be5d"><\/script>',
+  '<script src="/js/statements-centre.js?v=2c43a849"><\/script>',
+  '<script src="/js/mirror-layout.js?v=0026c44f"><\/script>',
+  '<script src="/js/chapters-view.js?v=51df5b6c"><\/script>',
+  '<script src="/js/chapters.js?v=58672ab0"><\/script>',
+  '<script src="/js/reel-portal.js?v=d3335936"><\/script>',
+  '<script src="/js/demo-reel.js?v=540ac932"><\/script>',
+  '<script src="/js/start.js?v=c47b15e0"><\/script>');
 </script>
-<script>
-/* r17 (Sandy): one sound button, top right, on every page: a click turns all page sound off, another turns it back on (same icons and behaviour as 14 Chapters) */
-(() => { const b = document.getElementById('snd'), ON = b.innerHTML, OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
-  const apply = () => { const h = !!window.__hush; [window.__exAu, document.getElementById('v'), document.getElementById('pv')].forEach(m => { if (m) m.muted = h; }); b.innerHTML = h ? OFF : ON; b.setAttribute('aria-label', h ? 'Unmute' : 'Mute'); };
-  b.addEventListener('click', () => { window.__hush = !window.__hush; apply(); }); document.addEventListener('play', apply, true);
-  if (document.documentElement.classList.contains('embed')) setInterval(() => { let h = false; try { h = parent.__sndLevel === 0; } catch (e) {} if (h !== !!window.__hush) { window.__hush = h; apply(); } }, 250); })();   /* r22: inside the Mirror page, its one sound button rules */
-</script>
-<script>document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.pt-pill'); if (!a) return;
-  try { const b = parent !== window && parent.document.getElementById('top-contact'); if (b) { e.preventDefault(); b.click(); } } catch (err) {} });</script>
 </body>
 </html>
