@@ -71,7 +71,7 @@ phone: `<section id="phone">
       <div class="sprockets" aria-hidden="true"></div>
       <div class="row">
         <div class="panel phone-panel">
-          <p class="cap">A short clip I filmed on my phone at the <strong>H.R. MacMillan Space Centre</strong>.<br>On the dome, everything looks and sounds much bigger.</p>
+          <p class="cap">A short clip I filmed on my phone at the <strong>H.R. MacMillan Space Centre</strong>.<br>The dome is 65 feet across. Everything looks and sounds much bigger.</p>
           <div class="phone" id="ph">
             <div class="scr" id="scr">
               <video id="pv" data-clip="/mirror-preview/demo-reel/Mirror_in_the_dome_phone.mp4" poster="/mirror-preview/demo-reel/phone_poster.jpg" playsinline preload="metadata"></video>
