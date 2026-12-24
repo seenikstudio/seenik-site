@@ -9,7 +9,8 @@
   const set = (el, p, v) => { const val = typeof v === 'number' ? v.toFixed(1) + 'px' : v; if (el.style.getPropertyValue(p) !== val) el.style.setProperty(p, val, 'important'); touched.add(el); };
   const num = (el, p) => { const v = parseFloat(el.style.getPropertyValue(p)); return isNaN(v) ? parseFloat(getComputedStyle(el).getPropertyValue(p)) || 0 : v; };
   const L = el => { let y = 0; for (let e = el; e && e !== SV; e = e.offsetParent) y += e.offsetTop; return { top: y, bottom: y + el.offsetHeight }; };   // layout position: entrances (scale) never move it
-  const off = () => { if (!SV.classList.contains('ms-screens')) return; SV.classList.remove('ms-screens'); SV.style.removeProperty('--ms-hw'); touched.forEach(el => PROPS.forEach(p => el.style.removeProperty(p))); touched = new Set(); };
+  const off = () => { if (!SV.classList.contains('ms-screens')) return; SV.classList.remove('ms-screens'); SV.style.removeProperty('--ms-hw'); touched.forEach(el => PROPS.forEach(p => el.style.removeProperty(p))); touched = new Set();
+    SV.querySelectorAll('.ms-dr-line').forEach(e => e.remove()); };   /* Dec 23 (Sandy's white lines): the title lines sit beside the page's content, so they stayed behind on every page opened after The Mirror; they leave with it now */
   const run = () => {
     const q = s => SV.querySelector(s);
     if (!(SV.classList.contains('on') && innerWidth > 760 && q('.mir-stage') && !q('.st-stage'))) { off(); return null; }
