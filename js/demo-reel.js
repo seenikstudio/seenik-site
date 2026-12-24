@@ -205,8 +205,8 @@ function build(host, root) {
       { k: 'Hive · Torus · Tunnel', t: 'Living Geometry', img: 'ex7_geometry.jpg', s: 'Hive · Torus · Tunnel', p: ['Sacred geometries open the feature, representing the building blocks of life and creating the container for the story. Mathematically exact and locked to the beat.'] },
       { k: 'Fascia', t: 'Clockwork', img: 'ex4_clockwork.jpg', s: 'Fascia', p: ['Bands I called fascia move together like gears in a clock, stretching and pulsing with the music. Built in code.'] },
       { k: 'The Blue Jewel', t: 'Space', img: 'ex4_space.jpg', s: 'The Blue Jewel', p: ['Earth as a perfect sphere, wrapped in NASA satellite imagery. A proof of concept in 3JS, to be built upon in Unreal Engine at full cinematic quality.'] },
-      { k: 'Whale', t: 'Block-ins Built in Code', img: 'ex4_whale.jpg', s: 'Whale', p: ['A 16-metre humpback whale, built entirely in code with no models or textures, to be recreated by a 3D artist in Maya and Unreal Engine.'] },
-      { k: 'The Sun', t: 'The Low Ceiling', img: 'ex4_sun.jpg', s: 'The Sun', p: ['An effect you can only feel in a dome: the sun fills the whole sky, and the ceiling seems to come down over the audience.'] },
+      { k: 'Whale', t: 'Block-ins Built in Code', img: 'ex5_whale.jpg', vid: 'ex5_whale.mp4', s: 'Whale', p: ['A 16-metre humpback whale, built entirely in code with no models or textures, to be recreated by a 3D artist in Maya and Unreal Engine.'] },
+      { k: 'The Sun', t: 'The Low Ceiling', img: 'ex4_sun.jpg', low: 1, s: 'The Sun', p: ['An effect you can only feel in a dome: the sun fills the whole sky, and the ceiling seems to come down over the audience.'] },
       { k: 'Cymatics in Blender', t: 'Shaping Sound', img: 'ex4_sound.jpg', s: 'Cymatics in Blender', p: ['447 cymatic patterns from real Chladni plate physics, shifting in golden sand. These particle transitions play throughout the film, across fire, water, earth and sand.'] },
       { k: 'K-Patterns', t: 'Real Nature', img: 'ex4_nature.jpg', s: 'K-Patterns', p: ['Real moving imagery from licensed stock, our signature 2D asset. Kaleidoscoped, or placed at the zenith, the one spot on the dome with no warping.'] },
       { k: 'Terrain from Real Data', t: 'Flyovers', img: 'ex3_places.jpg', fly: 1, s: 'Terrain from Real Data', p: ['Squamish and Howe Sound, flown from real elevation and satellite data. A block-in to test flight comfort on the dome, to be remade in Unreal Engine.'] }
@@ -246,15 +246,25 @@ function build(host, root) {
     const CT = .6, CARD = 8, LOOP = S.length * CARD;   /* counts */
     const sc = new T3.Scene(), cam = new T3.PerspectiveCamera(30, 1, .1, 50), ld = new T3.TextureLoader();
     const tx3 = S.map(o => { if (o.fly) return null; const t = ld.load(D + o.img); t.anisotropy = 8; t.minFilter = T3.LinearMipmapLinearFilter; return t; });
+    /* the whale swims (Dec 23): its film starts when the picture arrives on count 2 and follows the counts; until it has loaded, the still stands in for that pass */
+    const swim = S.map(o => { if (!o.vid) return null; const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = D + o.vid;
+      const t = new T3.Texture(v); t.anisotropy = 8; t.minFilter = T3.LinearMipmapLinearFilter; v.addEventListener('seeked', () => { t.needsUpdate = true; if (!run && draw) draw.__k = ''; }); signal.addEventListener('abort', () => { v.pause(); v.removeAttribute('src'); v.load(); }); return { v, t, held: false, on: false }; });
+    const swimming = (w, lc) => { const { v } = w, at = Math.max(0, lc - SH) * CT, end = v.duration - .05;
+      if (lc < SH) { w.held = v.readyState < 3; w.on = false; if (!v.paused) v.pause(); if (v.currentTime && !v.seeking) v.currentTime = 0; return null; }
+      if (!w.on && v.readyState < 2) w.held = true; if (w.held) return null; w.on = true;
+      if (!v.seeking && Math.abs(v.currentTime - Math.min(at, end)) > .15) v.currentTime = Math.min(at, end);
+      if (run && at < end) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause();
+      if (v.readyState >= 2) w.t.needsUpdate = true; return w.t; };
     const NG = 96, pos = [], idx = [];
     for (let j = 0; j <= NG; j++) for (let i = 0; i <= NG; i++) pos.push(i / NG * 2 - 1, j / NG * 2 - 1, 0);
     for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) { const a = j * (NG + 1) + i, b = a + 1, c = a + NG + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
     const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
-    const U = { tB: { value: tx3[0] }, b: { value: 1 }, ra: { value: 1 }, bk: { value: 1 } };
+    const U = { tB: { value: tx3[0] }, b: { value: 1 }, ra: { value: 1 }, bk: { value: 1 }, low: { value: 0 }, sr: { value: 1 } };
     const mat = new T3.ShaderMaterial({ uniforms: U, side: T3.DoubleSide, transparent: true, depthWrite: false,
-      vertexShader: `varying vec2 vU; void main(){ vec2 a = position.xy; vec2 dc = vec2(a.x*sqrt(1.0-a.y*a.y*.5), a.y*sqrt(1.0-a.x*a.x*.5)); float r = min(1.0, length(dc)), th = r*1.5707963, ph = atan(dc.y, dc.x);
-        vU = .5 + dc*.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(sin(th)*cos(ph), cos(th), sin(th)*sin(ph), 1.0); }`,
-      fragmentShader: `uniform sampler2D tB; uniform float b, bk; varying vec2 vU; void main(){ gl_FragColor = vec4(texture2D(tB, vU).rgb * b * bk, b);   /* premultiplied: nothing of a hidden picture leaks through */ }` });
+      vertexShader: `uniform float low, sr; varying vec2 vU; void main(){ vec2 a = position.xy; vec2 dc = vec2(a.x*sqrt(1.0-a.y*a.y*.5), a.y*sqrt(1.0-a.x*a.x*.5)); float r = min(1.0, length(dc)), th = r*1.5707963, ph = atan(dc.y, dc.x);
+        vU = .5 + dc*.5; vec3 P = vec3(sin(th)*cos(ph), cos(th), sin(th)*sin(ph)); float te = sr*1.5707963; if (low > .5) P = vec3(dc.x*sin(te), cos(te), dc.y*sin(te));   /* the sun is a flat ceiling: a level disc whose edge sits on the dome */
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(P, 1.0); }`,
+      fragmentShader: `uniform sampler2D tB; uniform float b, bk, low; varying vec2 vU; void main(){ float ed = low > .5 ? 1.0 - smoothstep(.482, .5, length(vU - .5)) : 1.0; gl_FragColor = vec4(texture2D(tB, vU).rgb * b * bk * ed, b * ed);   /* premultiplied: nothing of a hidden picture leaks through */ }` });
     sc.add(new T3.Mesh(geo, mat));
     /* the glowing blue outline. r12 (Sandy): the SAME outline as the dome viewer (same thin bright core, same soft blue glow) */
     const UG = { ra: U.ra };
@@ -264,11 +274,15 @@ function build(host, root) {
       vertexShader: `varying float vS; void main(){ vS = position.y; vec2 P = vec2(cos(position.x), sin(position.x)) * (1.0 + vS * ${hw.toFixed(4)}); gl_Position = projectionMatrix * modelViewMatrix * vec4(P.x, 0.0, P.y, 1.0); }`,
       fragmentShader: `uniform float ra; varying float vS; void main(){ float g = ${soft ? 'exp(-vS*vS*3.0)' : '1.0'}; gl_FragColor = vec4(vec3(${col}) * g * ${a.toFixed(3)} * ra, 1.0); }` });
     const rimParts = [[.0035, 1, '.61, .77, 1.0', false], [.012, .35, '.37, .6, 1.0', true], [.028, .14, '.37, .6, 1.0', true]].map(([hw, a, c, s]) => { const m = new T3.Mesh(ringGeo, ringMat(hw, a, c, s)); m.renderOrder = 3; m.frustumCulled = false; sc.add(m); return m; });
+    /* the empty dome above the sun's flat ceiling: only its edge shows, in the outline's blue */
+    const US = { a: { value: 0 } }, wall = new T3.Mesh(new T3.SphereGeometry(1, 96, 48, 0, Math.PI * 2, 0, Math.PI / 2), new T3.ShaderMaterial({ uniforms: US, transparent: true, depthTest: false, depthWrite: false, blending: T3.AdditiveBlending, side: T3.FrontSide,
+      vertexShader: `varying vec3 vN, vV; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * position); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }`,
+      fragmentShader: `uniform float a; varying vec3 vN, vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(vec3(.37, .6, 1.0) * (pow(f, 5.0) * .75 + .035) * a, 1.0); }` })); wall.renderOrder = 1; sc.add(wall);
     const shell = { visible: false };
     /* the same tick as the dome viewer: on the rim at 6 o'clock, with its partner on the frame below */
     const tick3 = new T3.Line(new T3.BufferGeometry().setFromPoints([new T3.Vector3(0, 0, -1.008), new T3.Vector3(0, 0, -1.042)]), new T3.LineBasicMaterial({ color: 0xdfe8ff, transparent: true, opacity: .8, depthTest: false })); tick3.renderOrder = 4; tick3.visible = false;   /* Dec 21 (Sandy): no tick under the circle (the dome doesn't turn any more) */
     const ftk = document.createElement('i'); ftk.className = 'exftk'; box.appendChild(ftk);
-    const ez = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x)), TILT = 45 * Math.PI / 180;
+    const ez = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x)), TILT = 45 * Math.PI / 180, LOW = 62 * Math.PI / 180, SUN0 = .56;
     /* r17 (Sandy): the clock, in counts, locked to the music. Firefox reports the music's position in coarse steps, so a steady clock is locked to it
        (same method as the 14 Chapters page), plus a hair of lead for the speakers. r18 (Sandy: the waveform decides): the kick blocks of Almost Human start exactly on the 100 BPM grid
        (checked on the Sub & kick waveform), so count 1 = 0.00 s: every cut lands on the start of a kick block. Nothing moves until she clicks the Flower (or the panel). */
@@ -285,6 +299,7 @@ function build(host, root) {
        A grey see-through shade sits behind the words; the growing picture reveals it. The footage flies with the counts, unseen until count 2, so it is already in its place when it shows. */
     const flw = document.createElement('div'); flw.className = 'flw'; flw.innerHTML = `<img src="${D}squamish_fly_wide.jpg" alt=""><video muted playsinline preload="auto" data-clip="${D}squamish_fly_wide.mp4"></video><i></i>`; box.appendChild(flw);
     const [still, wv] = flw.children, shade = flw.lastChild; wv.muted = true;
+    const OPEN = 4;   /* counts the mountain takes to fill the panel (Dec 23, Sandy: one count was "way too fast"); it starts on count 2 and is full on count 6 */
     const CIRCLE = .89, RATIO = 2560 / 1166; let rolled = false, held = false;   /* the dome circle's share of its box; the footage's shape */
     const footage = lc => { if (lc == null) { held = false; if (rolled) { rolled = false; wv.pause(); wv.currentTime = 0; } return; }   /* another slide: back to its start */
       if (!rolled && wv.readyState < 3) held = held || lc >= SH;   /* not here when the picture shows: its first frame stands in for this pass, so nothing jumps half way */
@@ -292,7 +307,7 @@ function build(host, root) {
       const at = Math.min(lc * CT, wv.duration - .05), end = at >= wv.duration - .05; if (Math.abs(wv.currentTime - at) > .15) wv.currentTime = at; else rolled = true;
       if (run && !end) { if (wv.paused) wv.play().catch(() => {}); } else if (!wv.paused) wv.pause(); };
     /* until a picture is there the blue circle stays, never an empty panel */
-    const flyover = (o, lc) => { footage(o.fly ? lc : null); const on = !!o.fly && lc >= SH && (still.naturalWidth > 0 || rolled), t = on ? ez(lc - SH) : 0, s = box.querySelector('.st.on');
+    const flyover = (o, lc) => { footage(o.fly ? lc : null); const on = !!o.fly && lc >= SH && (still.naturalWidth > 0 || rolled), t = on ? ez((lc - SH) / OPEN) : 0, s = box.querySelector('.st.on');
       st.forEach(e => e.classList.toggle('flyon', on && e === s)); box.classList.toggle('flyopen', t > .5 && lc < 7.5); flw.style.visibility = on ? 'visible' : 'hidden'; cvx.style.visibility = t > 0 ? 'hidden' : ''; if (!on) return false;
       const br = box.getBoundingClientRect(), im = cvx.getBoundingClientRect(), tr = s.querySelector('.tx').getBoundingClientRect(), W = br.width, Hh = br.height, cx = im.left - br.left + im.width / 2, cy = im.top - br.top + im.height / 2;
       const q = Math.min(im.width, im.height) * CIRCLE, full = Math.max(2 * cx / (q * RATIO), 2 * (W - cx) / (q * RATIO), 2 * cy / q, 2 * (Hh - cy) / q) * 1.01;
@@ -310,7 +325,7 @@ function build(host, root) {
     const lf = root.querySelector('.wleaf3');
     const start = () => { hushOthers(); run = true; if (draw) draw.__go = 1; G0 = 0; t0 = performance.now(); a0 = null; au.currentTime = 0; au.muted = host.hush; au.play().catch(() => {});
       if (lf && !lf._busy) { lf._busy = 1; lf.classList.add('on'); if (lf._ico) lf._ico.fly(() => (playing() ? mt() - T0 : -1)); } paint(); if (draw) draw(); };
-    const pause = () => { G0 = clock(); run = false; au.pause(); wv.pause(); paint(); };
+    const pause = () => { G0 = clock(); run = false; au.pause(); wv.pause(); swim.forEach(w => w && w.v.pause()); paint(); };
     const resume = () => { hushOthers(); run = true; t0 = performance.now(); seekTo(G0); au.muted = host.hush; au.play().catch(() => {}); paint(); };
     host.pauseExplainer = () => { if (run) pause(); };
     const hushOthers = () => ['v', 'pv'].forEach(id => { const m = $(id); if (m && !m.paused) m.pause(); });   /* one sound at a time */
@@ -336,8 +351,10 @@ function build(host, root) {
         if (ps < 1.4 || hs[0].__d !== ci + '' + Math.floor(g / LOOP)) { hs.forEach((s, i) => { const f = i / Math.max(1, n - 1), o = Math.max(0, Math.min(1, (ps - f) / .15)), gl = Math.exp(-Math.pow((ps - f) / .09, 2));
           s.style.opacity = o.toFixed(3); s.style.color = `rgb(${238 - 60 * gl | 0},${242 - 20 * gl | 0},255)`; s.style.textShadow = `0 0 ${(4 + 18 * gl).toFixed(1)}px rgba(110,160,255,${(.15 + .85 * gl).toFixed(2)})`; });
           if (ps >= 1.4) hs[0].__d = run ? ci + '' + Math.floor(g / LOOP) : ''; } }
-      const flying = flyover(o, lc); if (tx3[ci]) U.tB.value = tx3[ci];
-      const e = o.fly ? 0 : TILT * (ez((lc - 2) / 1.5) - ez((lc - 4) / 1.5));   /* flat, slant from the top down, flat */
+      const flying = flyover(o, lc); swim.forEach((w, i) => { if (w && i !== ci && !w.v.paused) w.v.pause(); }); if (tx3[ci]) U.tB.value = (swim[ci] && swimming(swim[ci], lc)) || tx3[ci];
+      /* Dec 23 (Sandy: "tilting it is supposed to make that low ceiling appear"): on the sun the dome tilts further and stays tilted while the sun, flat as a ceiling, comes down over the audience to the rim */
+      const e = o.fly ? 0 : o.low ? LOW * (ez((lc - 2) / 1.5) - ez((lc - 6) / 1)) : TILT * (ez((lc - 2) / 1.5) - ez((lc - 4) / 1.5));   /* flat, slant from the top down, flat */
+      U.low.value = o.low ? 1 : 0; U.sr.value = SUN0 + (1 - SUN0) * ez((lc - 2.5) / 3); US.a.value = o.low ? e / LOW * (lc < 7 ? 1 : 0) : 0;
       let ra = flying ? 0 : 1;   /* the outline: the flyover grows straight out of it */
       if (ci === 0 && g >= LOOP) ra = Math.min(ra, ez(lc / 1));   /* the outline comes back after the flyover; Dec 21 (Sandy): the very first time it is already there (it lives there before Play), so it never blinks in at the start */
       const la = lc - SH, b = o.fly || la < 0 ? 0 : (la < .12 ? ez(la / .12) : 1) * (1 - ez((lc - 7) / .12));   /* r14 (Sandy picked B): crisp on the beat: the picture cuts in on beat 1 and out on count 7, the outline holds alone for one beat */
