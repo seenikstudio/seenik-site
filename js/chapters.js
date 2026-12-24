@@ -258,11 +258,17 @@ const load = s => { covers(s); const w = [...s.querySelectorAll('[data-later-src
   return Promise.race([new Promise(r => setTimeout(r, 4000)), Promise.all(w.map(m => m.tagName === 'IMG' ? m.decode().catch(() => {}) : new Promise(r => { if (m.readyState >= 2) r(); else ['loadeddata', 'error'].forEach(e => m.addEventListener(e, r, { once: true })); })))]); };
 let near = null; onLeave(() => { if (near) near.disconnect(); near = null; });
 const sections = () => [...SV.querySelectorAll('section.wsong')];
+/* a clip is done when all of it is here, when the browser has stopped fetching it, or when it can't be fetched */
+const fetched = m => m.error || m.networkState === 1 || m.networkState === 3 || (m.buffered.length && m.buffered.end(m.buffered.length - 1) >= m.duration - .2);
+/* the opened chapter's clips, and any other chapter already loading, finish before the next chapter starts: all at once, they stopped the one that was playing */
+const quiet = async first => { while (open && first.isConnected && (first.querySelector('video[data-later-src]') || ![...SV.querySelectorAll('.wsong video[src]')].every(fetched))) await new Promise(r => setTimeout(r, 250)); };
+/* a chapter just below or above the opened one shows its pictures at once; its clips wait for the opened chapter's, unless it is scrolled into view */
+const soon = async (first, s) => { covers(s); while (open && s.isConnected && !seen(s) && (first.querySelector('video[data-later-src]') || ![...first.querySelectorAll('video[src]')].every(fetched))) await new Promise(r => setTimeout(r, 150)); if (open && s.isConnected) load(s); };
 const watch = v => { const first = document.getElementById(v.ch ? 'wsong-' + v.ch : 'wstory');
-  near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) load(e.target); }), { root: SV, rootMargin: '700px 0px' }); sections().forEach(s => { if (s !== first) near.observe(s); }); };
+  near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) soon(first, e.target); }), { root: SV, rootMargin: '700px 0px' }); sections().forEach(s => { if (s !== first) near.observe(s); }); };
 const loadRest = async v => { const all = sections(), at = Math.max(0, all.findIndex(s => s.id === (v.ch ? 'wsong-' + v.ch : 'wstory')));
   await Promise.race([MirrorEye.warm(), new Promise(r => setTimeout(r, 4000))]);   // the Mirror is one click away: its eye comes before the other chapters
-  for (const s of all.map((s, i) => [Math.abs(i - at) - (i > at ? .5 : 0), s]).sort((a, b) => a[0] - b[0]).map(x => x[1])) { if (!open || !s.isConnected) return; await load(s); } };
+  for (const s of all.map((s, i) => [Math.abs(i - at) - (i > at ? .5 : 0), s]).sort((a, b) => a[0] - b[0]).map(x => x[1])) { await quiet(all[at]); if (!open || !s.isConnected) return; await load(s); } };
 
 /* the opened chapter's pictures start loading while the old page is still fading out */
 let held = [], heldFor;
