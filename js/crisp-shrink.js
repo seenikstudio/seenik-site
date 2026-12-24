@@ -1,8 +1,8 @@
-/* Crisp, steady shrinking for a chapter film (Final Montage, After Life). A browser shrinks a film by skipping pixels, so its thin gold lines blink at the top, bottom, left and right.
+/* Crisp, steady shrinking for a chapter film (Final Montage). A browser shrinks a film by skipping pixels, so its thin gold lines blink at the top, bottom, left and right.
    This draws the same film's picture on a canvas right on top of it, at the exact size it is shown, with every pixel counted (bicubic). The film itself, its sound, timing and clicks are untouched.
    No WebGL, or a film shown nearly as big as it is: nothing happens and the page shows the film as before. */
 (function () {
-  const FILMS = ['S14_chapter', 'S12_chapter'].map(n => `#section-view .wp-hero video[src*="${n}"]`).join();
+  const FILMS = '#section-view .wp-hero video[src*="S14_chapter"]';
   const VS = '#version 300 es\nvoid main(){ vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); gl_Position = vec4(p, 0., 1.); }';
   const FS = `#version 300 es
 precision highp float; uniform highp sampler2D film; uniform vec2 size; out vec4 o;
