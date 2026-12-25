@@ -297,14 +297,14 @@ function build(host, root) {
     const setG = g => { G0 = g; t0 = performance.now(); if (run && !au.paused) seekTo(g); };
     /* Dec 21 (Sandy): the Flyovers picture grows out of the dome circle to fill the panel, from count 2 to count 3; the mountain stays where it is, the image just expands. Count 8 wipes it out from the centre.
        A grey see-through shade sits behind the words; the growing picture reveals it. The footage flies with the counts, unseen until count 2, so it is already in its place when it shows. */
-    const flw = document.createElement('div'); flw.className = 'flw'; flw.innerHTML = `<img src="${D}squamish_fly_wide.jpg" alt=""><video muted playsinline preload="auto" data-clip="${D}squamish_fly_wide.mp4"></video><i></i>`; box.appendChild(flw);
+    const flw = document.createElement('div'); flw.className = 'flw'; flw.innerHTML = `<img src="${D}squamish_fly_wide.jpg" alt=""><video muted playsinline preload="auto" data-clip="${D}squamish_fly_even.mp4"></video><i></i>`; box.appendChild(flw);
     const [still, wv] = flw.children, shade = flw.lastChild; wv.muted = true;
     const OPEN = 4;   /* counts the mountain takes to fill the panel (Dec 23, Sandy: one count was "way too fast"); it starts on count 2 and is full on count 6 */
     const CIRCLE = .89, RATIO = 2560 / 1166; let rolled = false, held = false;   /* the dome circle's share of its box; the footage's shape */
     const footage = lc => { if (lc == null) { held = false; if (rolled) { rolled = false; wv.pause(); wv.currentTime = 0; } return; }   /* another slide: back to its start */
       if (!rolled && wv.readyState < 3) held = held || lc >= SH;   /* not here when the picture shows: its first frame stands in for this pass, so nothing jumps half way */
       wv.style.visibility = rolled && !held ? 'inherit' : 'hidden'; if (held || wv.readyState < 2 || wv.seeking) return;
-      const at = Math.min(lc * CT, wv.duration - .05), end = at >= wv.duration - .05; if (Math.abs(wv.currentTime - at) > .15) wv.currentTime = at; else rolled = true;
+      const at = Math.min(lc * CT, wv.duration - .05), end = at >= wv.duration - .05; if (Math.abs(wv.currentTime - at) > (rolled && run && !wv.paused && lc >= SH ? 1 : .15)) wv.currentTime = at; else rolled = true;   /* once the mountain is on screen its film just plays: every small jump to catch up with the counts froze it for a moment (Dec 24, Sandy: "it stutters quite a bit") */
       if (run && !end) { if (wv.paused) wv.play().catch(() => {}); } else if (!wv.paused) wv.pause(); };
     /* until a picture is there the blue circle stays, never an empty panel */
     const flyover = (o, lc) => { footage(o.fly ? lc : null); const on = !!o.fly && lc >= SH && (still.naturalWidth > 0 || rolled), t = on ? ez((lc - SH) / OPEN) : 0, s = box.querySelector('.st.on');
@@ -312,8 +312,11 @@ function build(host, root) {
       const br = box.getBoundingClientRect(), im = cvx.getBoundingClientRect(), tr = s.querySelector('.tx').getBoundingClientRect(), W = br.width, Hh = br.height, cx = im.left - br.left + im.width / 2, cy = im.top - br.top + im.height / 2;
       const q = Math.min(im.width, im.height) * CIRCLE, full = Math.max(2 * cx / (q * RATIO), 2 * (W - cx) / (q * RATIO), 2 * cy / q, 2 * (Hh - cy) / q) * 1.01;
       const mx = Math.max(cx, W - cx), my = Math.max(cy, Hh - cy), rad = q / 2 + (Math.hypot(mx, my) - q / 2) * t, k = Math.min(full, Math.max(1 + (full - 1) * t, 2 * rad / q));   /* the picture always covers the growing circle */
-      const vw = q * RATIO * k, vh = q * k; [still, wv].forEach(e => Object.assign(e.style, { width: vw + 'px', height: vh + 'px', left: (cx - vw / 2) + 'px', top: (cy - vh / 2) + 'px' }));
-      Object.assign(shade.style, { left: (tr.left - br.left - 30) + 'px', top: (tr.top - br.top - 26) + 'px', width: (tr.width + 60) + 'px', height: (tr.height + 52) + 'px' });
+      /* the picture keeps one size in the layout and only its drawing grows: a size changed on every frame snapped to whole pixels, and the mountain shook (Dec 24) */
+      const vw = q * RATIO * full, vh = q * full, lay = [vw, vh, cx, cy, tr.left - br.left, tr.top - br.top, tr.width, tr.height].map(n => n.toFixed(1)).join();
+      if (lay !== flw._lay) { flw._lay = lay; [still, wv].forEach(e => Object.assign(e.style, { width: vw + 'px', height: vh + 'px', left: (cx - vw / 2) + 'px', top: (cy - vh / 2) + 'px' }));
+        Object.assign(shade.style, { left: (tr.left - br.left - 30) + 'px', top: (tr.top - br.top - 26) + 'px', width: (tr.width + 60) + 'px', height: (tr.height + 52) + 'px' }); }
+      still.style.transform = wv.style.transform = `scale(${(k / full).toFixed(5)})`;
       if (lc < 7) flw.style.clipPath = `circle(${rad}px at ${cx}px ${cy}px)`;
       else { const c = ez(lc - 7), hx = c * mx * 1.02, hy = c * my * 1.02; flw.style.clipPath = `path(evenodd, "M0 0H${W}V${Hh}H0Z M${cx - hx} ${cy - hy}H${cx + hx}V${cy + hy}H${cx - hx}Z")`; }
       return true; };
@@ -361,7 +364,7 @@ function build(host, root) {
       U.b.value = b; U.bk.value = (!run && !draw.__go) ? 0 : 1; U.ra.value = ra;   /* r21: before the first click the dome stays the empty black circle, as it always looked */ tick3.material.opacity = .8 * ra; ftk.style.opacity = ra;
       const el = Math.PI / 2 - e, ty = .5, Dd = 1.12 / Math.tan(15 * Math.PI / 180) / Math.min(1, cam.aspect) + ty;   /* r8b (Sandy): the whole circle always shows: fit the rim, never crop it */
       cam.position.set(0, ty - Dd * Math.sin(el), Dd * Math.cos(el)); cam.up.set(0, Math.cos(el), Math.sin(el));   /* a dome, seen from below and tilted from the top down, never a bowl */ cam.lookAt(0, ty, 0);
-      rd.render(sc, cam); };
+      if (cvx.style.visibility !== 'hidden') rd.render(sc, cam); };   /* Dec 25: the dome is hidden while the mountain opens, so it isn't drawn then: all the time goes to the flight */
     (function fr() { if (!live()) return; requestAnimationFrame(fr); if (!vis || document.hidden) { if (au.paused) t0 += 16; return; } const im = box.querySelector('.st.on .im'), k = im ? (q => [q.left, q.top, q.width, q.height].map(Math.round).join())(im.getBoundingClientRect()) + ',' + Math.round(box.getBoundingClientRect().left) : '';   /* r21: re-draw at rest when the layout moves (fonts, resize), so the dome sits on its column */
       if (run || !draw.__once || k !== draw.__k) { draw.__once = 1; draw.__k = k; draw(); } })();
   })();
