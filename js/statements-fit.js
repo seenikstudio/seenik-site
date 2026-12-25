@@ -29,6 +29,10 @@
         if (el.closest('.st-top-desk')) {   // Oct 25 desktop: the Studio's opening in two lines; the second, shorter line is the bigger one (Mirror's 52px), the first a little smaller and free to run longer
           const two = el.classList.contains('mir-small'), fs = two ? 52 : Math.min(40, fitTo(el, Math.min(innerWidth - 160, 1400)));
           el.style.setProperty('font-size', fs.toFixed(2) + 'px', 'important'); el.style.translate = ''; return; }
+        if (el.classList.contains('st-one-desk')) {   // Dec 25 (Sandy): the sentence under the logo, two lines of one size, the same size as "Grounded in earth imagery…"
+          el.querySelector('.st-two').style.setProperty('display', 'inline', 'important'); el.style.setProperty('text-align', 'center', 'important'); el.style.setProperty('line-height', '1.7', 'important');
+          el.style.setProperty('font-size', (Math.min(innerWidth * .85, 1323) / 42).toFixed(2) + 'px', 'important'); el.style.translate = '';
+          const er = el.getBoundingClientRect(), pr = el.parentElement.getBoundingClientRect(); el.style.translate = ((pr.left + pr.right) / 2 - (er.left + er.right) / 2).toFixed(1) + 'px 0'; return; }
         const grow = el.closest('.st-top-say') ? 1.14 : el.closest('.st-say:not(.st-based)') ? 1.25 : el.closest('.st-based') ? 1.21 : 1;   // Oct 24: halfway back toward the earlier, bigger sizes (Seamless, dreamlike… stays as it is)
         const fs = Math.min(fitTo(el, Math.min(innerWidth - 96, 1500, 1238) * 0.95) * grow, fitTo(el, el.closest('.st-top-say') ? Math.min(innerWidth - 280, 1420) : innerWidth - 80)); el.style.setProperty('font-size', (el.closest('.st-ground') ? Math.min(fs, 38) : fs).toFixed(2) + 'px', 'important');   // Oct 24: scaled back 3%;   // as big as The Mirror's (52px, and 43px for the line under it) whenever the window is wide enough; the line under: 13 inches to the first line's 15   // the line under the opening: 13 inches to the first line's 15   // the first line keeps clear black space at both sides
         el.style.translate = ''; const er = el.getBoundingClientRect(), pr = el.parentElement.getBoundingClientRect();

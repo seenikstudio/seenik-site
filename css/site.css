@@ -1870,3 +1870,10 @@ html.direct #stage, html.direct #artist-view, html.direct #skip-intro, html.dire
 #section-view:has(demo-reel.page) { padding-top: 0 !important; }
 #section-view .sv-head:has(+ .sv-body demo-reel.page) { display: none; }
 #section-view demo-reel.page { display: block; width: 100vw; margin-inline: calc(50% - 50vw); }
+/* Dec 25 (Sandy): the logo opens the Seenik page by itself; the two lines are one sentence underneath it. Computer only: the phone keeps its own layout */
+html body #section-view .st-ground > .st-one-desk { display: none !important; }
+@media (min-width: 761px) {
+  html body #section-view .mir-sing.mir-top.st-top-desk, html body #section-view .st-ground > .st-one-ph { display: none !important; }
+  html body #section-view .st-ground > .st-one-desk { display: block !important; }
+}
+@media (min-width: 761px) and (max-height: 860px) { html body #section-view .st-stage .st-top { margin-top: max(-12px, calc(7vh - (860px - 100vh) * .65)) !important; } }   /* a laptop window: logo and Contact sit a little higher so the sentence shows without scrolling */

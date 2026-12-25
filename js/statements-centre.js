@@ -41,7 +41,8 @@
     const out = [];
     pairs.forEach((pr, i) => { const g = gaps(pr); if (!g) return; out.push({ line: pr[1].textContent.trim().replace(/\s+/g, ' ').slice(0, 44), above: +g.above.toFixed(1), below: +g.below.toFixed(1), ref: i === 2 });
       if (i === 2) return;   /* Based in North Vancouver: the reference, left as it is */
-      const W = pr[1], dA = ref.above - g.above, dB = ref.below - g.below;
+      const one = i === 0 && innerWidth > 760 && vis(pr[1].querySelector('.st-one-desk')), G = Math.max(50, Math.min(100, innerHeight * .09));   /* Dec 25 (Sandy): the sentence under the logo has the same space above it (to the logo) as below it (to the film strip), close enough to show without scrolling */
+      const W = pr[1], dA = (one ? G : ref.above) - g.above, dB = (one ? G : ref.below) - g.below;
       if (Math.abs(dA) > .5) set(W, 'margin-top', px(W, 'margin-top') + dA);
       if (Math.abs(dB) > .5) set(W, 'margin-bottom', px(W, 'margin-bottom') + dB); });
     /* the top header between its two lines */
