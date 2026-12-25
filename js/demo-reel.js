@@ -366,6 +366,6 @@ function build(host, root) {
       if (run || !draw.__once || k !== draw.__k) { draw.__once = 1; draw.__k = k; draw(); } })();
   })();
   /* the track's cover, from Spotify's public page info */
-  fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/5vh0G0Kq0fGWvKzC4cEJOp').then(r => r.json()).then(j => { if (j.thumbnail_url && live()) $('cv').src = j.thumbnail_url; }).catch(() => {});
+  const cover = n => fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/5vh0G0Kq0fGWvKzC4cEJOp').then(r => r.json()).then(j => { if (live()) $('cv').src = j.thumbnail_url; }).catch(() => { if (n < 4 && live()) setTimeout(() => cover(n + 1), 700 * 2 ** n); }); cover(0);   /* asked again when Spotify doesn't answer */
 }
 })();

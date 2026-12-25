@@ -20,15 +20,25 @@ const still = v => { const p = v.getAttribute('poster'); if (!p) return false; i
   /* album pictures for the "Hear the full song on Spotify" rows (from Spotify, at page load) */
   const art = {};   // track -> the address of its album picture, once it has loaded (640 px; the smaller one if that is missing)
   const loaded = u => new Promise((r, no) => { const p = new Image(); p.onload = () => r(u); p.onerror = no; p.src = u; });
-  const cover = sp => art[sp] || (art[sp] = fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/track/' + sp).then(r => r.json()).then(j => { const u = j.thumbnail_url; return loaded(u.replace(/ab67616d0000(1e02|4851)/, 'ab67616d0000b273')).catch(() => u); }));
+  const ask = (u, n = 0) => fetch(u).then(r => { if (!r.ok) throw r.status; return r.json(); }).catch(e => { if (n > 3) throw e; return new Promise(r => setTimeout(r, 700 * 2 ** n)).then(() => ask(u, n + 1)); });   // Spotify sometimes doesn't answer: asked again after .7, 1.4, 2.8 and 5.6 s
+  const cover = sp => art[sp] || (art[sp] = ask('https://open.spotify.com/oembed?url=https://open.spotify.com/track/' + sp).then(j => { const u = j.thumbnail_url; return loaded(u.replace(/ab67616d0000(1e02|4851)/, 'ab67616d0000b273')).catch(() => u); }));
   covers = s => Promise.all([...s.querySelectorAll('a.wfull[data-sp], a.wpl[data-sp]')].map(b => cover(b.dataset.sp).then(u => { const im = b.querySelector('.cv'); if (!im.getAttribute('src')) im.src = u; }).catch(() => { delete art[b.dataset.sp]; })));
+  /* the pre-visualization of the chapter in view opens its file ahead of the click (its first moments only, a few hundred KB), so the click plays at once (Dec 24: it waited 1.4 to 4 s for the file) */
+  let pre = null, stay = null;
+  const clip = u => { const f = document.createElement('video'); f.dataset.v = u; f.playsInline = true; f.preload = 'metadata'; f.src = u; return f; };
+  const drop = () => { if (pre) { pre.removeAttribute('src'); pre.load(); } pre = stay = null; };
+  onLeave(drop);
+  every(() => { const b = [...document.querySelectorAll('#section-view .wsong .wbtn.pv')].find(b => { const r = b.closest('.wsong').querySelector('.wpanel').getBoundingClientRect(), m = innerHeight / 2; return r.top < m && r.bottom > m; }), u = b && b.dataset.v;
+    if (!u || !b.closest('.wsong').querySelector('.wvid').hidden) return; if (u !== stay) { stay = u; return; }   // the visitor has stayed here for a moment
+    if (!pre || pre.dataset.v !== u) { drop(); stay = u; pre = clip(u); } }, 700);
+  listen('pointerover', e => { const b = e.target.closest && e.target.closest('.wbtn.pv'); if (b && pre && pre.dataset.v === b.dataset.v) pre.preload = 'auto'; });
   listen('click', e => {
     const c = e.target.closest && e.target.closest('.wbtn.pv, .wvid-x'); if (!c) return; const sec = c.closest('.wsong'); if (!sec) return; e.preventDefault();
     const vid = sec.querySelector('.wvid'), pv = sec.querySelector('.wbtn.pv');
     const stopVid = () => { vid.querySelectorAll('video').forEach(f => { f.pause(); f.remove(); }); vid.hidden = true; pv.classList.remove('on'); document.dispatchEvent(new Event('ws-pv')); };
     if (c.classList.contains('wvid-x') || !vid.hidden) { stopVid(); return; }
     stopVids(sec); music();
-    const f = document.createElement('video'); f.src = c.dataset.v; f.poster = c.dataset.v.replace('.mp4', '.jpg'); f.controls = true; f.playsInline = true; f.preload = 'auto';
+    const f = pre && pre.dataset.v === c.dataset.v && !pre.error ? pre : clip(c.dataset.v); pre = null; f.poster = c.dataset.v.replace('.mp4', '.jpg'); f.controls = true; f.preload = 'auto';
     vid.appendChild(f); vid.hidden = false; c.classList.add('on'); f.play().catch(() => {});
   });
 })();
@@ -261,7 +271,7 @@ const sections = () => [...SV.querySelectorAll('section.wsong')];
 /* a clip is done when all of it is here, when the browser has stopped fetching it, or when it can't be fetched */
 const fetched = m => m.error || m.networkState === 1 || m.networkState === 3 || (m.buffered.length && m.buffered.end(m.buffered.length - 1) >= m.duration - .2);
 /* the opened chapter's clips, and any other chapter already loading, finish before the next chapter starts: all at once, they stopped the one that was playing */
-const quiet = async first => { while (open && first.isConnected && (first.querySelector('video[data-later-src]') || ![...SV.querySelectorAll('.wsong video[src]')].every(fetched))) await new Promise(r => setTimeout(r, 250)); };
+const quiet = async first => { while (open && first.isConnected && ([...SV.querySelectorAll('.wvid video')].some(v => !v.paused) || first.querySelector('video[data-later-src]') || ![...SV.querySelectorAll('.wsong video[src]')].every(fetched))) await new Promise(r => setTimeout(r, 250)); };
 /* a chapter just below or above the opened one shows its pictures at once; its clips wait for the opened chapter's, unless it is scrolled into view */
 const soon = async (first, s) => { covers(s); while (open && s.isConnected && !seen(s) && (first.querySelector('video[data-later-src]') || ![...first.querySelectorAll('video[src]')].every(fetched))) await new Promise(r => setTimeout(r, 150)); if (open && s.isConnected) load(s); };
 const watch = v => { const first = document.getElementById(v.ch ? 'wsong-' + v.ch : 'wstory');
@@ -287,7 +297,7 @@ const ready = () => coversIn && ![...SV.querySelectorAll('img[data-later-src]')]
 return {
   enter(v) { open = true; Site.sound.stopSiteMusic(); ins.forEach(f => f(v)); place(v); { const s = document.getElementById(v.ch ? 'wsong-' + v.ch : 'wstory'); coversIn = !s; if (s) Promise.race([covers(s), new Promise(r => setTimeout(r, 250))]).then(() => { coversIn = true; }); }
     { const s = document.getElementById(v.ch ? 'wsong-' + v.ch : 'wstory'); Promise.race([new Promise(r => setTimeout(r, 1200)), Promise.all([...s.querySelectorAll('img[src]')].map(i => i.decode().catch(() => {})))]).then(() => { if (open && s.isConnected) load(s); }); } requestAnimationFrame(loop); },
-  place, ready, html, ahead,
+  place, ready, html, ahead, isOpen: () => open,
   shown(v) { shows.forEach(f => f(v)); watch(v); loadRest(v); },
   leave() { outs.forEach(f => f()); open = false; SV.querySelectorAll('.wsong video, .wsong audio').forEach(m => m.pause()); held = []; },
   warm() { snow().catch(() => {}); }

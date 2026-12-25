@@ -788,7 +788,8 @@
     dvBox = document.createElement('canvas'); dvBox.id = 'intro-desk';
     dvBox.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;opacity:0;visibility:hidden';
     dvVid = document.createElement('video'); dvVid.muted = true; dvVid.playsInline = true; dvVid.setAttribute('playsinline', ''); dvVid.preload = 'auto';
-    Site.later(() => { dvVid.src = hi ? 'preview/space-img/intro-desk-4k.mp4?v=1' : 'preview/space-img/intro-desk.mp4?v=1'; });
+    const introFile = () => { if (window.Chapters && Chapters.isOpen && Chapters.isOpen()) return setTimeout(introFile, 1000);   /* not while a visitor watches the chapters: its 16 MB slowed their films (Dec 24) */
+      dvVid.src = hi ? 'preview/space-img/intro-desk-4k.mp4?v=1' : 'preview/space-img/intro-desk.mp4?v=1'; }; Site.later(introFile);
     dvVid.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
     document.body.appendChild(dvVid); { const st0 = document.getElementById('stage'); st0.parentNode.insertBefore(dvBox, st0); }   /* starts UNDER the particle layer: the sEEnik explosion plays in front of the plate */
     dvDiv = document.createElement('div'); dvDiv.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;pointer-events:none;background:#000;display:none'; { const st0 = document.getElementById('stage'); st0.parentNode.insertBefore(dvDiv, st0); }
