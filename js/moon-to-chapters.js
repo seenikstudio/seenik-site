@@ -10,7 +10,7 @@
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true }); scan();
   /* clicking the moon (or its words): everything else fades to black, the moon bursts into one big firework of warm gold and white sparks; while the sparks are in the air
      the 14 Chapters page is put in place behind the black, and the black lifts as soon as it is ready. Never a white flash. Reduced motion: a plain fade. */
-  document.addEventListener('mouseover', e => { if (e.target.closest && e.target.closest('.ms-moon-go')) { Chapters.warm(); new Image().src = '/worlds-preview/arc_band_full.jpg'; } });
+  document.addEventListener('mouseover', e => { if (e.target.closest && e.target.closest('.ms-moon-go')) { Chapters.warm(); new Image().src = '/worlds-preview/arc_band_full.jpg?v=840655bc'; } });
   let going = false;
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.ms-moon-go'); if (!b) return; e.preventDefault(); e.stopPropagation(); if (going) return; going = true;
