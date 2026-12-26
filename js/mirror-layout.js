@@ -140,7 +140,7 @@
       set(close, 'margin-bottom', Math.max(0, L(gv).top - (A - Hc) / 2 + A - L(close).bottom)); }
     last = true; return last; };
   const open = () => SV.classList.contains('on') && SV.querySelector('.mir-stage');
-  setInterval(() => { if (open() || SV.classList.contains('ms-screens')) run(); }, 250); addEventListener('resize', run);
+  setInterval(() => { if (window.__calm) return; /* the mountain is flying (demo-reel.js) */ if (open() || SV.classList.contains('ms-screens')) run(); }, 250); addEventListener('resize', run);
   /* lays the page out every frame until the eye keeps its size and place for 3 frames; the router shows the page after that, so nothing jolts */
   window.MirrorLayout = { run, settled: () => new Promise(done => { const t0 = performance.now(); let was = '', n = 0;
     const f = () => { if (!open() || innerWidth <= 760) return done(); run(); const r = SV.querySelector('.mir-hero').getBoundingClientRect(), k = [Math.round(r.top), Math.round(r.width), SV.scrollHeight >> 3].join();

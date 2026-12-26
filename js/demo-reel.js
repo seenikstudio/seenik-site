@@ -97,7 +97,9 @@ customElements.define('demo-reel', class extends HTMLElement {
       const size = () => this.style.setProperty('--dw', this.clientWidth + 'px'); size(); this._size = new ResizeObserver(size); this._size.observe(this);
       build(this, root); this._sound();
       /* its own page: the clips load at once. Inside the Mirror: after the eye, or as soon as the visitor touches the reel */
-      const clips = () => { if (!this.isConnected) return; root.querySelectorAll('video[data-clip]').forEach(m => { m.src = m.dataset.clip; m.removeAttribute('data-clip'); }); };
+      const clips = () => { if (!this.isConnected) return; root.querySelectorAll('video[data-clip]').forEach(m => { const u = m.dataset.clip; m.removeAttribute('data-clip');
+        if (m.dataset.whole == null) { m.src = u; return; }   /* the flight: all of it in memory before it plays, so it never waits for the internet */
+        fetch(u).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => { if (this.isConnected) m.src = m._blob = URL.createObjectURL(b); }).catch(() => { m.src = u; }); }); };
       if (this.classList.contains('page')) clips(); else { MirrorEye.first(clips); root.addEventListener('pointerdown', clips, { capture: true, once: true }); } });
     document.addEventListener('site-sound', () => this._sound(), { signal: this._stop.signal });
     root.addEventListener('play', () => this._sound(), true);
@@ -295,31 +297,52 @@ function build(host, root) {
     const clock = () => (!run ? G0 : playing() ? (mt() - T0) / CT : G0 + (performance.now() - t0) / 1000 / CT);
     const seekTo = g => { a0 = null; au.currentTime = (((g * CT + T0) % TRK) + TRK) % TRK; };
     const setG = g => { G0 = g; t0 = performance.now(); if (run && !au.paused) seekTo(g); };
-    /* Dec 21 (Sandy): the Flyovers picture grows out of the dome circle to fill the panel, from count 2 to count 3; the mountain stays where it is, the image just expands. Count 8 wipes it out from the centre.
-       A grey see-through shade sits behind the words; the growing picture reveals it. The footage flies with the counts, unseen until count 2, so it is already in its place when it shows. */
-    const flw = document.createElement('div'); flw.className = 'flw'; flw.innerHTML = `<img src="${D}squamish_fly_wide.jpg" alt=""><video muted playsinline preload="auto" data-clip="${D}squamish_fly_even.mp4"></video><i></i>`; box.appendChild(flw);
-    const [still, wv] = flw.children, shade = flw.lastChild; wv.muted = true;
+    /* Dec 21 (Sandy): the Flyovers picture grows out of the dome circle to fill the panel; the mountain stays where it is, the image just expands. Count 8 wipes it out from the centre.
+       A grey see-through shade sits behind the words; the growing picture reveals it. The footage flies with the counts, unseen until count 2, so it is already in its place when it shows.
+       Dec 25 (Sandy: "it's not smooth", with a recording): the opening used to be redrawn step by step by this script, and a busy moment on the page swallowed steps. Now the whole opening is handed to the
+       graphics chip before it starts: a round window (lens) that only gets scaled, and the footage inside it scaled against it. The rest of the page stands still meanwhile (calm). */
+    const flw = document.createElement('div'); flw.className = 'flw'; flw.innerHTML = `<div style="position:absolute;border-radius:50%;overflow:hidden;will-change:transform"><img src="${D}squamish_fly_wide_still2.jpg" alt="" style="will-change:transform"><video muted playsinline preload="auto" data-clip="${D}squamish_fly_wide_still2.mp4" style="will-change:transform"></video><div style="position:absolute;width:0;height:0;transform-origin:0 0;will-change:transform"><i></i></div></div><b style="position:absolute;background:#050508;will-change:transform"></b>`; box.appendChild(flw);
+    const lens = flw.firstChild, cover = flw.lastChild, [still, wv, flat] = lens.children, shade = flat.firstChild; wv.muted = true;
+    signal.addEventListener('abort', () => { calm(false); if (wv._blob) URL.revokeObjectURL(wv._blob); });
     const OPEN = 4;   /* counts the mountain takes to fill the panel (Dec 23, Sandy: one count was "way too fast"); it starts on count 2 and is full on count 6 */
-    const CIRCLE = .89, RATIO = 2560 / 1166; let rolled = false, held = false;   /* the dome circle's share of its box; the footage's shape */
+    const CIRCLE = .89, RATIO = 2560 / 1166, SOFT = .35; let rolled = false, held = false;   /* the dome circle's share of its box; the footage's shape; counts the first picture takes to appear in the circle, before it grows */
     const footage = lc => { if (lc == null) { held = false; if (rolled) { rolled = false; wv.pause(); wv.currentTime = 0; } return; }   /* another slide: back to its start */
-      if (!rolled && wv.readyState < 3) held = held || lc >= SH;   /* not here when the picture shows: its first frame stands in for this pass, so nothing jumps half way */
+      if (!rolled && wv.readyState < 3) held = held || lc >= SH - SOFT;   /* not here when the picture shows: its first frame stands in for this pass, so nothing jumps half way */
       wv.style.visibility = rolled && !held ? 'inherit' : 'hidden'; if (held || wv.readyState < 2 || wv.seeking) return;
-      const at = Math.min(lc * CT, wv.duration - .05), end = at >= wv.duration - .05; if (Math.abs(wv.currentTime - at) > (rolled && run && !wv.paused && lc >= SH ? 1 : .15)) wv.currentTime = at; else rolled = true;   /* once the mountain is on screen its film just plays: every small jump to catch up with the counts froze it for a moment (Dec 24, Sandy: "it stutters quite a bit") */
+      const at = Math.min(lc * CT, wv.duration - .05), end = at >= wv.duration - .05; if (Math.abs(wv.currentTime - at) > (rolled && run && !wv.paused && lc >= SH - SOFT ? 1 : .15)) wv.currentTime = at; else rolled = true;   /* once the mountain is on screen its film just plays: every small jump to catch up with the counts froze it for a moment */
       if (run && !end) { if (wv.paused) wv.play().catch(() => {}); } else if (!wv.paused) wv.pause(); };
+    /* calm: while the mountain flies, everything else that draws on the page (stars, domes, small loops) waits; it goes on where it was afterwards, or at once when the page is touched */
+    const rafN = window.requestAnimationFrame.bind(window), cafN = window.cancelAnimationFrame.bind(window), wait = new Map(); let calmOn = false, wid = 1e9, films = [];
+    const calm = v => { if (v === calmOn) return; calmOn = v; window.__calm = v;
+      if (v) { window.requestAnimationFrame = f => { if (!calmOn) return rafN(f); wait.set(++wid, f); return wid; }; window.cancelAnimationFrame = n => { if (!wait.delete(n)) cafN(n); };
+        films = [...document.querySelectorAll('video'), ...root.querySelectorAll('video')].filter(m => m !== wv && !m.paused && m.muted); films.forEach(m => m.pause()); }
+      else { window.requestAnimationFrame = rafN; window.cancelAnimationFrame = cafN; const q = [...wait.values()]; wait.clear(); q.forEach(f => rafN(f)); films.forEach(m => { if (m.isConnected && m.paused) m.play().catch(() => {}); }); films = []; } };
+    let touched = 0; ['wheel', 'scroll', 'pointerdown', 'keydown', 'touchstart', 'resize'].forEach(e => addEventListener(e, () => { touched = performance.now(); calm(false); }, { signal, passive: true, capture: true }));
+    /* the opening and the wipe, worked out once for this panel size */
+    let open_ = null, wipe = null, layKey = '', away = null;
+    const build = () => { const s = box.querySelector('.st.on'), br = box.getBoundingClientRect(), im = cvx.getBoundingClientRect(), tr = s.querySelector('.tx').getBoundingClientRect(), W = br.width, Hh = br.height, cx = im.left - br.left + im.width / 2, cy = im.top - br.top + im.height / 2;
+      const key = [W, Hh, cx, cy, im.width, im.height, tr.left - br.left, tr.top - br.top, tr.width, tr.height].map(n => n.toFixed(1)).join(); if (key === layKey && open_) return; layKey = key;
+      const q = Math.min(im.width, im.height) * CIRCLE, full = Math.max(2 * cx / (q * RATIO), 2 * (W - cx) / (q * RATIO), 2 * cy / q, 2 * (Hh - cy) / q) * 1.01, mx = Math.max(cx, W - cx), my = Math.max(cy, Hh - cy), R1 = Math.hypot(mx, my), vw = q * RATIO * full, vh = q * full;
+      const at = (e, l, t, w, h) => Object.assign(e.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px' });
+      at(lens, cx - q / 2, cy - q / 2, q, q); at(still, q / 2 - vw / 2, q / 2 - vh / 2, vw, vh); at(wv, q / 2 - vw / 2, q / 2 - vh / 2, vw, vh); at(flat, q / 2, q / 2, 0, 0);
+      at(shade, tr.left - br.left - 30 - cx, tr.top - br.top - 26 - cy, tr.width + 60, tr.height + 52); at(cover, cx - mx * 1.02, cy - my * 1.02, mx * 2.04, my * 2.04);
+      const N = 480, L = [], I = [], F = []; for (let n = 0; n <= N; n++) { const t = ez(n / N), rad = q / 2 + (R1 - q / 2) * t, z = 2 * rad / q;   /* Dec 26 (Sandy: from A directly to B, nothing in between): the wide shot stands in its final size and place from its first picture, and the circle is only a window opening over it; before, the picture grew too, and stopped a third of the way */
+        L.push({ transform: `scale(${z.toFixed(6)})` }); I.push({ transform: `scale(${(1 / z).toFixed(6)})` }); F.push({ transform: `scale(${(1 / z).toFixed(6)})` }); }
+      const C = []; for (let n = 0; n <= 60; n++) C.push({ transform: `scale(${ez(n / 60).toFixed(5)})` });
+      [...(open_ || []), ...(wipe || [])].forEach(a => a.cancel());
+      const mk = (e, k, d) => { const a = e.animate(k, { duration: d * CT * 1000, fill: 'both', easing: 'linear' }); a.pause(); a.currentTime = 0; return a; };
+      open_ = [mk(lens, L, OPEN), mk(still, I, OPEN), mk(wv, I, OPEN), mk(flat, F, OPEN)]; wipe = [mk(cover, C, 1)]; };
+    const drive = (as, c, d) => { const ms = Math.max(0, Math.min(d, c)) * CT * 1000, a = as[0], end = ms <= 0 || c >= d;   /* started once, then left alone: only a pause, an arrow or a real gap moves it */
+      if (run && !end) { if (a.playState !== 'running' || Math.abs(a.currentTime - ms) > 80) { const t = document.timeline.currentTime - ms; as.forEach(x => { x.startTime = t; }); } }
+      else if (a.playState === 'running' ? !(c >= d) : Math.abs(a.currentTime - ms) > 1) as.forEach(x => { x.pause(); x.currentTime = ms; }); };
     /* until a picture is there the blue circle stays, never an empty panel */
-    const flyover = (o, lc) => { footage(o.fly ? lc : null); const on = !!o.fly && lc >= SH && (still.naturalWidth > 0 || rolled), t = on ? ez((lc - SH) / OPEN) : 0, s = box.querySelector('.st.on');
-      st.forEach(e => e.classList.toggle('flyon', on && e === s)); box.classList.toggle('flyopen', t > .5 && lc < 7.5); flw.style.visibility = on ? 'visible' : 'hidden'; cvx.style.visibility = t > 0 ? 'hidden' : ''; if (!on) return false;
-      const br = box.getBoundingClientRect(), im = cvx.getBoundingClientRect(), tr = s.querySelector('.tx').getBoundingClientRect(), W = br.width, Hh = br.height, cx = im.left - br.left + im.width / 2, cy = im.top - br.top + im.height / 2;
-      const q = Math.min(im.width, im.height) * CIRCLE, full = Math.max(2 * cx / (q * RATIO), 2 * (W - cx) / (q * RATIO), 2 * cy / q, 2 * (Hh - cy) / q) * 1.01;
-      const mx = Math.max(cx, W - cx), my = Math.max(cy, Hh - cy), rad = q / 2 + (Math.hypot(mx, my) - q / 2) * t, k = Math.min(full, Math.max(1 + (full - 1) * t, 2 * rad / q));   /* the picture always covers the growing circle */
-      /* the picture keeps one size in the layout and only its drawing grows: a size changed on every frame snapped to whole pixels, and the mountain shook (Dec 24) */
-      const vw = q * RATIO * full, vh = q * full, lay = [vw, vh, cx, cy, tr.left - br.left, tr.top - br.top, tr.width, tr.height].map(n => n.toFixed(1)).join();
-      if (lay !== flw._lay) { flw._lay = lay; [still, wv].forEach(e => Object.assign(e.style, { width: vw + 'px', height: vh + 'px', left: (cx - vw / 2) + 'px', top: (cy - vh / 2) + 'px' }));
-        Object.assign(shade.style, { left: (tr.left - br.left - 30) + 'px', top: (tr.top - br.top - 26) + 'px', width: (tr.width + 60) + 'px', height: (tr.height + 52) + 'px' }); }
-      still.style.transform = wv.style.transform = `scale(${(k / full).toFixed(5)})`;
-      if (lc < 7) flw.style.clipPath = `circle(${rad}px at ${cx}px ${cy}px)`;
-      else { const c = ez(lc - 7), hx = c * mx * 1.02, hy = c * my * 1.02; flw.style.clipPath = `path(evenodd, "M0 0H${W}V${Hh}H0Z M${cx - hx} ${cy - hy}H${cx + hx}V${cy + hy}H${cx - hx}Z")`; }
-      return true; };
+    const flyover = (o, lc) => { footage(o.fly ? lc : null); const here = !!o.fly && (still.naturalWidth > 0 || rolled), on = here && lc >= SH, t = on ? ez((lc - SH) / OPEN) : 0, s = box.querySelector('.st.on');
+      calm(run && here && lc > .3 && lc < 7.95 && performance.now() - touched > 1500);
+      st.forEach(e => e.classList.toggle('flyon', on && e === s)); box.classList.toggle('flyopen', t > .5 && lc < 7.5); cvx.style.visibility = t > 0 ? 'hidden' : '';
+      if (!here) { if (flw._on) { flw._on = 0; const gone = run && lens._c > 7.8; lens.style.visibility = 'hidden'; flw.style.opacity = 1; if (gone) { away = flw.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 }); away.onfinish = () => { away = null; if (!flw._on) flw.style.visibility = 'hidden'; }; } else flw.style.visibility = 'hidden'; } return false; }   /* the wipe is over: its dark melts into the panel */
+      if (away) { away.cancel(); away = null; } flw._on = 1; lens._c = lc; build(); flw.style.visibility = 'visible'; lens.style.visibility = 'inherit';
+      flw.style.opacity = on ? 1 : .002;   /* nearly invisible before count 2, so the graphics chip has the picture ready; on count 2 it is there at once */
+      drive(open_, lc - SH, OPEN); drive(wipe, lc - 7, 1); return on; };
     const base = show; show = j => { const c = ((j % S.length) + S.length) % S.length; const g = clock(); setG(Math.floor(g / LOOP) * LOOP + c * CARD); base(c); if (draw) draw(); };
     /* pause / play, bottom-left of the panel; a click anywhere on the panel does the same */
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'expp'; box.appendChild(pb);
@@ -328,7 +351,7 @@ function build(host, root) {
     const lf = root.querySelector('.wleaf3');
     const start = () => { hushOthers(); run = true; if (draw) draw.__go = 1; G0 = 0; t0 = performance.now(); a0 = null; au.currentTime = 0; au.muted = host.hush; au.play().catch(() => {});
       if (lf && !lf._busy) { lf._busy = 1; lf.classList.add('on'); if (lf._ico) lf._ico.fly(() => (playing() ? mt() - T0 : -1)); } paint(); if (draw) draw(); };
-    const pause = () => { G0 = clock(); run = false; au.pause(); wv.pause(); swim.forEach(w => w && w.v.pause()); paint(); };
+    const pause = () => { G0 = clock(); run = false; calm(false); au.pause(); wv.pause(); swim.forEach(w => w && w.v.pause()); paint(); if (flw._on && draw) draw();   /* paused while the mountain opens: it stops right there */ };
     const resume = () => { hushOthers(); run = true; t0 = performance.now(); seekTo(G0); au.muted = host.hush; au.play().catch(() => {}); paint(); };
     host.pauseExplainer = () => { if (run) pause(); };
     const hushOthers = () => ['v', 'pv'].forEach(id => { const m = $(id); if (m && !m.paused) m.pause(); });   /* one sound at a time */
@@ -365,7 +388,7 @@ function build(host, root) {
       const el = Math.PI / 2 - e, ty = .5, Dd = 1.12 / Math.tan(15 * Math.PI / 180) / Math.min(1, cam.aspect) + ty;   /* r8b (Sandy): the whole circle always shows: fit the rim, never crop it */
       cam.position.set(0, ty - Dd * Math.sin(el), Dd * Math.cos(el)); cam.up.set(0, Math.cos(el), Math.sin(el));   /* a dome, seen from below and tilted from the top down, never a bowl */ cam.lookAt(0, ty, 0);
       if (cvx.style.visibility !== 'hidden') rd.render(sc, cam); };   /* Dec 25: the dome is hidden while the mountain opens, so it isn't drawn then: all the time goes to the flight */
-    (function fr() { if (!live()) return; requestAnimationFrame(fr); if (!vis || document.hidden) { if (au.paused) t0 += 16; return; } const im = box.querySelector('.st.on .im'), k = im ? (q => [q.left, q.top, q.width, q.height].map(Math.round).join())(im.getBoundingClientRect()) + ',' + Math.round(box.getBoundingClientRect().left) : '';   /* r21: re-draw at rest when the layout moves (fonts, resize), so the dome sits on its column */
+    (function fr() { if (!live()) return; rafN(fr); if (!vis || document.hidden) { if (au.paused) t0 += 16; return; } const im = box.querySelector('.st.on .im'), k = im ? (q => [q.left, q.top, q.width, q.height].map(Math.round).join())(im.getBoundingClientRect()) + ',' + Math.round(box.getBoundingClientRect().left) : '';   /* r21: re-draw at rest when the layout moves (fonts, resize), so the dome sits on its column */
       if (run || !draw.__once || k !== draw.__k) { draw.__once = 1; draw.__k = k; draw(); } })();
   })();
   /* the track's cover, from Spotify's public page info */
