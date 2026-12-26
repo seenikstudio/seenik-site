@@ -1493,7 +1493,7 @@
       if (f > start + len * per) { el.textContent = to; clearInterval(flipTimer); done(); }
     }, 16);
   }
-  function openArtist() { document.body.dataset.spacePage = 'artist';
+  function openArtist() { document.body.dataset.spacePage = 'artist'; Site.at({ page: 'artist' });
     phase = 'artist'; phaseT = 0;
     const art = menuRings.find(m => m.btn.dataset.key === 'artist');
     // everything else explodes: the field scatters outward, the other rings burst, the scene fades to black
