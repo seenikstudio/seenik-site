@@ -152,3 +152,8 @@ html body #section-view .ms-dr-click { font-size: clamp(9px, .66vw, 11px); lette
 /* the eye's still picture: only the stand-in when the live eye can't draw */
 #section-view .mir-par > img { opacity: 0; }
 body.eye-still #section-view .mir-par > img { opacity: 1; }
+
+/* Dec 26 (Sandy: "it all needs to come in at the same time"): The Mirror's words, eye, clusters and everything under them fade in as one; mirror-eye.js puts eye-in on the stage once the eye is drawn */
+#section-view .sv-body:has(> .mir-stage) { transition: opacity .6s ease; }
+#section-view .sv-body:has(> .mir-stage:not(.eye-in)) { opacity: 0; }
+#section-view.turning .sv-body:has(> .mir-stage) { transition: none; }

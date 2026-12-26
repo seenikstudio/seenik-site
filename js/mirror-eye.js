@@ -8,7 +8,10 @@
 // With no mouse the whole thing sways on its own, so it always reads as 3D. Outside the outer ring the black melts into space.
 (function () {
   /* the still picture has its own words in it, so it never shows together with the live eye: it is only the stand-in if the live eye can't draw */
-  let ok = false, checked = 0, failed = false, host = null; const standIn = () => { failed = true; document.body.classList.add('eye-still'); };
+  let ok = false, checked = 0, failed = false, host = null;
+  /* Dec 26 (Sandy: "I saw only the words"): everything on The Mirror comes in at the same time as the eye, never before it (mirror.css, .eye-in) */
+  const together = () => { const s = document.querySelector('#section-view .mir-stage'); if (s) s.classList.add('eye-in'); };
+  const standIn = () => { failed = true; document.body.classList.add('eye-still'); together(); };
   window.MirrorEye = { warm: () => Promise.resolve(), ready: () => failed || (ok && host === document.querySelector('#section-view .mir-hero .mir-par')) };
   /* on the Mirror the eye is what you see first, so the page's clips start loading right after its pictures (5 s at most) */
   MirrorEye.first = f => Promise.race([MirrorEye.warm(), new Promise(r => setTimeout(r, 5000))]).then(f);
@@ -19,13 +22,15 @@
   addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth * 2 - 1; mouse.ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   addEventListener('deviceorientation', e => { if (e.gamma == null) return; mouse.tx = Math.max(-1, Math.min(1, e.gamma / 30)); mouse.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 30)); }, { passive: true });
   const load = src => new Promise((r, no) => { const i = new Image(); i.onload = () => r(i); i.onerror = no; i.src = src; });
-  let asked = null; const fetchEye = () => asked || (asked = Promise.all([load(ED.img), load(ED.mask), load(ED.base), load(ED.lines)]).then(a => { imgs = a; }, standIn));
+  let asked = null; const fetchEye = () => asked || (asked = Promise.all([load(ED.base), load(ED.lines)]).then(a => { imgs = a; }, standIn));
   MirrorEye.warm = fetchEye;   // its pictures ahead of time
+  /* on every other page they come in quietly once that page is up, so the eye is there when The Mirror is opened */
+  Site.later(() => { const go = () => setTimeout(fetchEye, 600); if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); });
 
   const VERT = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
   const FRAG = `
     precision highp float;
-    uniform sampler2D tex, msk, base, lines; uniform float uTime, uB; uniform vec2 uM;
+    uniform sampler2D base, lines; uniform float uTime, uB; uniform vec2 uM;
     varying vec2 vUv;
     const vec2 PX = vec2(2400.0, 1950.0);
     const vec2 C = vec2(1200.0, 975.0);          // centre of the rings
@@ -150,7 +155,7 @@
   }
 
   function setup(h) {
-    host = h;
+    host = h; setTimeout(together, 8000);   /* a computer that can't draw it is not kept waiting */
     if (!R) {
       cv = document.createElement('canvas'); cv.className = 'eye-live';
       cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;';
@@ -158,7 +163,7 @@
       R.setPixelRatio(Math.min(devicePixelRatio, PHONE ? 1.5 : 2)); R.setClearColor(0x000000, 0);
       const T = (im, mip) => { const t = new THREE.Texture(im); t.needsUpdate = true; t.flipY = false; t.magFilter = THREE.LinearFilter;
         t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.generateMipmaps = !!mip; return t; };
-      U = { tex: { value: T(imgs[0]) }, msk: { value: T(imgs[1]) }, base: { value: T(imgs[2], true) }, lines: { value: T(imgs[3], true) }, uTime: { value: 0 }, uM: { value: new THREE.Vector2() }, uB: { value: 0 } };
+      U = { base: { value: T(imgs[0], true) }, lines: { value: T(imgs[1], true) }, uTime: { value: 0 }, uM: { value: new THREE.Vector2() }, uB: { value: 0 } };
       scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(40, 1600 / 1300, 0.01, 50); cam.position.set(0, 0, 3.2);
       const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthTest: false, depthWrite: false }));
       quad.frustumCulled = false; quad.renderOrder = -1; scene.add(quad);
@@ -186,7 +191,7 @@
     // the eye is shown once it really draws: with the page's own fade, or gently by itself when the page is already up
     if (!ok && checked < 40) { checked++; const gl = R.getContext(), px = new Uint8Array(4);
       gl.readPixels(Math.floor(cv.width / 2), Math.floor(cv.height * 0.35), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-      if (px[3] > 20) { ok = true; if (!host.closest('.turning')) cv.style.transition = 'opacity .9s ease'; cv.style.opacity = '1'; }
+      if (px[3] > 20) { ok = true; together(); cv.style.opacity = '1'; }
       else if (checked === 40) { cv.style.display = 'none'; standIn(); } }
   })(performance.now());
 })();
