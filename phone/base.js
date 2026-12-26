@@ -13,10 +13,20 @@ const Phone = (() => {
     P.resized.forEach(f => f());
   };
   addEventListener('resize', size);
+  /* the end of a soft arrival: the opening's page is put away unseen. (It used to slide off to the right on top of the new page: Sandy's "black swipe", Dec 26) */
+  P.unsoft = () => { const a = document.getElementById('artist'); a.style.transition = 'none'; document.body.classList.remove('soft'); void a.offsetWidth; requestAnimationFrame(() => { a.style.transition = ''; }); };
 
-  /* the next view comes in from the right, going back brings the last one from the left */
-  const go = to => {
-    if (to === P.view) return; const from = P.view; P.view = document.body.dataset.view = to;
+  /* The phone's own Back (Sandy, Dec 26: closing a film closed the whole website). Everything that opens is one step in the browser's history: a page, a film, a picture, a write-up.
+     Back takes the last step back, exactly like the page's own back arrow and ×, which use the same way. A step that no longer leads anywhere (null) is passed over */
+  const steps = []; let going = 0; try { history.replaceState({ n: 0 }, ''); } catch (e) {}
+  P.step = f => { steps.push(f); try { history.pushState({ n: steps.length }, ''); } catch (e) {} };
+  P.back = other => { if (!steps.length) { if (other) other(); return; } const t = performance.now(); if (t - going < 600) return; going = t; history.back(); };
+  P.forget = test => steps.forEach((f, i) => { if (f && test(f)) steps[i] = null; });
+  addEventListener('popstate', e => { going = 0; const n = (e.state && e.state.n) || 0; if (n > steps.length) { while (steps.length < n) steps.push(null); return; } let did = false; while (steps.length > n) { const f = steps.pop(); if (f) { did = true; f(); } } if (!did && n) history.back(); });
+
+  /* the next view comes in from the right, going back brings the last one from the left. quiet = this is a step back, or the way out of the opening */
+  const go = (to, quiet) => {
+    if (to === P.view) return; const from = P.view; if (!quiet) P.step(() => from === 'artist' ? P.openArtist('', true) : go(from, true)); P.view = document.body.dataset.view = to;
     if (P.leave[from]) P.leave[from](to);
     views.forEach(v => { v.classList.toggle('on', v.id === to); v.classList.toggle('left', v.id !== to && (to === 'explainer' ? v.id === 'home' || v.id === 'studio' : v.id !== 'explainer' && order.indexOf(v.id) < order.indexOf(to))); });
     if (P.enter[to]) P.enter[to](from);
@@ -43,7 +53,7 @@ const Phone = (() => {
     const drop = () => { const d = g; g = null; if (!d || !d.on) return; const l = d.pts, z = l[l.length - 1]; let f = l[0]; for (const s of l) if (z.t - s.t <= 90) { f = s; break; }
       const v = d.end - z.t > 70 || z.t === f.t ? 0 : -(z.p - f.p) / (z.t - f.t), w = u(x), dx = x - d.x0, dir = Math.abs(v) > .18 ? Math.sign(v) : Math.abs(dx) > 14 ? Math.sign(dx) : 0;
       to(w % 1 < .001 || w % 1 > .999 ? Math.round(w) : dir > 0 ? Math.ceil(w) : dir < 0 ? Math.floor(w) : Math.round(w), v); };
-    box.addEventListener('touchstart', e => { if (e.touches.length > 1) { drop(); return; } if ((o.locked && o.locked()) || e.target.closest(SKIP)) return; const s = spot(e); g = { s, on: false, pts: [] }; if (run) { /* caught in mid slide: it stays under the finger */ stop(); g.on = true; grab(s); } }, { passive: true });
+    box.addEventListener('touchstart', e => { if (e.touches.length > 1) { /* a second finger is a zoom, never a swipe */ if (g && g.on) to(now); g = null; return; } if ((o.locked && o.locked()) || e.target.closest(SKIP)) return; const s = spot(e); g = { s, on: false, pts: [] }; if (run) { /* caught in mid slide: it stays under the finger */ stop(); g.on = true; grab(s); } }, { passive: true });
     const grab = s => { const w = u(x), k = Math.round(w), exact = Math.abs(w - k) < .002; g.x0 = x; g.p0 = s.p; g.lo = o.at(Math.max(0, exact ? k - 1 : Math.floor(w))); g.hi = o.at(Math.min(o.count - 1, exact ? k + 1 : Math.ceil(w))); g.pts = [s]; };
     box.addEventListener('touchmove', e => { if (!g || e.touches.length > 1) return; const s = spot(e); if (!g.on) { const dp = Math.abs(s.p - g.s.p), dq = Math.abs(s.q - g.s.q); if (dp < 6 && dq < 6) return; if (dq > dp) { g = null; return; } g.on = true; if (o.start) o.start(); grab(s); return; }
       g.pts.push(s); if (g.pts.length > 12) g.pts.shift(); put(clamp(g.x0 - (s.p - g.p0), g.lo, g.hi)); }, { passive: true });
@@ -119,11 +129,12 @@ const Phone = (() => {
   P.resized.push(lay); timeline(bed.querySelector('.tl'), film, 0, tall);
   let hideT; const peek = () => { pl.classList.add('show'); clearTimeout(hideT); hideT = setTimeout(() => pl.classList.remove('show'), 2200); };
   film.addEventListener('play', () => { pl.classList.add('run'); peek(); }); film.addEventListener('pause', () => pl.classList.remove('run'));
-  pl.addEventListener('click', e => { if (e.target.closest('.x')) { pl.classList.remove('on'); drop(film); return; } if (film.paused) play(film); else { film.pause(); } });
+  pl.addEventListener('click', e => { if (e.target.closest('.x')) { P.back(shutFilm); return; } if (film.paused) play(film); else { film.pause(); } });
   /* a film with sound is running (the story's music is no film) */
   P.still = () => pl.classList.contains('on') || [...all].some(m => m.loud && m.tagName === 'VIDEO' && !m.paused && !m._out);
+  const shutFilm = () => { pl.classList.remove('on'); drop(film); };
   /* on the website the long films are the site's own files, mastered loud: DATA.levels holds how much softer each one plays */
-  const watch = url => { const l = (DATA.levels || {})[url]; film.level = l; if (l) film.baked = film.direct = false; lay(); pl.classList.add('on'); film._want = () => pl.classList.contains('on'); source(film, url); play(film); };
+  const watch = url => { const l = (DATA.levels || {})[url]; film.level = l; if (l) film.baked = film.direct = false; lay(); pl.classList.add('on'); P.step(shutFilm); film._want = () => pl.classList.contains('on'); source(film, url); play(film); };
 
   /* the uploaded films may only run through the mixer if they come from this page's own address; otherwise they keep the fade inside the file */
   const uploaded = url => { if (mixer) fetch(url, { headers: { Range: 'bytes=0-1' } }).then(r => { film.direct = !(r.ok && r.type === 'basic' && new URL(r.url).origin === self.origin); }).catch(() => {}); };

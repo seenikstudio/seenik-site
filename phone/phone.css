@@ -3,7 +3,7 @@
    Only the film's own name inside the eye keeps its lettering, and the SEENIK logo. */
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:var(--mono);--mono:'IBM Plex Mono',ui-monospace,monospace;--head:Ubuntu,system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#sky{position:fixed;inset:0;width:100%;height:100%;transition:opacity .45s}[data-view=chapters]>#sky,[data-view=explainer]>#sky,[data-view=artist]>#sky{opacity:0}
+#sky{position:fixed;inset:0;width:100%;height:100%;transition:opacity .45s}[data-view=chapters]>#sky,[data-view=explainer]>#sky,[data-view=artist]>#sky,[data-view=story]>#sky{opacity:0}
 /* the Demo Reel's screen and the explainer's first screen are plain black, no stars */
 .long .dark::before{content:"";position:absolute;z-index:-1;inset:0 -300px;background:#000}
 #app{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
@@ -27,7 +27,7 @@ nav .on{color:#fff}nav .on::after{content:"";position:absolute;left:0;right:0;bo
 header{position:absolute;z-index:9;left:0;right:0;top:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;pointer-events:none}
 header>*{pointer-events:auto}
 header b{font:400 21px/1 Italiana,serif;letter-spacing:.24em;-webkit-text-stroke:.5px #fff}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:pan-x pan-y}
 .go{width:40px;height:40px;display:grid;place-items:center;border:1px solid #ffffff80;border-radius:50%;background:#0007}.go svg{transform:scale(.8)}
 .back{position:relative}.back::after{content:"";position:absolute;inset:-9px}
 #home header,#studio header{justify-content:flex-end}
@@ -67,8 +67,8 @@ small{font:400 11px/1.4 var(--mono);color:#b6bcc8}.nm{color:#dfe3ea;text-align:c
 #to14{height:138px;display:grid;place-content:center;text-align:center;text-indent:.14em}#to14 em{font-style:normal;font-size:46px;line-height:1;margin-bottom:8px}
 .quad{--p:172px;display:grid;grid-template-columns:repeat(2,var(--p));gap:20px 13px;margin:3px 0}
 .quad .pic{width:var(--p);height:var(--p);overflow:hidden;box-shadow:0 0 0 1px #ffffff2b}.quad .lab{margin-top:11px}
-#reel{position:relative;width:369px;height:369px;margin:-17px 0 -32px}#reel+.tl{margin-bottom:-20px}.hit{position:absolute;inset:14px;border-radius:50%;touch-action:none}
-.tips{position:absolute;right:0;bottom:0;display:flex}.tips button{width:44px;height:44px;display:grid;place-items:center}.tips svg{width:26px;height:26px}
+#reel{position:relative;width:369px;height:369px;margin:-17px 0 -32px}#reel+.tl{margin-bottom:-20px}.hit{position:absolute;inset:14px;border-radius:50%;touch-action:none}.near .hit{inset:10px;border-radius:22px}
+.tips{z-index:1;position:absolute;right:0;bottom:0;display:flex}.tips button{width:44px;height:44px;display:grid;place-items:center}.tips svg{width:26px;height:26px}
 #plan,.wide{position:relative;display:block;width:369px;box-shadow:0 0 0 1px #ffffff2b}#plan{height:170.7px;border-radius:22px}   /* round corners only on the phone clip */
 #exopen{position:relative;width:300px;height:300px;margin-bottom:4px}.long .text h3{margin:5px 0 7px}
 #gal{width:520px;height:292px;margin:-50px -63px -34px;-webkit-mask:radial-gradient(50% 50%,#000 72%,#0000);mask:radial-gradient(50% 50%,#000 72%,#0000)}
@@ -131,9 +131,10 @@ small{font:400 11px/1.4 var(--mono);color:#b6bcc8}.nm{color:#dfe3ea;text-align:c
 #explainer .words8{position:absolute;opacity:0;transition:opacity .25s}#explainer .words8.on{opacity:1}
 #explainer .words8 h2{margin:5px 0 8px}
 #explainer .fly{position:absolute;inset:0;visibility:hidden}.fly img,.fly video{position:absolute;max-width:none;object-fit:cover}
+.lens{position:absolute;border-radius:50%;overflow:hidden;will-change:transform}.land{position:absolute;transform-origin:0 0;will-change:transform}.wipe{position:absolute;background:#000;will-change:transform;transform:scale(0)}
 .fly i{position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(#0000,#000b 34%,#000d)}
 .hid{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0}
 
 /* the opening and The Artist run in their own frame; out of the opening a page comes up softly in its place */
 #artist iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
-.soft .view{transition:none}.soft .view.on{z-index:2;animation:up .9s ease both}.soft #artist{transform:none;visibility:visible}@keyframes up{from{opacity:0}}
+.soft .view{transition:none}.soft .view.on{z-index:2;animation:up .9s ease both}.soft #artist:not(.on){transform:none;visibility:visible;animation:up .9s ease both reverse}@keyframes up{from{opacity:0}}

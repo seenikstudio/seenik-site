@@ -10,3 +10,5 @@
   /* The Twilight Zone: its words and its little light sat beside the picture, off the right edge; now under it, like the other ten projects */
   #section-view .proj.wide.k10{grid-template-columns:1fr!important}
 }
+/* a page the phone asked for stands there at once (it is still out of sight) */
+.at-once #artist-view,.at-once #artist-view *,.at-once #section-view{transition:none!important;animation-duration:.01s!important;animation-delay:0s!important}

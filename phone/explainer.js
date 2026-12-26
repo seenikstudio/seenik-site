@@ -2,11 +2,11 @@
    the picture leaves on count 8. On the sun the flat ceiling comes down; the flyover grows out of the circle until it fills the phone. */
 (() => {
   const P = Phone, T = THREE, S = DATA.explainer, view = document.getElementById('explainer'), au = document.getElementById('music');
-  const CT = .6, CARD = 8, LOOP = S.length * CARD, TRK = 153.6, SIDE = 393, RAD = SIDE / 2 / 1.12; let CY = 254;   /* the middle of the circle */
-  view.innerHTML = `<div class="fly"><img src="i/squamish_fly_wide.jpg" alt=""><video data-m="/mirror-preview/demo-reel/squamish_fly_wide.mp4" muted playsinline preload="none"></video><i></i></div><div class="fit"><canvas style="left:0;width:${SIDE}px;height:${SIDE}px"></canvas>${S.map((o, i) => `<div class="lft words8"><small class="k">${o.k}</small><h2>${o.t}</h2><p>${o.p}</p></div>`).join('')}<div class="mid" style="bottom:20px">${P.dots(8)}</div></div>`;
-  view.appendChild(P.header(() => P.go('home')));
-  const cv = view.querySelector('canvas'), fly = view.querySelector('.fly'), [fimg, fvid] = fly.children, words = [...view.querySelectorAll('.words8')];
-  let rd, sc, cam, U, US, UG, tex, whale, wt, live = false, run = false, G0 = 0, a0 = null, lc0 = -1, cur = -1;
+  const e_ = P.ease, CT = .6, CARD = 8, LOOP = S.length * CARD, TRK = 153.6, SIDE = 393, RAD = SIDE / 2 / 1.12; let CY = 254;   /* the middle of the circle */
+  view.innerHTML = `<div class="fly"><div class="lens"><div class="land"><img src="i/squamish_fly_wide.jpg" alt=""><video data-m="/mirror-preview/demo-reel/squamish_fly_even.mp4" muted playsinline preload="none"></video><i></i></div></div><div class="wipe"></div></div><div class="fit"><canvas style="left:0;width:${SIDE}px;height:${SIDE}px"></canvas>${S.map((o, i) => `<div class="lft words8"><small class="k">${o.k}</small><h2>${o.t}</h2><p>${o.p}</p></div>`).join('')}<div class="mid" style="bottom:20px">${P.dots(8)}</div></div>`;
+  view.appendChild(P.header(() => P.back(() => P.go('home', true))));
+  const cv = view.querySelector('canvas'), fly = view.querySelector('.fly'), lens = fly.querySelector('.lens'), land = lens.firstChild, wipe = fly.querySelector('.wipe'), [fimg, fvid] = land.children, words = [...view.querySelectorAll('.words8')];
+  let shows = [], rd, sc, cam, U, US, UG, tex, whale, wt, live = false, run = false, G0 = 0, a0 = null, lc0 = -1, cur = -1;
 
   const build = () => { if (rd) return; rd = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); sc = new T.Scene(); cam = new T.PerspectiveCamera(30, 1, .1, 50); const ld = new T.TextureLoader(), fine = t => { t.anisotropy = 8; t.minFilter = T.LinearMipmapLinearFilter; return t; };
     tex = S.map(o => o.fly ? null : fine(ld.load(`i/${o.img}.jpg`))); whale = P.el('<video class="hid" muted playsinline preload="auto"></video>'); whale.muted = true; view.appendChild(whale); P.source(whale, '/mirror-preview/demo-reel/ex5_whale.mp4'); wt = fine(new T.Texture(whale));
@@ -23,20 +23,29 @@
     US = { a: { value: 0 } }; const wall = new T.Mesh(new T.SphereGeometry(1, 96, 48, 0, Math.PI * 2, 0, Math.PI / 2), new T.ShaderMaterial({ uniforms: US, transparent: true, depthTest: false, depthWrite: false, blending: T.AdditiveBlending, side: T.FrontSide,
       vertexShader: 'varying vec3 vN, vV; void main(){ vec4 q = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * position); vV = normalize(-q.xyz); gl_Position = projectionMatrix * q; }', fragmentShader: 'uniform float a; varying vec3 vN, vV; void main(){ float f = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(vec3(.37, .6, 1.0) * (pow(f, 5.0) * .75 + .035) * a, 1.0); }' })); wall.renderOrder = 1; sc.add(wall); size(); };
   const size = () => { CY = 58 + 197 + P.clamp((P.H - 690) / 3, -6, 60); cv.style.top = CY - SIDE / 2 + 'px'; words.forEach(w => { w.style.top = CY + RAD + Math.min(40, (P.H - CY - RAD - 190) / 2 + 6) + 'px'; }); if (rd) { const n = Math.round(SIDE * P.S * Math.min(3, devicePixelRatio || 1)); rd.setPixelRatio(1); rd.setSize(n, n, false); }
-    const h = P.H, w = h * 1920 / 874, W = Math.max(w, P.W); [fimg, fvid].forEach(e => Object.assign(e.style, { height: W * 874 / 1920 + 'px', width: W + 'px', left: P.W / 2 - W * .5 - (W - P.W) * .02 + 'px', top: '0px' })); };
+    const h = P.H, w = h * 1920 / 874, W = Math.max(w, P.W); [fimg, fvid].forEach(e => Object.assign(e.style, { height: W * 874 / 1920 + 'px', width: W + 'px', left: P.W / 2 - W * .5 - (W - P.W) * .02 + 'px', top: '0px' }));
+    /* The circle that opens over the mountain (count 2 to 6) and the black that closes it (count 8) are prepared animations on the graphics chip, so nothing is drawn anew while the film runs:
+       a round lens grows, the land inside is scaled against it and so stands still (as on the computer website, squamish-even-dec25) */
+    const cx = P.W / 2, far = Math.hypot(cx, Math.max(CY, h - CY)), s0 = RAD / far, N = 96, K = [...Array(N + 1)].map((_, i) => { const s = s0 + (1 - s0) * e_(i / N); return [i / N * 4 / 7, s]; }); K.push([1, 1]);
+    Object.assign(lens.style, { left: cx - far + 'px', top: CY - far + 'px', width: 2 * far + 'px', height: 2 * far + 'px' }); Object.assign(land.style, { left: far - cx + 'px', top: far - CY + 'px', width: P.W + 'px', height: h + 'px', transformOrigin: `${cx}px ${CY}px` });
+    Object.assign(wipe.style, { left: -.01 * P.W + 'px', top: -.01 * h + 'px', width: 1.02 * P.W + 'px', height: 1.02 * h + 'px' });
+    shows.forEach(a => a.cancel()); const o = { duration: 7 * CT * 1000, fill: 'both' };
+    shows = [lens.animate(K.map(([t, s]) => ({ offset: t, transform: `scale(${s})` })), o), land.animate(K.map(([t, s]) => ({ offset: t, transform: `scale(${1 / s})` })), o),
+      wipe.animate([{ offset: 0, transform: 'scale(0)' }, ...[...Array(25)].map((_, i) => ({ offset: (6 + i / 24) / 7, transform: `scale(${e_(i / 24)})` }))], o)]; shows.forEach(a => a.pause()); };
+  /* the three run by themselves and are only put right when they are clearly off the music */
+  const show = lc => { const at = (lc - 1) * CT * 1000, off = Math.abs(shows[0].currentTime - at) > 120; shows.forEach(a => { if (run && at < 7 * CT * 1000 - 30) { if (off || a.playState !== 'running') { a.currentTime = at; a.play(); } } else { if (a.playState === 'running') a.pause(); a.currentTime = at; } }); };
   P.resized.push(size);
 
   const clock = () => { if (!run) return G0; if (au.paused || au.readyState < 2) return G0; const n = performance.now() / 1000, c = au.currentTime; if (c !== lc0) { lc0 = c; if (a0 == null || Math.abs(n - a0 - c) > .15) a0 = n - c; else a0 += (n - c - a0) * .08; } G0 = Math.max(0, n - a0) / CT; return G0; };
   const seek = g => { G0 = g; a0 = null; lc0 = -1; au.currentTime = (g * CT) % TRK; };
-  const film = (v, lc) => { const on = lc != null && lc >= 1, at = on ? Math.min((lc - 1) * CT, (v.duration || 9) - .05) : 0; if (!on) { if (!v.paused) v.pause(); if (v.currentTime && !v.seeking) v.currentTime = 0; return false; } if (v.readyState < 2) return false; if (!v.seeking && Math.abs(v.currentTime - at) > .2) v.currentTime = at; if (run && at < v.duration - .06) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); return true; };
-  const TILT = 45 * Math.PI / 180, LOW = 62 * Math.PI / 180, SUN0 = .56, e_ = P.ease;
+  const film = (v, lc) => { const on = lc != null && lc >= 1, at = on ? Math.min((lc - 1) * CT, (v.duration || 9) - .05) : 0; if (!on) { if (!v.paused) v.pause(); if (v.currentTime && !v.seeking) v.currentTime = 0; return false; } if (v.readyState < 2) return false; if (!v.seeking && Math.abs(v.currentTime - at) > (v === fvid && run ? .8 : .2)) v.currentTime = at; if (run && at < v.duration - .06) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); return true; };
+  const TILT = 45 * Math.PI / 180, LOW = 62 * Math.PI / 180, SUN0 = .56;
   const draw = () => { const g = clock(), gl = g % LOOP, ci = Math.floor(gl / CARD), lc = gl - ci * CARD, o = S[ci];
     if (ci !== cur) { cur = ci; words.forEach((w, i) => w.classList.toggle('on', i === ci)); P.mark(view, ci); }
     /* the flyover: the footage already lies in its place; the circle grows and shows it, count 2 to count 6; count 8 wipes it out from the centre */
     const flying = !!o.fly && lc >= 1; if (o.fly || !fvid.paused || fvid.currentTime) fvid.style.opacity = film(fvid, o.fly ? lc : null) ? 1 : 0;
     fly.style.visibility = flying ? 'visible' : 'hidden'; cv.style.visibility = flying ? 'hidden' : '';
-    if (flying) { const W = P.W, H = P.H, cx = W / 2, cy = CY, far = Math.hypot(W / 2, Math.max(cy, H - cy)), r = RAD + (far - RAD) * e_((lc - 1) / 4);
-      fly.style.clipPath = lc < 7 ? `circle(${r.toFixed(1)}px at ${cx}px ${cy}px)` : (() => { const c = e_(lc - 7), hx = c * W * .51, hy = c * H * .51; return `path(evenodd, "M0 0H${W}V${H}H0Z M${cx - hx} ${H / 2 - hy}H${cx + hx}V${H / 2 + hy}H${cx - hx}Z")`; })(); }
+    if (flying) show(lc);
     const swim = film(whale, o.film ? lc : null); if (swim) wt.needsUpdate = true; if (tex[ci]) U.tB.value = swim ? wt : tex[ci];
     const e = o.fly ? 0 : o.low ? LOW * (e_((lc - 2) / 1.5) - e_(lc - 6)) : TILT * (e_((lc - 2) / 1.5) - e_((lc - 4) / 1.5)), la = lc - 1;
     U.low.value = o.low ? 1 : 0; U.sr.value = SUN0 + (1 - SUN0) * e_((lc - 2.5) / 3); US.a.value = o.low && lc < 7 ? e / LOW : 0;

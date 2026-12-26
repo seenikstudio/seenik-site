@@ -4,7 +4,7 @@
   const v = P.media(P.el('<video class="hid" playsinline preload="none"><source src="m/reel.mp4" type="video/mp4"></video>')); v.loud = v.baked = true; page.appendChild(v);
   box.innerHTML = `<canvas style="display:block;width:100%;height:100%;clip-path:inset(10px round 22px)"></canvas>${P.redButton('Play the demo reel')}<div class="tips"><button id="rhand" aria-label="Tilt the dome">${box.dataset.hand}</button><button id="rzoom" aria-label="Zoom in and out">${box.dataset.glass}</button></div><i class="hit"></i>`;
   const cv = box.querySelector('canvas'), hit = box.querySelector('.hit'),   /* a finger on the round dome tilts it; anywhere else the page scrolls */
-     pp = document.getElementById('rplay'), bIn = document.getElementById('rin'); let R, scene, cam, ctl, mat, vt, still, tw = null, live = false;
+     pp = document.getElementById('rplay'), bIn = document.getElementById('rin'); let R, scene, cam, ctl, mat, vt, still, tw = null, live = false, near = () => {};
   const V = (x, y, z) => new T.Vector3(x, y, z), OUT = { p: V(0, -1.927, 3.205), t: V(0, .3, 0), f: 34 }, IN = { p: V(0, .02, .03), t: V(0, .5, 0), f: 100 }, TOP = { p: V(0, -3.6, .001), t: V(0, .3, 0), f: 34 };
   const build = () => { if (R) return; R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setClearColor(0, 0); scene = new T.Scene(); cam = new T.PerspectiveCamera(34, 1, .01, 100);
     const fine = t => { t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = R.capabilities.getMaxAnisotropy(); return t; };
@@ -13,6 +13,8 @@
     const rim = new T.Mesh(new T.TorusGeometry(1, .004, 6, 256), new T.MeshBasicMaterial({ color: 0x9fb4d8, transparent: true, opacity: .7 })); rim.rotation.x = Math.PI / 2; scene.add(rim);
     cam.up.set(0, 0, 1); ctl = new T.OrbitControls(cam, hit); Object.assign(ctl, { enableDamping: true, dampingFactor: .08, enablePan: false, minDistance: .3, maxDistance: 5, rotateSpeed: .6, zoomSpeed: .8 }); ctl.target.copy(TOP.t); cam.position.copy(TOP.p); ctl.update();
     const az = ctl.getAzimuthalAngle(); ctl.minAzimuthAngle = ctl.maxAzimuthAngle = az; ctl.maxPolarAngle = Math.PI / 2; ctl.minPolarAngle = .3;   /* it tilts up and down only: it never turns, and it is always a dome, never a bowl */
+    /* once the dome is zoomed in it fills the square, so the whole square answers the fingers; before, a finger beside the circle swiped the page away and the film stopped (Dec 26) */
+    near = () => box.classList.toggle('near', cam.position.distanceTo(ctl.target) < 2.9); ctl.addEventListener('change', near);
     ctl.addEventListener('start', () => { tw = null; });
     ctl.addEventListener('change', () => { if (tw) return; const d = cam.position.distanceTo(ctl.target), f = d < .9 ? 34 + (1 - d / .9) * 66 : 34; if (Math.abs(f - cam.fov) > .3) { cam.fov = f; cam.updateProjectionMatrix(); } }); size(); };
   const size = () => { if (!R) return; const n = Math.round(box.clientWidth * P.S * Math.min(3, devicePixelRatio || 1)); R.setPixelRatio(1); R.setSize(n, n, false); };

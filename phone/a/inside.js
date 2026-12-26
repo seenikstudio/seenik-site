@@ -3,11 +3,23 @@ window.Inside = (() => {
   const raf = requestAnimationFrame.bind(window), tell = m => parent.postMessage({ artist: m }, '*'); let rest = /rest/.test(location.search), kept = [];
   window.requestAnimationFrame = f => { if (rest) { kept.push(f); return 0; } return raf(f); };
   /* a page's address may not be changed everywhere; the site works without it */
-  ['pushState', 'replaceState'].forEach(k => { const f = history[k].bind(history); history[k] = (...a) => { try { f(...a); } catch (e) {} }; });
-  const go = page => { if (window.Site && Site.go) Site.go(Site.parse({ hash: '#' + page, pathname: '', search: '' })); };
+  const put = history.replaceState.bind(history); let here = { s: null, u: location.href }, past = [], mute = 0, later = 0, aim = 'artist', busyWith = Promise.resolve();
+  history.replaceState = (s, t, u) => { try { put(s, '', u); } catch (e) {} here = { s, u: location.href }; };
+  /* the frame keeps its own list of pages and tells the phone page about each, so the phone's Back goes through one single list */
+  history.pushState = (s, t, u) => { if (!mute) { past.push(here); tell('step'); } history.replaceState(s, t, u); };
+  const back = () => { const p = past.pop(); if (!p) return; history.replaceState(p.s, '', p.u); dispatchEvent(new PopStateEvent('popstate', { state: p.s })); };
+  /* the phone page asks for a page: it is put in place without a transition, out of sight */
+  const go = page => busyWith = busyWith.then(() => put_(page));
+  const put_ = async page => { if (!window.Site || !Site.go) return; past = []; if (location.hash === '#' + page) return; mute++; document.documentElement.classList.add('at-once');
+    try { await Site.go(Site.parse({ hash: '#' + page, pathname: '', search: '' })); await new Promise(r => setTimeout(r, 60)); } catch (e) {} mute--; setTimeout(() => document.documentElement.classList.remove('at-once'), 400); };
   addEventListener('message', e => { const d = e.data; if (e.source !== parent || !d || !d.phone) return;
-    if (d.phone === 'on') { rest = false; const k = kept; kept = []; k.forEach(raf); if (d.page) go(d.page); }
-    if (d.phone === 'rest') { document.querySelectorAll('video,audio').forEach(v => v.pause()); go('artist'); setTimeout(() => { rest = true; }, 900); } });
+    if (d.phone === 'on') { clearTimeout(later); later = 0; aim = ''; wake(); (async () => { if (d.page) await go(d.page); tell('there'); })(); }
+    if (d.phone === 'back') back();
+    if (d.phone === 'rest') { document.querySelectorAll('video,audio').forEach(v => v.pause()); aim = 'artist'; settle(650); }
+    /* Contact is put ready while its button is on the screen, so that a press opens it at once */
+    if (d.phone === 'ahead' && aim !== d.page) { aim = d.page; settle(later ? 650 : 0); } });
+  const wake = () => { rest = false; const k = kept; kept = []; k.forEach(raf); };
+  const settle = ms => { clearTimeout(later); later = setTimeout(async () => { const mine = later; wake(); await go(aim); if (later === mine) later = setTimeout(() => { later = 0; rest = true; }, 900); }, ms); };
   document.addEventListener('click', e => { const b = e.target.closest('.site-nav [data-go=studio],.site-nav [data-go=mirror]'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); tell(b.dataset.go); }, true);
   document.addEventListener('DOMContentLoaded', () => tell('ready'));
   /* a film that was just opened plays at once: the press itself starts it, because some phones refuse a film that wants to start by itself */

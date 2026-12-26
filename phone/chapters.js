@@ -15,14 +15,14 @@
       <div class="pic round zoomable" data-as="3D asset" style="${at(20, 170, 232, 232)}"><video class="hero" data-m="m/S${n}.mp4" poster="i/c${n}.jpg" loop playsinline preload="none"></video></div><small class="nm fade" style="left:20px;top:409px;width:232px">3D asset</small>
       <div class="pic round zoomable" data-as="Kaleidoscope" style="${at(264, 170, 109, 109)}">${kal}</div><small class="nm side fade" style="top:285px">Kaleidoscope</small>
       <div class="pic zoomable wide" data-as="Stock footage" style="${at(262, 320, 111, 62.4)}border-radius:10px;overflow:hidden">${s.stock ? `<video class="stock" data-m="m/S${n}_stock.mp4" poster="i/s${n}.jpg" muted loop playsinline preload="none"></video>` : `<img src="i/s${n}.jpg" alt="" loading="lazy">`}</div><small class="nm side fade" style="top:409px">Stock footage</small>
-      <div class="board zoomable wide" data-as="Storyboard" style="${at(20, 436, 353, (353 / s.board).toFixed(1))}"><img src="i/b${n}.jpg" alt="Storyboard" loading="lazy" style="display:block;width:100%;height:100%"></div><small class="nm fade" style="left:20px;top:${(443 + 353 / s.board).toFixed(1)}px;width:353px">Storyboard</small>
+      <div class="board zoomable wide" data-as="Storyboard" style="${at(20, 436, 353, (353 / s.board).toFixed(1))}"><img src="i/b${n}.jpg" alt="Storyboard" loading="lazy" decoding="sync" style="display:block;width:100%;height:100%"></div><small class="nm fade" style="left:20px;top:${(443 + 353 / s.board).toFixed(1)}px;width:353px">Storyboard</small>
       <div class="ways fade">${s.previs ? `<div class="pv" role="button" tabindex="0">${way(s)}${P.red}pre-visualization</div>` : way(s)}</div>
       ${k.src ? `<video class="hid src" data-m="m/${k.src}.mp4" muted loop playsinline preload="none"></video>` : ''}</div></div>`);
     track.appendChild(e); const q = c => e.querySelector(c), c = { e, in: e.firstElementChild, hero: P.media(q('.hero')), canvas: q('canvas'), stock: q('.stock'), films: [...e.querySelectorAll('video')], still };
     c.hero.loud = true; c.from = q('.src') || c.stock; c.side = c.films.filter(v => v !== c.hero); c.side.forEach(v => { v.muted = true; }); return c; });
   const dots = P.el(`<div class="dots" style="position:absolute;left:0;right:0">${''}</div>`); dots.innerHTML = P.el(P.dots(14)).innerHTML; view.appendChild(dots);
   const marks = i => [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
-  view.appendChild(P.header(() => P.go('story')));
+  view.appendChild(P.header(() => P.back(() => P.go('story', true))));
 
   const on = P.el(`<button class="on-go go" aria-label="Next chapter">${P.arrow}</button>`); view.appendChild(on); on.addEventListener('click', () => pg.to(Math.min(13, pg.at() + 1)));
   const lay = () => { STEP = P.W; Z = Math.min(1, (P.H - 6) / 702); const side = (P.W - 393 * Z) / 2, top = (P.H - 702 * Z) / 2 - 9; list.forEach(c => { c.e.style.width = STEP + 'px'; c.in.style.transform = `translate(${side}px,${top + 8}px) scale(${Z})`; }); dots.style.top = P.H - 22 + 'px'; on.style.top = P.H - 54 + 'px'; };
@@ -30,10 +30,12 @@
   let cur = -1, open = null, held = false;
   const picked = i => { marks(i); on.classList.toggle('off', i > 12); };
   const run = c => { held = false; P.play(c.hero); };
+  /* the pictures of this chapter and the two on either side are fetched and unpacked before they are swiped to; the storyboard used to come in late (Sandy, Dec 26) */
+  const ahead = i => list.forEach((c, k) => { if (Math.abs(k - i) > 2) return; c.e.querySelectorAll('img').forEach(m => { m.loading = 'eager'; if (m.decode) m.decode().catch(() => {}); }); });
   const at_ = i => { if (i === cur) return; const old = list[cur]; cur = i; picked(i);
     if (old) { P.fade(old.hero, .6); old.side.forEach(v => v.pause()); }
     list.forEach((c, k) => c.films.forEach(v => { if (Math.abs(k - i) <= 1) { v.preload = 'auto'; P.source(v, v.dataset.m); } else P.drop(v); }));
-    const c = list[i]; if (!c) return; c.hero._want = () => cur === i && !held && P.view === 'chapters'; try { c.films.forEach(v => { if (v.readyState) v.currentTime = 0; }); } catch (e) {} run(c); };
+    ahead(i); const c = list[i]; if (!c) return; c.hero._want = () => cur === i && !held && P.view === 'chapters'; try { c.films.forEach(v => { if (v.readyState) v.currentTime = 0; }); } catch (e) {} run(c); };
   /* one swipe slides one chapter to its place; its film starts when it stands there, so nothing disturbs the slide */
   const pg = P.pagers.chapters = P.pager(sc, track, { axis: 'x', count: 14, at: i => i * STEP, relay: () => lay(), pick: picked, land: i => { if (P.view === 'chapters') at_(i); }, locked: () => !!open });
 
@@ -60,9 +62,9 @@
     const dx = (W / 2 - (r.left + w / 2)) / q, dy = (H / 2 - (r.top + h / 2)) / q; return `translate(${dx + pan.x / q}px,${dy + pan.y / q}px) scale(${pan.s})${side ? ' rotate(90deg)' : ''} scale(${k})`; };
   const shut = () => { if (!open) return; const o = open; flat(); open = null; view.classList.remove('opened'); big.classList.remove('on'); o.classList.add('moving'); o.style.transform = ''; setTimeout(() => o.classList.remove('moving', 'full'), 460); };
   const show = z => { flat(); open = z; const t = fill(); z.classList.add('full'); void z.offsetWidth; z.classList.add('moving'); view.classList.add('opened'); z.style.transform = t; setTimeout(() => z.classList.remove('moving'), 460);
-    big.innerHTML = `<button class="x" aria-label="Close">×</button>${z.classList.contains('wide') ? '' : `<h3 style="top:${Math.min(innerHeight - 40, innerHeight / 2 + Math.min(innerWidth, innerHeight) / 2 + 22)}px">${z.dataset.as}</h3>`}`; big.classList.add('on'); };
+    big.innerHTML = `<button class="x" aria-label="Close">×</button>${z.classList.contains('wide') ? '' : `<h3 style="top:${Math.min(innerHeight - 40, innerHeight / 2 + Math.min(innerWidth, innerHeight) / 2 + 22)}px">${z.dataset.as}</h3>`}`; big.classList.add('on'); P.step(shut); };
   P.resized.push(() => { if (open) { open.classList.remove('moving'); open.style.transform = fill(); } });
-  big.addEventListener('click', e => { if (e.target.closest('.x')) shut(); });
+  big.addEventListener('click', e => { if (e.target.closest('.x')) P.back(shut); });
 
   /* two fingers make an open picture bigger, one finger moves it; pinching it small again puts it back */
   const pts = new Map(); let grip = null, slid = false;
@@ -78,9 +80,9 @@
   const says = P.el('<div class="says" role="dialog"><div><small class="k"></small><h2></h2><p></p></div></div>'); view.appendChild(says); let wx = 0, wy = 0;
   const hushWords = () => says.classList.remove('on');
   const tell = (d, o) => { const r = d.getBoundingClientRect(), [k, h, t] = says.firstChild.children; k.textContent = o.line; h.textContent = o.name; t.textContent = o.say;
-    says.style.setProperty('--at', `${(r.left + r.width / 2) / P.S}px ${(r.top + r.height / 2) / P.S}px`); void says.offsetWidth; says.classList.add('on'); };
-  says.addEventListener('click', hushWords); says.addEventListener('touchstart', e => { wx = e.touches[0].clientX; wy = e.touches[0].clientY; }, { passive: true });
-  says.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (Math.hypot(t.clientX - wx, t.clientY - wy) > 24) hushWords(); }, { passive: true });
+    says.style.setProperty('--at', `${(r.left + r.width / 2) / P.S}px ${(r.top + r.height / 2) / P.S}px`); void says.offsetWidth; says.classList.add('on'); P.step(hushWords); };
+  const shutWords = () => { if (says.classList.contains('on')) P.back(hushWords); }; says.addEventListener('click', shutWords); says.addEventListener('touchstart', e => { wx = e.touches[0].clientX; wy = e.touches[0].clientY; }, { passive: true });
+  says.addEventListener('touchend', e => { const t = e.changedTouches[0]; if (Math.hypot(t.clientX - wx, t.clientY - wy) > 24) shutWords(); }, { passive: true });
 
   const toggle = c => { if (c.hero.paused) run(c); else { held = true; c.hero.pause(); } };
   sc.addEventListener('click', e => { const c = list[cur], box = e.target.closest('.chap'); if (!c) return; if (e.target.closest('a')) { held = true; c.hero.pause(); return; }
@@ -91,8 +93,8 @@
     const z = e.target.closest('.zoomable'); if (z) show(z); else toggle(c); });
 
   let ready = false;
-  P.openChapter = i => { lay(); /* this press lets every chapter's film play with sound later, when it is swiped to */ if (!ready) { ready = true; list.forEach(c => c.hero.load()); }
-    cur = -1; P.go('chapters'); pg.jump(i); at_(i); requestAnimationFrame(frame); };
+  P.openChapter = (i, quiet) => { lay(); /* this press lets every chapter's film play with sound later, when it is swiped to */ if (!ready) { ready = true; list.forEach(c => c.hero.load()); }
+    cur = -1; P.go('chapters', quiet); pg.jump(i); at_(i); requestAnimationFrame(frame); };
   P.leave.chapters = () => { shut(); hushWords(); list.forEach(c => { P.fade(c.hero); c.side.forEach(v => v.pause()); }); setTimeout(() => { if (P.view !== 'chapters') { list.forEach(c => c.films.forEach(P.drop)); cur = -1; } }, 1500); };
   P.uploaded(D.songs[0].previs); lay();
 })();

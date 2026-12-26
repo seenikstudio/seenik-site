@@ -37,6 +37,7 @@
     const films = [...sc.querySelectorAll('video[data-m]')];
     const look = () => { const H = innerHeight, here = P.view === id;
       films.forEach(v => { const k = here ? share(v, H) : -9; if (k > -1.2) P.source(v, v.dataset.m); if (k > .25) { if (v.paused) P.play(v); } else if (!v.paused) v.pause(); });
+      if (here && P.artistAhead) P.artistAhead(P.pagers[id].at() === list.length - 1 ? 'contact' : 'artist');
       if (id === 'home') { P.homePage = here && share(Q('#eye'), H) > 0 ? 0 : 1; P.reelSeen(here ? share(Q('#reel'), H) : -9); } };
     /* the films wait until the page stands still, so nothing disturbs the slide */
     const pg = P.pagers[id] = P.pager(sc, sc.firstChild, { axis: 'y', count: list.length, at: i => i * sc.clientHeight, land: look });

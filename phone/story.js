@@ -17,7 +17,7 @@
         return `<button class="orb" data-n="${i}" style="top:${y - 22.5}px"><i style="left:${x - 19}px;background-image:url(i/t${String(n).padStart(2, '0')}.jpg)"></i><span style="${left ? `left:${196.5 - A - 14 - 200}px;text-align:right` : `left:${196.5 + A + 14}px`}">${left ? `${c.name}&ensp;<em>${n}</em>` : `<em>${n}</em>&ensp;${c.name}`}</span></button>`; }).join('')
       + '<i style="position:absolute;left:121.5px;top:80px;width:100px;height:100px;border-radius:50%;mix-blend-mode:screen;pointer-events:none;background:radial-gradient(closest-side,#ffe6b000 42%,#ffe0a0a0 44%,#e7b7653a 66%,#0000 100%)"></i>'; };
   const page = P.el(`<div class="dna"><div class="fit"><div class="mid" style="top:58px"><h1>14 Chapters</h1></div><div class="strand" style="left:0;top:0;width:393px;height:760px;transform-origin:196.5px 106px">${dna()}</div>${P.next('Start from the beginning', 'start')}</div></div>`);
-  const track = P.el('<div class="track"></div>'); track.append(box, page); sc.append(track, pin); view.appendChild(P.header(() => { if (where() > 3.5 && !direct) pg.to(3); else P.go('home'); }));
+  const track = P.el('<div class="track"></div>'); track.append(box, page); sc.append(track, pin); view.appendChild(P.header(() => { if (where() > 3.5 && !direct) pg.to(3); else P.back(() => P.go('home', true)); }));
 
   const strand = page.querySelector('.strand'), HK = 1.0331; let direct = false, auto = false;   /* HK: the whole picture is this much taller than the old crop, so the art itself keeps the size Sandy likes */
   /* the chapter names: 15, or less where the phone draws letters larger, so that the longest keeps 20 to the edge of the glass */
@@ -45,8 +45,8 @@
   const press = e => { if (e.target.closest('#todna')) { auto = false; pg.to(4); return; } sunk = false; if (au.paused) { P.play(au); t0 = null; } else au.pause(); }; box.addEventListener('click', press); pin.addEventListener('click', press);
   page.addEventListener('click', e => { const o = e.target.closest('.orb'); if (o) P.openChapter(+o.dataset.n); else if (e.target.closest('#start')) P.openChapter(0); });
 
-  P.openDNA = () => { lay(); direct = sunk = true; auto = false; P.go('story'); pg.jump(4); paint(4); };
-  P.openStory = () => { lay(); direct = sunk = false; auto = true; t0 = null; lastC = -1; au.currentTime = 0; P.play(au); pg.jump(0); paint(0); P.go('story'); };
+  P.openDNA = quiet => { lay(); direct = sunk = true; auto = false; P.go('story', quiet); pg.jump(4); paint(4); };
+  P.openStory = quiet => { lay(); direct = sunk = false; auto = true; t0 = null; lastC = -1; au.currentTime = 0; P.play(au); pg.jump(0); paint(0); P.go('story', quiet); };
   P.enter.story = from => { requestAnimationFrame(frame); if (from === 'chapters') { auto = false; pg.jump(4); } };
   P.leave.story = () => { P.fade(au); sunk = true; auto = false; };
 })();
