@@ -545,7 +545,7 @@
 
   // ======== After the click: burst → cymatics on a square plate → Begin ========
   const stickHome = home.map(() => new THREE.Vector3());
-  let phase = 'idle', phaseT = 0;
+  let phase = 'idle', phaseT = 0; if (window.Inside) Inside.phase = p => { if (p) { phase = p; phaseT = 0; } return phase; };
   const music = document.getElementById('music');
   const skipBtn = document.getElementById('back');
   const frameEl = document.getElementById('frame');
@@ -1493,7 +1493,7 @@
       if (f > start + len * per) { el.textContent = to; clearInterval(flipTimer); done(); }
     }, 16);
   }
-  function openArtist() { document.body.dataset.spacePage = 'artist';
+  function openArtist() { document.body.dataset.spacePage = 'artist'; if (window.Inside) Site.at({ page: 'artist' });
     phase = 'artist'; phaseT = 0;
     const art = menuRings.find(m => m.btn.dataset.key === 'artist');
     // everything else explodes: the field scatters outward, the other rings burst, the scene fades to black

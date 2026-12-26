@@ -7,7 +7,14 @@ window.Inside = (() => {
   history.replaceState = (s, t, u) => { try { put(s, '', u); } catch (e) {} here = { s, u: location.href }; };
   /* the frame keeps its own list of pages and tells the phone page about each, so the phone's Back goes through one single list */
   history.pushState = (s, t, u) => { if (!mute) { past.push(here); tell('step'); } history.replaceState(s, t, u); };
-  const back = () => { const p = past.pop(); if (!p) return; history.replaceState(p.s, '', p.u); dispatchEvent(new PopStateEvent('popstate', { state: p.s })); };
+  const back = () => { const p = past.pop(); if (!p) return; if (p.el) { shut(p.el); return; } if (!new URL(p.u).hash) { circles().then(() => tell('circles')); return; } history.replaceState(p.s, '', p.u); dispatchEvent(new PopStateEvent('popstate', { state: p.s })); };
+  /* a film, a picture, the art sheet and the message form open over the page (role=dialog): each is one step as well, and Back closes it the way its own × does */
+  const shut = el => { if (!el.isConnected) return; el.querySelectorAll('video').forEach(v => v.pause()); const x = el.querySelector('.sheet-x'); (x || el).click(); if (el.isConnected) el.remove(); };
+  const dialog = e => e.nodeType === 1 && e.getAttribute('role') === 'dialog';
+  document.addEventListener('DOMContentLoaded', () => new MutationObserver(l => l.forEach(m => { m.addedNodes.forEach(e => { if (dialog(e)) { past.push({ el: e }); tell('step'); } }); m.removedNodes.forEach(e => { if (dialog(e) && past.some(p => p.el === e)) tell('unstep'); }); })).observe(document.body, { childList: true }));
+  /* back to the three circles: the site's own way home, then its own Skip intro, which opens the circles */
+  const until = (f, ms) => new Promise(r => { const t = performance.now(), k = () => f() || performance.now() - t > ms ? r() : setTimeout(k, 30); k(); });
+  const circles = async () => { past = []; aim = ''; clearTimeout(later); later = 0; wake(); document.body.classList.remove('leaving'); mute++; Site.go({ page: '' }); Inside.phase('idle'); document.getElementById('skip-intro').click(); await until(() => Inside.phase() === 'menu', 1500); mute--; };
   /* the phone page asks for a page: it is put in place without a transition, out of sight */
   const go = page => busyWith = busyWith.then(() => put_(page));
   const put_ = async page => { if (!window.Site || !Site.go) return; past = []; if (location.hash === '#' + page) return; mute++; document.documentElement.classList.add('at-once');
@@ -15,6 +22,7 @@ window.Inside = (() => {
   addEventListener('message', e => { const d = e.data; if (e.source !== parent || !d || !d.phone) return;
     if (d.phone === 'on') { clearTimeout(later); later = 0; aim = ''; wake(); (async () => { if (d.page) await go(d.page); tell('there'); })(); }
     if (d.phone === 'back') back();
+    if (d.phone === 'circles') circles().then(() => tell('there'));
     if (d.phone === 'rest') { document.querySelectorAll('video,audio').forEach(v => v.pause()); aim = 'artist'; settle(650); }
     /* Contact is put ready while its button is on the screen, so that a press opens it at once */
     if (d.phone === 'ahead' && aim !== d.page) { aim = d.page; settle(later ? 650 : 0); } });

@@ -17,9 +17,10 @@
         return `<button class="orb" data-n="${i}" style="top:${y - 22.5}px"><i style="left:${x - 19}px;background-image:url(i/t${String(n).padStart(2, '0')}.jpg)"></i><span style="${left ? `left:${196.5 - A - 14 - 200}px;text-align:right` : `left:${196.5 + A + 14}px`}">${left ? `${c.name}&ensp;<em>${n}</em>` : `<em>${n}</em>&ensp;${c.name}`}</span></button>`; }).join('')
       + '<i style="position:absolute;left:121.5px;top:80px;width:100px;height:100px;border-radius:50%;mix-blend-mode:screen;pointer-events:none;background:radial-gradient(closest-side,#ffe6b000 42%,#ffe0a0a0 44%,#e7b7653a 66%,#0000 100%)"></i>'; };
   const page = P.el(`<div class="dna"><div class="fit"><div class="mid" style="top:58px"><h1>14 Chapters</h1></div><div class="strand" style="left:0;top:0;width:393px;height:760px;transform-origin:196.5px 106px">${dna()}</div>${P.next('Start from the beginning', 'start')}</div></div>`);
-  const track = P.el('<div class="track"></div>'); track.append(box, page); sc.append(track, pin); view.appendChild(P.header(() => { if (where() > 3.5 && !direct) pg.to(3); else P.back(() => P.go('home', true)); }));
+  const track = P.el('<div class="track"></div>'); track.append(box, page); sc.append(track, pin); view.appendChild(P.header(() => P.back(() => { if (where() > 3.5 && !direct) pg.to(3); else P.go('home', true); })));
 
-  const strand = page.querySelector('.strand'), HK = 1.0331; let direct = false, auto = false;   /* HK: the whole picture is this much taller than the old crop, so the art itself keeps the size Sandy likes */
+  const strand = page.querySelector('.strand'), HK = 1.0331; let direct = false, auto = false, deep = false; const rise = () => { deep = false; auto = false; pg.to(3); };   /* the DNA is one step further than the story it follows */
+    /* HK: the whole picture is this much taller than the old crop, so the art itself keeps the size Sandy likes */
   /* the chapter names: 15, or less where the phone draws letters larger, so that the longest keeps 20 to the edge of the glass */
   const names = k => { const all = [...page.querySelectorAll('.orb span')]; page.style.setProperty('--ds', '15px'); all.forEach(e => e.style.width = 'max-content'); const w = Math.max(...all.map(e => e.offsetWidth)); all.forEach(e => e.style.width = '200px'); if (w) page.style.setProperty('--ds', Math.min(15, 15 * (176.5 / k - 64) / w).toFixed(2) + 'px'); };
   const lay = () => { H = P.clamp((P.H - 280) * .7, 230, 340); const top = 80 + (P.H - 62 - 100 - 80 - H) / 2; WIDE = H * HK * AR; X = PC.map(p => (p - PC[0]) * WIDE); const room = P.H - 172, k = Math.min(.82, room / 638); strand.style.transform = `translateY(${98 - 106 + (room - 638 * k) / 2}px) scale(${k})`; names(k); box.style.width = X[3] + P.W + 'px'; pin.style.width = P.W + 'px'; page.style.left = X[3] + P.W + 'px'; page.style.width = P.W + 'px';
@@ -30,7 +31,7 @@
   /* what moves along with the arc: the words' page leaves with The Remembrance, and the light, a window as wide as the part, slides with the story */
   const along = x => { let i = 0; while (i < 2 && x >= X[i + 1]) i++; const f = P.clamp((x - X[i]) / (X[i + 1] - X[i])), mix = a => a[i] + (a[i + 1] - a[i]) * f, at = e => P.W / 2 + (e - mix(PC)) * WIDE;
     return [[pin, `translate3d(${-Math.max(0, x - X[3])}px,0,0)`], [shade[0], `translate3d(${at(mix(EDGE.slice(0, 4))) - P.W + 18}px,0,0)`], [shade[1], `translate3d(${at(mix(EDGE.slice(1))) - 18}px,0,0)`]]; };
-  const pg = P.pagers.story = P.pager(sc, track, { axis: 'x', count: 5, at: i => pos(i), paint: along, relay: () => lay(), free: () => auto, start: () => { auto = false; } }), where = () => pg.u();
+  const pg = P.pagers.story = P.pager(sc, track, { axis: 'x', count: 5, at: i => pos(i), paint: along, relay: () => lay(), free: () => auto, start: () => { auto = false; }, land: i => { if (i === 4 && !deep) { deep = true; P.step(rise); } else if (i < 4 && deep) { deep = false; P.forget(f => f === rise); } } }), where = () => pg.u();
   const paint = u => { words.forEach((w, i) => { const d = i === 3 ? Math.max(0, 3 - u) : Math.abs(u - i); w.style.opacity = P.clamp(1.15 - d * 2.6).toFixed(3); }); P.mark(pin, Math.min(3, Math.round(u))); };
 
   /* the music's own clock, smoothed (the phone reports it in steps) */
@@ -45,8 +46,8 @@
   const press = e => { if (e.target.closest('#todna')) { auto = false; pg.to(4); return; } sunk = false; if (au.paused) { P.play(au); t0 = null; } else au.pause(); }; box.addEventListener('click', press); pin.addEventListener('click', press);
   page.addEventListener('click', e => { const o = e.target.closest('.orb'); if (o) P.openChapter(+o.dataset.n); else if (e.target.closest('#start')) P.openChapter(0); });
 
-  P.openDNA = quiet => { lay(); direct = sunk = true; auto = false; P.go('story', quiet); pg.jump(4); paint(4); };
-  P.openStory = quiet => { lay(); direct = sunk = false; auto = true; t0 = null; lastC = -1; au.currentTime = 0; P.play(au); pg.jump(0); paint(0); P.go('story', quiet); };
+  P.openDNA = quiet => { lay(); deep = direct = sunk = true; auto = false; P.go('story', quiet); pg.jump(4); paint(4); };
+  P.openStory = quiet => { lay(); deep = direct = sunk = false; auto = true; t0 = null; lastC = -1; au.currentTime = 0; P.play(au); pg.jump(0); paint(0); P.go('story', quiet); };
   P.enter.story = from => { requestAnimationFrame(frame); if (from === 'chapters') { auto = false; pg.jump(4); } };
   P.leave.story = () => { P.fade(au); sunk = true; auto = false; };
 })();
