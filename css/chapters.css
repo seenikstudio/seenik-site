@@ -16,7 +16,7 @@
 #section-view .wst-h { font: 400 clamp(20px, 2vw, 30px)/1.2 var(--mono, "IBM Plex Mono", monospace); letter-spacing: .24em; text-transform: uppercase; color: #fff; text-shadow: 0 0 20px rgba(255,236,190,.3); white-space: nowrap; }
 #section-view .wst-h em { font-style: normal; font-size: .58em; letter-spacing: .44em; color: #e9cf95; vertical-align: .12em; margin-left: .3em; }
 #section-view .wst-d { font: 400 clamp(13px, 1.1vw, 16px)/1.5 var(--mono, "IBM Plex Mono", monospace); letter-spacing: .04em; color: #c9cdd6; white-space: nowrap; }
-#section-view .wst-art { position: relative; align-self: center; margin: 0 2%; -webkit-mask: linear-gradient(transparent, #000 4%, #000 96%, transparent); mask: linear-gradient(transparent, #000 4%, #000 96%, transparent); }
+#section-view .wst-art { position: relative; align-self: center; margin: 0; -webkit-mask: linear-gradient(transparent, #000 1%, #000 99%, transparent); mask: linear-gradient(transparent, #000 1%, #000 99%, transparent); }
 #section-view .wst-art img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
 #section-view .wst-a { filter: brightness(.72) saturate(.9); }
 #section-view .wst-hi { position: absolute; inset: 0; filter: brightness(1.12) saturate(1.08) drop-shadow(0 0 10px rgba(255,226,160,.45));

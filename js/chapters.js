@@ -166,7 +166,7 @@ const Invite = { el: null, start: null,
   const mt = w => { const a = au(w), n = performance.now() / 1000, c = a.currentTime;
     if (c !== w._lc) { w._lc = c; if (w._a0 == null || Math.abs((n - w._a0) - c) > 0.15) w._a0 = n - c; else w._a0 += ((n - c) - w._a0) * 0.08; }
     return Math.max(0, n - w._a0) + LEAD; };
-  const R = [[0, 27], [24, 52], [49, 77], [74, 100]]; /* each part's stretch of the arc, in % (slide's 4 columns) */
+  const R = [[-4, 28.6], [25.8, 51.8], [49.1, 75.1], [72.3, 104]]; /* each part's stretch of the arc, in % (slide's 4 columns) */
   const show = (w, i) => {
     i = ((i % 4) + 4) % 4; w.dataset.i = i; w.dataset.run = 1;
     w.style.setProperty('--wa', R[i][0] + '%'); w.style.setProperty('--wb', R[i][1] + '%');
