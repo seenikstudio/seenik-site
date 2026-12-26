@@ -3,7 +3,7 @@
 (() => {
   const P = Phone, T = THREE, S = DATA.explainer, view = document.getElementById('explainer'), au = document.getElementById('music');
   const e_ = P.ease, CT = .6, CARD = 8, LOOP = S.length * CARD, TRK = 153.6, SIDE = 393, RAD = SIDE / 2 / 1.12; let CY = 254;   /* the middle of the circle */
-  view.innerHTML = `<div class="fly"><div class="lens"><div class="land"><img src="i/squamish_fly_wide.jpg" alt=""><video data-m="/mirror-preview/demo-reel/squamish_fly_even.mp4" muted playsinline preload="none"></video><i></i></div></div><div class="wipe"></div></div><div class="fit"><canvas style="left:0;width:${SIDE}px;height:${SIDE}px"></canvas>${S.map((o, i) => `<div class="lft words8"><small class="k">${o.k}</small><h2>${o.t}</h2><p>${o.p}</p></div>`).join('')}<div class="mid" style="bottom:20px">${P.dots(8)}</div></div>`;
+  view.innerHTML = `<div class="fly"><div class="lens"><div class="land"><img src="i/squamish_fly_wide_still2.jpg" alt=""><video data-m="/mirror-preview/demo-reel/squamish_fly_wide_still2.mp4" muted playsinline preload="none"></video><i></i></div></div><div class="wipe"></div></div><div class="fit"><canvas style="left:0;width:${SIDE}px;height:${SIDE}px"></canvas>${S.map((o, i) => `<div class="lft words8"><small class="k">${o.k}</small><h2>${o.t}</h2><p>${o.p}</p></div>`).join('')}<div class="mid" style="bottom:20px">${P.dots(8)}</div></div>`;
   view.appendChild(P.header(() => P.back(() => P.go('home', true))));
   const cv = view.querySelector('canvas'), fly = view.querySelector('.fly'), lens = fly.querySelector('.lens'), land = lens.firstChild, wipe = fly.querySelector('.wipe'), [fimg, fvid] = land.children, words = [...view.querySelectorAll('.words8')];
   let shows = [], rd, sc, cam, U, US, UG, tex, whale, wt, live = false, run = false, G0 = 0, a0 = null, lc0 = -1, cur = -1;
@@ -38,7 +38,8 @@
 
   const clock = () => { if (!run) return G0; if (au.paused || au.readyState < 2) return G0; const n = performance.now() / 1000, c = au.currentTime; if (c !== lc0) { lc0 = c; if (a0 == null || Math.abs(n - a0 - c) > .15) a0 = n - c; else a0 += (n - c - a0) * .08; } G0 = Math.max(0, n - a0) / CT; return G0; };
   const seek = g => { G0 = g; a0 = null; lc0 = -1; au.currentTime = (g * CT) % TRK; };
-  const film = (v, lc) => { const on = lc != null && lc >= 1, at = on ? Math.min((lc - 1) * CT, (v.duration || 9) - .05) : 0; if (!on) { if (!v.paused) v.pause(); if (v.currentTime && !v.seeking) v.currentTime = 0; return false; } if (v.readyState < 2) return false; if (!v.seeking && Math.abs(v.currentTime - at) > (v === fvid && run ? .8 : .2)) v.currentTime = at; if (run && at < v.duration - .06) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); return true; };
+  /* the mountain's film runs from count 1, unseen; on count 2 its picture is there at once, already moving, at its final size and place (Sandy, Dec 26: only the circle opens) */
+  const film = (v, lc) => { const c0 = v === fvid ? 0 : 1, on = lc != null && lc >= c0, at = on ? Math.min((lc - c0) * CT, (v.duration || 9) - .05) : 0; if (!on) { if (!v.paused) v.pause(); if (v.currentTime && !v.seeking) v.currentTime = 0; return false; } if (v.readyState < 2) return false; if (!v.seeking && Math.abs(v.currentTime - at) > (v === fvid && run ? .8 : .2)) v.currentTime = at; if (run && at < v.duration - .06) { if (v.paused) v.play().catch(() => {}); } else if (!v.paused) v.pause(); return true; };
   const TILT = 45 * Math.PI / 180, LOW = 62 * Math.PI / 180, SUN0 = .56;
   const draw = () => { const g = clock(), gl = g % LOOP, ci = Math.floor(gl / CARD), lc = gl - ci * CARD, o = S[ci];
     if (ci !== cur) { cur = ci; words.forEach((w, i) => w.classList.toggle('on', i === ci)); P.mark(view, ci); }
