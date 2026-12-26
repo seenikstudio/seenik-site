@@ -1,0 +1,139 @@
+/* The phone site is drawn 393 wide and as tall as the phone allows (--H), and scaled to the phone by base.js.
+   Small text: the Artist page's letters (Sandy, Dec 25: "the artist page is the strongest... use the same font"): IBM Plex Mono, labels in spaced capitals. Headers: --head.
+   Only the film's own name inside the eye keeps its lettering, and the SEENIK logo. */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:var(--mono);--mono:'IBM Plex Mono',ui-monospace,monospace;--head:Ubuntu,system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sky{position:fixed;inset:0;width:100%;height:100%;transition:opacity .45s}[data-view=chapters]>#sky,[data-view=explainer]>#sky,[data-view=artist]>#sky{opacity:0}
+/* the Demo Reel's screen and the explainer's first screen are plain black, no stars */
+.long .dark::before{content:"";position:absolute;z-index:-1;inset:0 -300px;background:#000}
+#app{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.view{position:absolute;inset:0;overflow:hidden;transform:translateX(100%);visibility:hidden;transition:transform .5s cubic-bezier(.3,.7,.2,1),visibility 0s .5s}
+.view.on{transform:none;visibility:visible;transition:transform .5s cubic-bezier(.3,.7,.2,1)}
+.view.left{transform:translateX(-100%)}
+/* nothing scrolls: the pages lie on a track that base.js slides (P.pager) */
+.scroller,.long{position:absolute;inset:0;overflow:hidden;overflow:clip;touch-action:none}.track{position:absolute;inset:0;will-change:transform}
+.fit{position:absolute;left:50%;top:0;width:393px;height:100%;margin-left:-196.5px}
+.fit>*{position:absolute}
+/* the pages that scroll down: one part fills one phone screen, centred, and one swipe brings the next (Sandy, Dec 25: "give each page its own room").
+   Between header, picture and words there is one space (--g), measured from the letters to what the eye sees: the faint edge of the galaxy, the outer line of a dome (tools/phone_rooms.cjs) */
+.long{--g:48px}.long section{position:relative;width:393px;height:100%;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--g)}.long section:first-of-type{padding-top:104px}
+.long h1::before,.long h1::after,.long .text::before,.long .text::after{content:"";display:block}.long h1::before{margin-bottom:-.379em}.long h1::after{margin-top:-.329em}.long .text>*{display:block}.long .text::before{margin-bottom:-6px}.long .text::after{margin-top:-5.2px}.long section>*{flex:none}.long h1,.long .text{position:relative;z-index:1}
+.text{width:345px;text-align:left}.mids{text-align:center}
+.top{position:relative;z-index:2;width:393px;height:104px;margin:0 auto -104px;padding:13px 20px 0}.top b{display:block;font:400 25px/1 Italiana,serif;letter-spacing:.2em;-webkit-text-stroke:.5px #fff}.top>i{display:block;font:400 11px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;margin-top:7px}
+nav{position:absolute;left:12px;right:12px;bottom:0;height:40px;display:flex;border-bottom:1px solid #ffffff24}nav button{flex:1;padding-top:10px;font:400 11.5px/14px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#a9afba;position:relative}nav :disabled{color:#5f656f;cursor:default}
+nav .on{color:#fff}nav .on::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:#dbe8ff;border-radius:2px;box-shadow:0 0 10px 2px #8fb4ffcc,0 0 22px 4px #5c8cff66}
+/* the film line: the computer website's own film strip (css/chapters.css .sprockets: holes 16 x 12, 14 apart, the same grey), at 5/8 of its size (Sandy, Dec 25) */
+.film{width:369px;display:grid;justify-items:center;gap:12px}.film::before,.film::after{content:"";width:369px;height:7.5px;background:repeating-linear-gradient(90deg,#f2f4f738 0 10px,#0000 10px 18.75px);opacity:.7;-webkit-mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000);mask:linear-gradient(90deg,#0000,#000 6%,#000 94%,#0000)}
+header{position:absolute;z-index:9;left:0;right:0;top:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;pointer-events:none}
+header>*{pointer-events:auto}
+header b{font:400 21px/1 Italiana,serif;letter-spacing:.24em;-webkit-text-stroke:.5px #fff}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+.go{width:40px;height:40px;display:grid;place-items:center;border:1px solid #ffffff80;border-radius:50%;background:#0007}.go svg{transform:scale(.8)}
+.back{position:relative}.back::after{content:"";position:absolute;inset:-9px}
+#home header,#studio header{justify-content:flex-end}
+.snd{width:40px;height:40px;border:1px solid #ffffff80;border-radius:50%;display:grid;place-items:center;background:#0007;position:relative}
+.snd::after{content:"";position:absolute;inset:-8px}
+.snd .x1{display:none}.hush .snd .x1{display:block}.hush .snd .w{display:none}
+h1,h2,h3{color:#fff}
+/* --head = the letters of every header (Ubuntu: Sandy's pick, Dec 25) */
+h1{font:400 var(--hs,17px)/1.4 var(--head);letter-spacing:.055em;text-indent:.055em;text-transform:uppercase;text-align:center;white-space:nowrap}
+.big{font:400 24px/1.2 var(--head);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+h2{font:400 17px/1.4 var(--head);letter-spacing:.055em;text-transform:uppercase}
+h3{font:400 16px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase}h3 em{display:block;font-style:normal;color:#e9cf95;font-size:11px;letter-spacing:.2em;margin-top:3px}
+p{font:400 13px/1.55 var(--mono);letter-spacing:.01em;color:#dfe3ea;text-wrap:pretty}p b{font-weight:500;color:#fff}
+small{font:400 11px/1.4 var(--mono);color:#b6bcc8}.nm{color:#dfe3ea;text-align:center;letter-spacing:.12em;text-transform:uppercase}.k{color:#e9cf95;letter-spacing:.08em}
+.lab{font:400 11px/1 var(--mono);letter-spacing:.16em;padding-left:.16em;text-transform:uppercase;color:#f4f6fb;display:block;text-align:center}
+.mid{left:20px;width:353px;text-align:center}.lft{left:24px;width:345px}
+.pic{display:block;background-size:cover;background-position:center}
+.round{border-radius:50%;box-shadow:0 0 0 1px #d2e1ff26;overflow:hidden}
+.pic video,.pic canvas,.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.pill{display:inline-block;font:400 12px/1 var(--mono);letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;padding:14px 20px;border:1px solid #ffffffa8;border-radius:40px;background:#0006;color:#fff;text-decoration:none}
+.btns{display:flex;gap:8px;justify-content:center}.btns button{font:400 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:12px 13px;border:1px solid #ffffff66;border-radius:30px;min-width:62px}
+.dots{display:flex;gap:7px;justify-content:center}.dots i{width:6px;height:6px;border-radius:50%;background:#ffffff4d;transition:background .3s}.dots .on{background:#fff}
+.tl{display:flex;gap:12px;align-items:center}.tl u{flex:1;height:32px;margin:-14px 0;position:relative;touch-action:none;text-decoration:none}.tl u::before{content:"";position:absolute;left:0;right:0;top:14.5px;height:3px;border-radius:3px;background:#ffffff40}.tl em{position:absolute;left:0;top:14.5px;width:0;height:3px;border-radius:3px;background:#fff}.tl small{color:#fff;min-width:76px;text-align:right;font-variant-numeric:tabular-nums}
+.nx{position:absolute;right:20px;bottom:14px;display:flex;align-items:center;gap:14px}.nx::after{content:"";position:absolute;inset:-9px}.nx span{font:400 12.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}.nx svg{transform:scaleX(-1) scale(.8)}
+.red{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;transition:opacity .3s}.red svg{display:block;width:100%;height:100%}.playing>.red{opacity:0;pointer-events:none}
+.x{position:absolute;z-index:5;right:14px;top:12px;width:40px;height:40px;display:grid;place-items:center;border:1px solid #ffffff80;border-radius:50%;background:#0009;font:300 26px/1 var(--mono)}
+.x::after{content:"";position:absolute;inset:-6px}
+
+/* the Mirror page */
+#eye{--d:296px;position:relative;width:var(--d);height:var(--d);margin-top:0}
+#eye canvas{position:absolute;left:50%;top:50%;width:calc(var(--d)*1.5544);height:calc(var(--d)*1.263);transform:translate(-50%,-50%);opacity:0;transition:opacity .9s;pointer-events:none}
+.t3{position:absolute;left:50%;top:49.5%;transform:translate(-50%,-25px) scale(.882);text-align:center;white-space:nowrap}
+.t3 span{display:block;font:400 54px/1 Ubuntu,system-ui,sans-serif;letter-spacing:.015em;color:#eef1f8;text-shadow:0 1px 0 #8b93ac,0 2px 0 #575e77,0 3px 0 #3d4458,0 4px 0 #2d3244,0 0 18px #c8d7ff40,0 8px 18px #000000b3}
+.t3 b{display:block;margin-top:12px;font:700 13.4px/1 Roboto,system-ui,sans-serif;letter-spacing:.005em;color:#e9ecf2;text-shadow:0 2px 14px #000000bf}
+.start{display:flex;align-items:flex-start;justify-content:center;gap:34px;width:361px;margin-top:-20px}
+#moon{display:grid;justify-items:center;gap:19px;padding:8px 8px 0}#moon i{width:122px;height:122px;background-image:url(i/moon.jpg);background-size:121%;box-shadow:0 0 0 7px #000,0 0 0 8.2px #ffffffb0,0 0 34px #cfdcff55}/* its middle is the Moon's middle */
+#to14{height:138px;display:grid;place-content:center;text-align:center;text-indent:.14em}#to14 em{font-style:normal;font-size:46px;line-height:1;margin-bottom:8px}
+.quad{--p:172px;display:grid;grid-template-columns:repeat(2,var(--p));gap:20px 13px;margin:3px 0}
+.quad .pic{width:var(--p);height:var(--p);overflow:hidden;box-shadow:0 0 0 1px #ffffff2b}.quad .lab{margin-top:11px}
+#reel{position:relative;width:369px;height:369px;margin:-17px 0 -32px}#reel+.tl{margin-bottom:-20px}.hit{position:absolute;inset:14px;border-radius:50%;touch-action:none}
+.tips{position:absolute;right:0;bottom:0;display:flex}.tips button{width:44px;height:44px;display:grid;place-items:center}.tips svg{width:26px;height:26px}
+#plan,.wide{position:relative;display:block;width:369px;box-shadow:0 0 0 1px #ffffff2b}#plan{height:170.7px;border-radius:22px}   /* round corners only on the phone clip */
+#exopen{position:relative;width:300px;height:300px;margin-bottom:4px}.long .text h3{margin:5px 0 7px}
+#gal{width:520px;height:292px;margin:-50px -63px -34px;-webkit-mask:radial-gradient(50% 50%,#000 72%,#0000);mask:radial-gradient(50% 50%,#000 72%,#0000)}
+/* the Seenik page */
+.logo{display:block;pointer-events:none;width:600px;margin:-14px 0 -48px;position:relative;left:-40px;top:-50px}.logo+h1{position:relative;top:-28px}   /* half the empty space above the logo that a centred screen leaves (Sandy, Dec 25) */
+.drop{width:393px;height:221px;margin:-26px 0 -15px;mix-blend-mode:screen;-webkit-mask:linear-gradient(#0000,#000 26%,#000 88%,#0000);mask:linear-gradient(#0000,#000 26%,#000 88%,#0000)}.drop video{display:block;width:100%;height:100%}
+
+/* the story */
+.arcbox{position:absolute;left:0;top:0;height:100%}
+.arcbox img{position:absolute;display:block;max-width:none}
+.pinned{position:absolute;left:0;top:0;height:100%;overflow:hidden;will-change:transform}
+.shade{position:absolute;left:0;will-change:transform;background:linear-gradient(90deg,#000000b8 calc(100% - 36px),#0000)}.shade+.shade{background:linear-gradient(270deg,#000000b8 calc(100% - 36px),#0000)}
+.words{will-change:opacity;left:20px;width:353px;bottom:62px;text-align:center;opacity:0}.words p{margin-top:9px;text-wrap:balance}
+.dna{position:absolute;top:0;height:100%}
+.dna .orb{position:absolute;left:0;width:393px;height:45px;text-align:left}
+.dna .orb i{position:absolute;top:3.5px;width:38px;height:38px;border-radius:50%;background-size:cover;box-shadow:0 0 0 2px #000,0 0 0 3px #f2c878}
+.dna .orb span{position:absolute;top:11.5px;width:200px;font:400 var(--ds,15px)/22px var(--mono);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}.dna .orb em{font-style:normal;color:#e9cf95}
+
+/* one chapter a screen; the small arrow at the bottom leads on */
+.on-go{position:absolute;right:20px;transition:opacity .3s}.on-go svg{transform:scaleX(-1) scale(.8)}.on-go.off,.opened .on-go{opacity:0;pointer-events:none}
+#chapters .track{display:flex}
+.chap{position:relative;flex:none;height:100%}
+.chap .in{position:absolute;left:0;width:393px;height:760px;transform-origin:0 0}
+.chap .in>*{position:absolute}
+.chap h2{font-size:24px;white-space:nowrap}
+/* the little glowing dot of the Artist page (css/site.css .gdot), with room for a thumb; it holds a chapter's words */
+.gdot{width:56px;height:56px}.gdot::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px #dcebffcc,0 0 18px 5px #96beff73;animation:gdFlare 3s ease-in-out infinite}
+.gdot::after{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px;border-radius:50%;border:1px solid #dcebff73}
+.gdot i{position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:#fff;box-shadow:0 0 5px 1px #c8e1ffcc;opacity:0;animation:gdGather 3s cubic-bezier(.5,0,.6,1) infinite;--x:-22px;--y:-12px}.gdot i:nth-child(2){--x:22px;--y:-10px;animation-delay:.1s}.gdot i:nth-child(3){--x:2px;--y:20px;animation-delay:.2s}
+@keyframes gdGather{0%{transform:translate(var(--x),var(--y));opacity:0}15%{opacity:1}55%{transform:none;opacity:1}60%,100%{transform:none;opacity:0}}
+@keyframes gdFlare{0%,52%{transform:none}62%{transform:scale(1.5);box-shadow:0 0 10px 4px #e6f0ff,0 0 26px 8px #96beff99}80%,100%{transform:none}}
+.says{position:absolute;inset:0;z-index:12;display:grid;place-items:center;background:#000000f0;touch-action:none;clip-path:circle(0 at var(--at,50% 20%));opacity:0;visibility:hidden;transition:clip-path .55s cubic-bezier(.3,.7,.2,1),opacity .35s,visibility 0s .55s}.says.on{clip-path:circle(150% at var(--at,50% 20%));opacity:1;visibility:visible;transition:clip-path .7s cubic-bezier(.3,.7,.2,1),opacity .2s}
+.says>div{width:317px;text-align:center}.says h2{font-size:24px;margin:16px 0 26px}.says p{font-size:16px;line-height:1.65;text-wrap:balance;color:#fff}
+.chap .pic{transition:none}
+/* the word stays dead centre, play to its left, Spotify to the left of play; where there is no pre-visualization Spotify stands in the centre */
+.ways{left:0;width:393px;top:632px;height:30px;display:flex;justify-content:center}.ways a,.ways svg{display:block;width:30px;height:30px}.pv{position:relative;height:30px;font:400 12px/30px var(--mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}.pv>svg{position:absolute;right:calc(100% + 11px);top:0}.pv>a{position:absolute;right:calc(100% + 53px);top:0}
+.chap .num,.chap .song{left:0;width:393px;text-align:center;white-space:nowrap;font-size:12.5px;letter-spacing:.09em;color:#dfe3ea}.chap .num{color:#e9cf95}.nm.side{left:247px;width:141px;letter-spacing:.08em}
+.board{border-radius:12px;overflow:hidden}
+/* "Storyboard" reads upwards beside its picture (Sandy, Dec 25) */
+.nm.up{writing-mode:vertical-rl;rotate:180deg}
+/* a picture fills the phone */
+.opened .scroller{overflow:hidden;touch-action:none}
+.opened header,.opened .dots{opacity:0;pointer-events:none}
+.chap .in>*,#chapters header,#chapters>.dots{transition:opacity .3s}
+.opened .in>*{opacity:0;pointer-events:none}
+.chap .in>.moving{will-change:transform}
+.opened .in>.full{opacity:1;pointer-events:auto;z-index:3}
+.chap .in>.wide.full{border-radius:1.5px!important}
+.chap .in>.zoomable.moving{transition:transform .45s cubic-bezier(.3,.7,.2,1),opacity .3s,border-radius .45s}
+#big{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;z-index:20}#big.on{opacity:1}#big.on .x{pointer-events:auto}
+#big.near h3{opacity:0}#big h3{transition:opacity .2s;position:absolute;left:0;right:0;text-align:center}
+/* the film player: lies sideways while the phone is upright */
+#player{position:fixed;inset:0;background:#000;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}#player.on{opacity:1;pointer-events:auto}
+#player .bed{position:absolute;left:50%;top:50%}
+#player video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#player .tl{position:absolute;left:24px;right:24px;bottom:18px;transition:opacity .4s;text-shadow:0 0 4px #000}
+#player.run .tl,#player.run .x{opacity:.0}#player.run.show .tl,#player.run.show .x{opacity:1}
+#player .x{transition:opacity .4s}
+/* the explainer */
+#explainer .words8{position:absolute;opacity:0;transition:opacity .25s}#explainer .words8.on{opacity:1}
+#explainer .words8 h2{margin:5px 0 8px}
+#explainer .fly{position:absolute;inset:0;visibility:hidden}.fly img,.fly video{position:absolute;max-width:none;object-fit:cover}
+.fly i{position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(#0000,#000b 34%,#000d)}
+.hid{position:absolute;width:2px;height:2px;opacity:.01;pointer-events:none;left:0;top:0}
+
+/* the opening and The Artist run in their own frame; out of the opening a page comes up softly in its place */
+#artist iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+.soft .view{transition:none}.soft .view.on{z-index:2;animation:up .9s ease both}.soft #artist{transform:none;visibility:visible}@keyframes up{from{opacity:0}}

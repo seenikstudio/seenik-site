@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seenik Dome Immersion</title>
+<link rel="canonical" href="https://seenik.studio/">
+<style>html{background:#000}</style>
+<!-- a computer or a tablet that is given this address gets the website -->
+<script>if (!(Math.min(screen.width, screen.height) <= 600 && matchMedia('(pointer: coarse)').matches) && !/[?&]phone/.test(location.search)) { var h = location.hash.slice(1), c = /^ch-(\d+)$/.exec(h); location.replace(h === 'story' ? '/worlds-preview/chapters.html?story=1' : h === 'chapters' ? '/worlds-preview/chapters.html' : c ? '/worlds-preview/chapters.html?ch=' + c[1] : '/' + location.hash); }</script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Ubuntu:wght@300;400&family=IBM+Plex+Mono:wght@300;400;500&family=Roboto:wght@700&display=swap">
+<link rel="stylesheet" href="phone.css?v=96b98db2">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="app">
+  <section class="view" id="studio"><div class="long"></div></section>
+  <section class="view" id="home"><div class="long"></div></section>
+  <section class="view" id="story"><div class="scroller"></div></section>
+  <section class="view" id="chapters"><div class="scroller"></div></section>
+  <section class="view" id="explainer"></section>
+  <section class="view" id="artist"></section>
+</div>
+<div id="big"></div>
+<div id="player"></div>
+<audio id="music" src="m/story.mp4" preload="auto" loop></audio>
+<script src="three.min.js?v=eb854986"></script>
+<script src="OrbitControls.js?v=13c5c1ba"></script>
+<script src="data.js?v=8330ad01"></script>
+<script src="base.js?v=80d2fe92"></script>
+<script src="sky.js?v=b331f5b6"></script>
+<script src="home.js?v=074bd5f4"></script>
+<script src="artist.js?v=fc302d0d"></script>
+<script src="eye.js?v=1374aa28"></script>
+<script src="story.js?v=fbfa1e04"></script>
+<script src="chapters.js?v=f09d4de2"></script>
+<script src="reel.js?v=8b43e2bc"></script>
+<script src="explainer.js?v=17ee6896"></script>
+<script src="start.js?v=dd551435"></script>
+</body>
+</html>

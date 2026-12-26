@@ -1,0 +1,12 @@
+/* only what was really broken on Sandy's phone */
+@media (max-width:760px){.top-actions #replay-intro{margin-right:46px!important;white-space:nowrap;font-size:9px!important;letter-spacing:.08em!important;padding:9px 11px!important}}
+/* a circle was pressed: only the burst is left on the screen while the phone's own page comes up */
+.leaving .top,.leaving #artist-view,.leaving #section-view{visibility:hidden}
+@media (max-width:760px){
+  /* Contact: the email and YouTube ran off the right edge */
+  .ct-sleek .contact-extra{translate:-22px}
+  /* Film Work: its one line ran off the right edge once the phone draws letters larger */
+  html #section-view .reel-intro.fw-sets{font-size:2.8vw!important}
+  /* The Twilight Zone: its words and its little light sat beside the picture, off the right edge; now under it, like the other ten projects */
+  #section-view .proj.wide.k10{grid-template-columns:1fr!important}
+}
