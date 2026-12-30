@@ -444,6 +444,9 @@ async function load(){
 async function saveAll(){
   if (!('caches' in window)) return;
   const c = await caches.open(DECKS), all = decks.flatMap(d => d.pages.map(p => p.src));
+  // a page no longer in any deck leaves the phone too
+  const keep = new Set(all.map(u => new URL(u, location.href).href));
+  for (const r of await c.keys()){ if (!keep.has(r.url)) await c.delete(r); }
   let n = 0, missing = [];
   for (const u of all){ if (!(await c.match(u))) missing.push(u); }
   if (!missing.length) return;

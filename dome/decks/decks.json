@@ -356,317 +356,297 @@
 ]
 },
 {
-"key": "block",
-"tag": "3 · HOW IT’S MADE",
-"title": "Blocking In the Feature",
-"pages": [
-{
-"src": "decks/block/p01.jpg",
-"w": 1600,
-"h": 900,
-"links": []
-},
-{
-"src": "decks/block/p02.jpg",
-"w": 1600,
-"h": 900,
-"links": []
-},
-{
-"src": "decks/block/p03.jpg",
-"w": 1600,
-"h": 900,
-"links": []
-},
-{
-"src": "decks/block/p04.jpg",
-"w": 1600,
-"h": 900,
-"links": []
-},
-{
-"src": "decks/block/p05.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/R2-wtzZH-6Y",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p06.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/_Q4b6kWCp-s",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p07.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/qzROD4FSaso",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p08.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/N_LQpN_LnD4",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p09.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/88OZOvglFhI",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p10.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/z4fcgWLSFEI",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p11.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/Vmb-A4L29fs",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p12.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/qaeGToqb4_Q",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p13.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/bNZTOgXWWu0",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p14.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/TVYxQ5H09Xs",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p15.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/84ZYP_AO5Og",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p16.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/nNfX_lKbWV4",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p17.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/f5hniyfKrww",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p18.jpg",
-"w": 1600,
-"h": 900,
-"links": [
-{
-"u": "https://youtu.be/uXBZK4ukH4w",
-"x": 39.028,
-"y": 59.259,
-"w": 14.167,
-"h": 7.13
-}
-]
-},
-{
-"src": "decks/block/p19.jpg",
-"w": 1600,
-"h": 900,
-"links": []
-}
-]
-},
-{
 "key": "invest",
-"tag": "4 · INVESTMENT",
+"tag": "3 · INVESTMENT",
 "title": "Investor Deck",
 "pages": [
 {
-"src": "decks/invest/dec10_p01.jpg",
+"src": "decks/invest/dec29_p01.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p02.jpg",
+"src": "decks/invest/dec29_p02.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10b_p03.jpg",
+"src": "decks/invest/dec29_p03.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p04.jpg",
+"src": "decks/invest/dec29_p04.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p05.jpg",
+"src": "decks/invest/dec29_p05.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p06.jpg",
+"src": "decks/invest/dec29_p06.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p07.jpg",
+"src": "decks/invest/dec29_p07.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p08.jpg",
+"src": "decks/invest/dec29_p08.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p09.jpg",
+"src": "decks/invest/dec29_p09.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p10.jpg",
+"src": "decks/invest/dec29_p10.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p11.jpg",
+"src": "decks/invest/dec29_p11.jpg",
+"w": 1600,
+"h": 900,
+"links": [
+{
+"u": "https://seenik.studio/",
+"x": 37.083,
+"y": 83.923,
+"w": 10.677,
+"h": 3.519
+},
+{
+"u": "https://seenik.studio/mirror-preview/demo-reel/#reel",
+"x": 76.562,
+"y": 80.37,
+"w": 16.771,
+"h": 5.37
+}
+]
+},
+{
+"src": "decks/invest/dec29_p12.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p12.jpg",
+"src": "decks/invest/dec29_p13.jpg",
+"w": 1600,
+"h": 900,
+"links": [
+{
+"u": "https://omsi.edu/events/trust-the-universe",
+"x": 20.99,
+"y": 91.204,
+"w": 9.948,
+"h": 1.759
+},
+{
+"u": "https://mosi.org/event/trust-the-universe/",
+"x": 31.979,
+"y": 91.204,
+"w": 2.188,
+"h": 1.759
+},
+{
+"u": "https://tickets.changeworlds.org/mesmerica360/costa-mesa",
+"x": 35.208,
+"y": 91.204,
+"w": 8.594,
+"h": 1.759
+},
+{
+"u": "https://tickets.changeworlds.org/en-US/beautifica360/houston",
+"x": 44.844,
+"y": 91.204,
+"w": 8.333,
+"h": 1.759
+},
+{
+"u": "https://www.darksideofthemoon.show/",
+"x": 54.167,
+"y": 91.204,
+"w": 10.677,
+"h": 1.759
+},
+{
+"u": "https://www.spacecentre.ca/venue-rentals/",
+"x": 65.885,
+"y": 91.204,
+"w": 8.229,
+"h": 1.759
+},
+{
+"u": "https://www.tickettailor.com/pricing",
+"x": 75.156,
+"y": 91.204,
+"w": 4.948,
+"h": 1.759
+},
+{
+"u": "https://stripe.com/en-ca/pricing",
+"x": 81.146,
+"y": 91.204,
+"w": 5.573,
+"h": 1.759
+}
+]
+}
+]
+},
+{
+"key": "sponsor",
+"tag": "4 · SPONSORSHIP",
+"title": "Sponsor Deck",
+"pages": [
+{
+"src": "decks/sponsor/dec29_p01.jpg",
 "w": 1600,
 "h": 900,
 "links": []
 },
 {
-"src": "decks/invest/dec10_p13.jpg",
+"src": "decks/sponsor/dec29_p02.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p03.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p04.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p05.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p06.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p07.jpg",
+"w": 1600,
+"h": 900,
+"links": [
+{
+"u": "https://seenik.studio/worlds-preview/chapters.html?story=1",
+"x": 5.208,
+"y": 33.333,
+"w": 66.146,
+"h": 56.481
+},
+{
+"u": "https://seenik.studio/worlds-preview/chapters.html?story=1",
+"x": 76.562,
+"y": 47.407,
+"w": 16.146,
+"h": 28.704
+},
+{
+"u": "https://seenik.studio/worlds-preview/chapters.html?story=1",
+"x": 80.208,
+"y": 78.389,
+"w": 9.167,
+"h": 2.5
+},
+{
+"u": "https://seenik.studio/worlds-preview/chapters.html?story=1",
+"x": 77.865,
+"y": 76.852,
+"w": 13.542,
+"h": 5.926
+}
+]
+},
+{
+"src": "decks/sponsor/dec29_p08.jpg",
+"w": 1600,
+"h": 900,
+"links": [
+{
+"u": "https://seenik.studio/mirror-preview/demo-reel/#reel",
+"x": 5.25,
+"y": 47.906,
+"w": 20.729,
+"h": 5.926
+},
+{
+"u": "https://seenik.studio/mirror-preview/demo-reel/#phone",
+"x": 5.25,
+"y": 55.684,
+"w": 30.729,
+"h": 5.926
+}
+]
+},
+{
+"src": "decks/sponsor/dec29_p09.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p10.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p11.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p12.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p13.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p14.jpg",
+"w": 1600,
+"h": 900,
+"links": []
+},
+{
+"src": "decks/sponsor/dec29_p15.jpg",
 "w": 1600,
 "h": 900,
 "links": []
