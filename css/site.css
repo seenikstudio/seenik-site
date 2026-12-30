@@ -1877,3 +1877,11 @@ html body #section-view .st-ground > .st-one-desk { display: none !important; }
   html body #section-view .st-ground > .st-one-desk { display: block !important; }
 }
 @media (min-width: 761px) and (max-height: 860px) { html body #section-view .st-stage .st-top { margin-top: max(-12px, calc(7vh - (860px - 100vh) * .65)) !important; } }   /* a laptop window: logo and Contact sit a little higher so the sentence shows without scrolling */
+
+/* the rights line, the last thing at the bottom of every page: the same small type as the space imagery credit, in the empty space already there, so nothing moves */
+.rights { margin: 0; text-align: center; font: 400 10px/1 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: .08em; color: rgba(242,244,247,.5); pointer-events: none; }
+#section-view > .rights { position: relative; top: 46px; height: 10px; margin-top: -10px; }
+#artist-view > .rights { position: absolute; left: 0; right: 0; bottom: 24px; }
+/* a phone's Artist page scrolls: there the line hangs under the last picture, in the space already below it */
+@media (max-width: 760px) { #artist-view > .rights { display: none; } #artist-view .rows { position: relative; }
+  #artist-view .rows::after { content: "© 2026 Seenik. All rights reserved."; position: absolute; left: 0; right: 0; top: 100%; margin-top: 16px; text-align: center; font: 400 10px/1 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: .08em; color: rgba(242,244,247,.5); pointer-events: none; } }

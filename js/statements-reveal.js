@@ -3,7 +3,7 @@
   const SV = document.getElementById('section-view'); if (!SV) return;
   const bar = document.createElement('div'); bar.id = 'lz-bar'; document.body.appendChild(bar);
   const PICK = '.mir-top, .sv-t, .reel-intro, .mir-sing > *, h1, h2, h3, h4, p, li, figcaption, blockquote, label, .lab';
-  const SKIP = 'a, button, input, textarea, select, form *, nav, .site-nav, .mir-title3d, .mir-keep, .mir-credit, .mir-open-ph, .mir-one, .ph-only, [aria-hidden="true"]';
+  const SKIP = '.rights, a, button, input, textarea, select, form *, nav, .site-nav, .mir-title3d, .mir-keep, .mir-credit, .mir-open-ph, .mir-one, .ph-only, [aria-hidden="true"]';
   let items = [], busy = null, op = null, wave = null, scr = null, ret = null, seen = new WeakSet();
   const ease = x => (x = Math.max(0, Math.min(1, x)), x * x * (3 - 2 * x));
   const hide = el => { el.style.setProperty('clip-path', 'inset(0 0 100% 0)', 'important'); };

@@ -12,7 +12,7 @@
     studio: [
       `<img class="logo" src="i/logo.webp" alt="Seenik"><h1>Bringing a music&#8209;driven story<br>to the fulldome in seamless,<br>dreamlike immersion.</h1>`,
       `<div class="drop">${loop('drop')}</div><h1>Grounded in earth imagery and the<br>geometric patterns of creation</h1>${film('<img class="wide" src="i/journey.jpg" alt="">')}`,
-      `<h1>Based in North Vancouver,<br>where the mountains meet the sea</h1>${film('<img class="wide" src="i/pier.jpg" alt="">')}${contact}`
+      `<h1>Based in North Vancouver,<br>where the mountains meet the sea</h1>${film('<img class="wide" src="i/pier.jpg" alt="">')}${contact}<small class="rights">© 2026 Seenik. All rights reserved.</small>`
     ],
     home: [
       `<div id="eye"><canvas></canvas><div class="t3"><span>THE MIRROR</span><b>A FULLDOME CINEMATIC 48-min EXPERIENCE</b></div></div>
@@ -21,7 +21,7 @@
       `<h1>Demo Reel</h1><div id="reel"></div>${P.line(317, 1)}<div class="btns"><button id="rplay">play</button><button id="rin">inside the dome</button><button id="rreset">reset</button></div>`,
       `<h1>Live at the Planetarium</h1>${film(`<div id="plan" class="pic" style="background-image:url(i/planetarium.jpg)">${P.redButton('Play the clip')}</div>`)}<div class="text"><p>${D.planetarium}</p></div>`,
       `<h1>Demo Reel Explainer</h1><div id="exopen" class="pic round" style="background-image:url(i/ex7_geometry.jpg)">${P.redButton('Play the explainer')}</div><div class="text"><small class="k">${D.explainer[0].k}</small><h3>${D.explainer[0].t}</h3><p>${D.explainer[0].p}</p></div>`,
-      `<div class="pic" id="gal">${loop('galaxy')}</div><h1>The same patterns that<br>build a galaxy build us</h1><div class="text mids"><h3>Partner with The Mirror</h3><p>Investment and sponsorship opportunities available.</p></div>${contact}`
+      `<div class="pic" id="gal">${loop('galaxy')}</div><h1>The same patterns that<br>build a galaxy build us</h1><div class="text mids"><h3>Partner with The Mirror</h3><p>Investment and sponsorship opportunities available.</p></div>${contact}<small class="rights">© 2026 Seenik. All rights reserved.</small>`
     ]
   };
   const Q = s => document.querySelector(s);
