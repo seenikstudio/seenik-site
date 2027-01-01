@@ -2,27 +2,28 @@
    The film itself is never touched. While nobody tilts, the original video element is what you see. Only during a tilt a drawing of that same film, bent into a dome, lies over it.
    The dome is seen straight on through a lens without perspective, so at no tilt every point of the film sits exactly where it is in the film: nothing jumps, grows or flips when a tilt begins or ends.
    Screen right is always film right. (The Dec 21 version stood its camera on the other side of the dome, looking back, and that is what mirrored it; it also spread the picture as on a globe, which enlarged the middle.)
+   Dec 31 (Sandy: "I like being able to see through it... it should be translucent"): it leans as far as the Demo Reel's dome (55 degrees), the film spreads over the half-sphere as it does there while it leans, and the near wall is see-through.
    Drag down = the dome leans back, drag up = back to flat. Scrolling is not listened to at all, so it always moves the page. */
 (() => {
   /* Every chapter tilts, with the site's little hand (tilts the dome, and lays it flat again) and a Reset button (Sandy, Dec 26). No magnifier: there is no zoom. */
-  const HAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6.5 6.5 0 0 1-5.3-2.7L3.5 15.6a1.6 1.6 0 0 1 2.4-2.1L8 15.5"/></svg>', LEAN = 34 * Math.PI / 180, GLIDE = 900;
-  const MAX = 42 * Math.PI / 180, SEG = 128, SEL = '#section-view .wp-hero video[data-seg]';
-  let gl, cv, pr, tex, n = 0, uT, uB, cur = null, t = 0, back = 0, raf = 0, drag = null, dragged = 0, move = null;
+  const HAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6.5 6.5 0 0 1-5.3-2.7L3.5 15.6a1.6 1.6 0 0 1 2.4-2.1L8 15.5"/></svg>', LEAN = 55 * Math.PI / 180, GLIDE = 900;
+  const MAX = 62 * Math.PI / 180, SEG = 128, SEL = '#section-view .wp-hero video[data-seg]';
+  let gl, cv, pr, tex, n = 0, uT, uB, uG, cur = null, t = 0, back = 0, raf = 0, drag = null, dragged = 0, move = null;
   const init = () => {
     if (cv) return !!gl; cv = document.createElement('canvas'); gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) return false;
     const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(pr, o); }; pr = gl.createProgram();
     sh(gl.VERTEX_SHADER, `#version 300 es
-      in vec2 p; uniform highp float t; out vec2 v; void main() { float h = sqrt(max(0., 1. - dot(p, p))), c = cos(t), s = sin(t); v = vec2(.5 + p.x * .5, .5 - p.y * .5); gl_Position = vec4(p.x, p.y * c + h * s, (h * c - p.y * s) * .5, 1.); }`);
+      in vec2 p; uniform highp float t; out vec2 v; void main() { float r = length(p), k = smoothstep(0., 1., t / .96), A = r * 1.5707963, m = mix(r, sin(A), k), h = mix(sqrt(max(0., 1. - r * r)), cos(A), k), c = cos(t), s = sin(t); vec2 q = r > 0. ? p / r * m : p; v = vec2(.5 + p.x * .5, .5 - p.y * .5); gl_Position = vec4(q.x, q.y * c + h * s, (h * c - q.y * s) * .5, 1.); }`);
     sh(gl.FRAGMENT_SHADER, `#version 300 es
-      precision highp float; in vec2 v; uniform sampler2D f; uniform float b, t; out vec4 o; void main() { float k = min(1., t / .3), e = length(v - .5) * 2., a = 1. - k * smoothstep(1. - .03 * k, 1. - .012 * k + .0001, e); o = vec4(texture(f, v, b).rgb * a, a); }   /* leaning: the last sliver of the rim, stretched there into a ragged band, fades out */`);
-    gl.linkProgram(pr); gl.useProgram(pr); uT = gl.getUniformLocation(pr, 't'); uB = gl.getUniformLocation(pr, 'b');
+      precision highp float; in vec2 v; uniform sampler2D f; uniform float b, t, g; out vec4 o; void main() { float k = min(1., t / .3), e = length(v - .5) * 2., a = 1. - k * smoothstep(1. - .03 * k, 1. - .012 * k + .0001, e); vec3 c = texture(f, v, b).rgb * a; if (g > 0.) { c *= .8; a *= max(.2, .6 * max(c.r, max(c.g, c.b))); } o = vec4(c, a); }   /* leaning: the last sliver of the rim, stretched there into a ragged band, fades out */`);
+    gl.linkProgram(pr); gl.useProgram(pr); uT = gl.getUniformLocation(pr, 't'); uB = gl.getUniformLocation(pr, 'b'); uG = gl.getUniformLocation(pr, 'g');
     const P = [], I = [], R = 64; for (let r = 0; r <= R; r++) for (let a = 0; a <= SEG; a++) { const q = Math.sin(r / R * Math.PI / 2), f = a / SEG * 2 * Math.PI; P.push(q * Math.cos(f), q * Math.sin(f)); }
     for (let r = 0; r < R; r++) for (let a = 0; a < SEG; a++) { const i = r * (SEG + 1) + a, j = i + SEG + 1; I.push(i, j, i + 1, i + 1, j, j + 1); } n = I.length;
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.STATIC_DRAW);
     const l = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
     tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, x]) => gl.texParameteri(gl.TEXTURE_2D, k, x));
     const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.GEQUAL); gl.clearDepth(0); return true; };   // where the dome folds over itself, the inside (the far side) is what you see
+    gl.enable(gl.CULL_FACE); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true; };
   const crisp = (v, s) => { const c = v.parentNode && v.parentNode.querySelector('canvas.crisp'); if (c && c.style.visibility !== s) c.style.visibility = s; };   // After Life's steady drawing of the flat film steps aside too
   const off = () => { if (cur) { cur.style.opacity = ''; crisp(cur, ''); cv.remove(); } cur = null; move = null; t = back = 0; cancelAnimationFrame(raf); raf = 0; };
   const draw = () => { raf = 0; const v = cur; if (!v) return; if (!v.isConnected) return off();
@@ -33,7 +34,10 @@
     if (cv.width !== w || cv.height !== q) { cv.width = w; cv.height = q; }
     cv.style.cssText = `position:absolute;z-index:2;pointer-events:none;left:${X / D - h.left - v.parentNode.clientLeft}px;top:${Y / D - h.top - v.parentNode.clientTop}px;width:${w / D}px;height:${q / D}px`;
     if (v.readyState >= 2) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.generateMipmap(gl.TEXTURE_2D);
-      gl.viewport(0, 0, w, q); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1f(uT, t); gl.uniform1f(uB, -3 + 2.5 * Math.min(1, t / .3));   /* flat: as crisp as the browser shows the film; leaning: a little steadier, so fine lines don't crawl */ gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
+      gl.viewport(0, 0, w, q); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(uT, t); gl.uniform1f(uB, -3 + 2.5 * Math.min(1, t / .3));   /* flat: as crisp as the browser shows the film; leaning: a little steadier, so fine lines don't crawl */ 
+      /* Dec 31 (Sandy: "I like being able to see through it... it should be translucent"): first the far side, seen from inside, whole; then the near side over it like lit glass, so where the two overlap both show */
+      gl.disable(gl.BLEND); gl.cullFace(gl.BACK); gl.uniform1f(uG, 0); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
+      gl.enable(gl.BLEND); gl.cullFace(gl.FRONT); gl.uniform1f(uG, 1); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
       if (cv.parentNode !== v.parentNode) v.parentNode.appendChild(cv); v.style.opacity = '0'; crisp(v, 'hidden'); }
     raf = requestAnimationFrame(draw); };
   const film = e => { const h = e.target.closest && e.target.closest('.wp-hero'), v = h && h.querySelector('video'); return v && v.matches(SEL) ? v : null; };

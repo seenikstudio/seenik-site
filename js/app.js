@@ -2363,7 +2363,7 @@
   // Grab any cluster and throw it; it glides, then finds its way home. Points never settle on the writing.
   (function mirTri() {
     let cv = null, g, W, H, HH, pts = [], cl = [], links = [], seams = [], last = 0, mx = -1e4, my = -1e4, drag = null, boxes = [], noClick = false;
-    let fly = null, ov = null, og = null, calmT = -1e9, edge = 1, lowA = null, noGo = [];   // edge: just below the thin line along the top of the eye; nothing is ever drawn above it   // the hand-off from the opening: its pieces travel on a screen overlay until they land
+    let wide = null, lastM = 0, fly = null, ov = null, og = null, calmT = -1e9, edge = 1, lowA = null, noGo = [];   // edge: just below the thin line along the top of the eye; nothing is ever drawn above it   // the hand-off from the opening: its pieces travel on a screen overlay until they land
     const near = (x, y, r = 30) => { let best = null, bd = r; for (const p of pts) { const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } } return best; };
     const measure = () => {   // the canvas runs from the top of the eye to the bottom of the first statement
       const st = cv.parentElement, hero = st.querySelector('.mir-hero'), first = (f => f && f.getClientRects().length ? f : null)(SV.querySelector('.mir-first')), sr = st.getBoundingClientRect();   /* r4: only while it shows */
@@ -2386,7 +2386,9 @@
         return [tr.left - sr.left - 28, tr.top - sr.top - 22, tr.right - sr.left + 28, tr.bottom - sr.top + 22]; }) : [];
     };
     const home = (q, t) => {
-      if (q.kind === 'low') { q.a += q.sp * t; const A = lowA && lowA[q.n % lowA.length]; if (!A) return [W / 2, HH / 2]; return [A[0] + Math.cos(q.a) * 46, A[1] + Math.sin(q.a * 1.3) * 26]; }   // r7: drift slowly round its own spot
+      if (q.kind === 'low') { q.a += q.sp * t; const A = lowA && lowA[q.n % lowA.length] || [W * (.1 + .8 * (q.n * 3 % 8) / 7), HH + 150];   /* on the way from the opening, before the page below is laid out: just under the eye */
+        const e = t && q.at ? Math.min(1, t * 3) : 1; q.at = q.at ? [q.at[0] + (A[0] - q.at[0]) * e, q.at[1] + (A[1] - q.at[1]) * e] : [A[0], A[1]];   /* when its spot moves it glides there, never jumps */
+        return [q.at[0] + Math.cos(q.a) * 46, q.at[1] + Math.sin(q.a * 1.3) * 26]; }   // r7: drift slowly round its own spot
       if (q.kind === 'orbit') { q.a += q.sp * t; return [W / 2 + Math.cos(q.a) * W * .43 * q.r, HH / 2 + Math.sin(q.a) * HH * .47 * q.r]; }
       q.a += q.sp * t;   // wanderers: up and down the side, from beside the eye to beside the words
       const T = HH * .55, B = (boxes.length ? Math.min(...boxes.map(b => b[1])) : H) - 30, M = (T + B) / 2, top = q.band ? M + 30 : T, bot = q.band ? B : M - 30, y = (top + bot) / 2 + Math.sin(q.a) * (bot - top) / 2;
@@ -2416,28 +2418,33 @@
       }
       return [...new Set(lab)].map(k => src.map((p, i) => lab[i] === k ? i : -1).filter(i => i >= 0));
     };
+    /* r13: more clusters for the gap above DEMO REEL: cut from a second field exactly like the first (same density, same 18 pieces), so they look the same. They only ever join the others, which stay as they are */
+    const more = () => { if (!(lowA && lowA.length > 8 && innerWidth >= 760) || cl.some(q => q.extra)) return;
+      const F2 = freshField(), src = F2.pts, at = new Int32Array(src.length).fill(-1), lab = new Int32Array(src.length).fill(-1);
+      chunkUp(src, 18).filter(x => x.length >= 3).sort((u, v) => v.length - u.length).slice(1, 6).forEach((ix, n) => {   /* r14 (Sandy): one more for the open sky above DEMO REEL (its title dropped); the biggest of all stays above 14 CHAPTERS */
+        const k = cl.length, cx = ix.reduce((s, i) => s + src[i].x, 0) / ix.length, cy = ix.reduce((s, i) => s + src[i].y, 0) / ix.length, xs = ix.map(i => src[i].x - cx), ys = ix.map(i => src[i].y - cy);
+        const q = { kind: 'low', n: 8 + n, a: n * 1.3, sp: 0.05 * (n % 2 ? 1 : -1), ox: 0, oy: 0, extra: 1, free: 0, vx: 0, vy: 0, ext: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], f: null };
+        [q.x, q.y] = fit(q, ...home(q, 0)); q.f = { x: q.x, y: q.y, d: 0, D: .001, c: 0, th: 0 }; cl.push(q);
+        ix.forEach((i, j) => { lab[i] = k; at[i] = pts.length; pts.push({ k, rx: xs[j], ry: ys[j], ox: xs[j], oy: ys[j], x: q.x + xs[j], y: q.y + ys[j], vx: 0, vy: 0, ph: Math.random() * 7, sp: .25 + Math.random() * .3 }); }); });
+      F2.links.forEach(([a, b, r]) => { if (lab[a] >= 0 && lab[a] === lab[b]) links.push([at[a], at[b], r, Math.hypot(src[a].x - src[b].x, src[a].y - src[b].y)]); }); };
     const setup = c => {
-      cv = c; g = c.getContext('2d'); measure(); scale();
+      cv = c; g = c.getContext('2d'); wide = innerWidth > 760; if (wide && window.MirrorLayout) MirrorLayout.run(); measure(); scale();   /* Dec 31 (Sandy: the clusters glitch on arrival): the page is laid out first, so the set drawn here is the one that stays */
       fly = null; if (ov) { ov.remove(); ov = null; }
       const hand = innerWidth >= 760 && mirHand && performance.now() - mirHand.t0 < 1500 && mirHand.pts.length ? mirHand : null; mirHand = null;
-      const F = hand || freshField(), src = F.pts, groups = innerWidth < 760 ? chunkUp(src, 18).filter(g => g.length >= 3).sort((u, v) => u.length - v.length).slice(0, 11)   /* Oct 25: two more clusters on the phone */ : chunkUp(src, lowA ? 18 : 10), N = groups.length, cr = cv.getBoundingClientRect();
+      const F = hand || freshField(), src = F.pts, groups = innerWidth < 760 ? chunkUp(src, 18).filter(g => g.length >= 3).sort((u, v) => u.length - v.length).slice(0, 11)   /* Oct 25: two more clusters on the phone */ : chunkUp(src, lowA || (hand && wide) ? 18 : 10), N = groups.length, cr = cv.getBoundingClientRect();
       // the pieces become the page's clusters: some orbit the eye (starting round its upper half, so they land in view), the rest wander the sides
-      const nl = lowA ? Math.min(8, Math.max(0, N - 10)) : 0, nw = N - nl >= 8 ? 4 : N - nl >= 5 ? 2 : 0, no = N - nw - nl, slots = [], spd = innerWidth < 760 ? 3.4 : 1;   // phone: livelier, so the triangles visibly travel round the eye
+      const nl = lowA || (hand && wide) ? Math.min(8, Math.max(0, N - 10)) : 0, nw = N - nl >= 8 ? 4 : N - nl >= 5 ? 2 : 0, no = N - nw - nl, slots = [], spd = innerWidth < 760 ? 3.4 : 1;   // phone: livelier, so the triangles visibly travel round the eye
       for (let k = 0; k < no; k++) slots.push({ kind: 'orbit', a: Math.PI + (k + .5) * 2 * Math.PI / no, sp: spd * 0.035, r: .9 + (k % 2) * .06, ox: 0, oy: 0 });   // one ring: evenly spaced, all turning together, so they keep their distance
       for (let k = 0; k < nl; k++) slots.push({ kind: 'low', n: k, a: k * 1.7, sp: spd * 0.05 * (k % 2 ? 1 : -1), ox: 0, oy: 0 });
       for (let k = 0; k < nw; k++) slots.push({ kind: 'wander', side: k % 2 ? 1 : -1, band: k >> 1, a: -Math.PI / 2, sp: spd * 0.14, ox: 0, oy: 0 });   // the sides mirror each other, each in its own lane
-      /* r13: four more clusters for the gap above DEMO REEL: cut from a second field exactly like the first (same density, same 18 pieces), so they look the same; the ones above don't change */
-      if (lowA && lowA.length > 8 && innerWidth >= 760) { const F2 = freshField(), off = src.length, g2 = chunkUp(F2.pts, 18).filter(x => x.length >= 3).sort((u, v) => v.length - u.length).slice(1, 6);   /* r14 (Sandy): one more for the open sky above DEMO REEL (its title dropped); the biggest of all stays above 14 CHAPTERS */
-        F2.pts.forEach(pt => src.push(pt)); F2.links.forEach(([a, b, r]) => F.links.push([a + off, b + off, r])); g2.forEach((ix, k) => { groups.push(ix.map(i => i + off)); slots.push({ kind: 'low', n: 8 + k, a: k * 1.3, sp: spd * 0.05 * (k % 2 ? 1 : -1), ox: 0, oy: 0, extra: 1 }); }); }
       const pieces = groups.map(ix => { let x = 0, y = 0; ix.forEach(i => { x += src[i].x; y += src[i].y; }); return { ix, x: x / ix.length, y: y / ix.length }; });
       const pairs = []; pieces.forEach((pc, i) => slots.forEach((s, j) => { const [hx, hy] = home(s, 0); pairs.push([(hx + cr.left - pc.x) ** 2 + (hy + cr.top - pc.y) ** 2, i, j]); }));
       pairs.sort((u, v) => u[0] - v[0]); const slotOf = new Int32Array(groups.length).fill(-1), taken = new Uint8Array(slots.length);
-      for (let i = N; i < groups.length; i++) { slotOf[i] = slots.length - (groups.length - i); taken[slotOf[i]] = 1; }   /* r13: the new pieces go to the new spots */
       { const j2 = slots.findIndex(s => s.kind === 'low' && s.n === 2); if (j2 >= 0) { let bi = -1; pieces.forEach((pc, i) => { if (bi < 0 || pc.ix.length > pieces[bi].ix.length) bi = i; }); if (bi >= 0) { slotOf[bi] = j2; taken[j2] = 1; } } }   /* r9 (Sandy): the open sky above "14 CHAPTERS" gets the most complex structure, never a lone stick */
       for (const [, i, j] of pairs) if (slotOf[i] < 0 && !taken[j] && !(slots[j].kind === 'low' && pieces[i].ix.length < 3 && pieces.some((pc, m) => m !== i && slotOf[m] < 0 && pc.ix.length >= 3))) { slotOf[i] = j; taken[j] = 1; }   /* r9: lone sticks drift elsewhere; the low spots get real structures */
       for (const [, i, j] of pairs) if (slotOf[i] < 0 && !taken[j]) { slotOf[i] = j; taken[j] = 1; }   // each piece takes the nearest free home, so nothing crosses the page needlessly
       slotOf.forEach((v, i) => { if (v >= 0 || !slots.length) return; let j = slots.findIndex((_, jj) => !taken[jj]); if (j < 0) { slots.push(Object.assign({}, slots[i % slots.length], { x: pieces[i].x, y: pieces[i].y })); j = slots.length - 1; } slotOf[i] = j; taken[j] = 1; });   // Dec 21: a piece that found no free home gets one (it used to throw 'can't convert undefined to object')
-      cl = []; pts = []; links = []; seams = []; const at = new Int32Array(src.length);   // (src may hold the second field too)
+      cl = []; pts = []; links = []; seams = []; const at = new Int32Array(src.length);
       pieces.forEach((pc, k) => {
         const th = hand ? (Math.random() - .5) * .4 : 0, co = Math.cos(th), si = Math.sin(th), ext = [1e9, 1e9, -1e9, -1e9];   // at most a gentle turn on the way
         const q = Object.assign(slots[slotOf[k]], { free: 0, vx: 0, vy: 0, ext, f: hand ? { x: pc.x, y: pc.y, d: .2 + Math.random() * .3, D: 1.5, c: (Math.random() - .5) * .35, th } : null });
@@ -2449,6 +2456,7 @@
       for (const p of pts) { p.x = cl[p.k].x + p.ox; p.y = cl[p.k].y + p.oy; }
       const lab = new Int32Array(src.length).fill(-1); groups.forEach((ix, k) => ix.forEach(i => lab[i] = k));
       for (const [a, b, r] of F.links) { if (lab[a] < 0 || lab[b] < 0) continue; const l = [at[a], at[b], r, Math.hypot(src[a].x - src[b].x, src[a].y - src[b].y)]; if (lab[a] === lab[b]) links.push(l); else if (hand) seams.push(l); }   // links inside a piece stay; the seams between pieces are cut
+      more();
       if (hand) {
         fly = { t0: hand.t0, end: Math.max(...cl.map(q => q.f.d + q.f.D)), tb: SV.querySelector('.sv-title').getBoundingClientRect().bottom + 14 }; calmT = 1e15;
         ov = document.createElement('canvas'); ov.setAttribute('aria-hidden', 'true'); ov.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:7';
@@ -2479,9 +2487,12 @@
     const tick = now => {
       requestAnimationFrame(tick);
       const c = document.querySelector('.mir-tri'); if (!c) { cv = null; if (ov) { ov.remove(); ov = null; fly = null; } return; }
-      if (c !== cv) setup(c); else if (now % 1000 < 20) { measure(); if (lowA && !fly && !drag && !cl.some(q => q.kind === 'low')) setup(c); }
-      if (Math.abs(c.parentElement.getBoundingClientRect().width - W) > 2) { if (fly) measure(); else setup(c); }
-      const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+      let rest = 0; const hid = SV.classList.contains('turning');   /* one set of clusters per visit: nothing that can be seen is ever thrown away and drawn anew somewhere else */
+      if (c !== cv || wide !== innerWidth > 760) { setup(c); lastM = now; }
+      else if (now - lastM > (hid ? 100 : 1000)) { lastM = now; measure(); if (hid && !fly) { if (lowA && !cl.some(q => q.kind === 'low')) setup(c);   /* still unseen: the layout came in late */ else { cl.forEach(q => { [q.x, q.y] = fit(q, ...home(q, 0)); }); pts.forEach(p => { p.x = cl[p.k].x + p.ox; p.y = cl[p.k].y + p.oy; p.vx = p.vy = 0; }); } } more(); rest = hid && !fly; }
+      if (Math.abs(c.parentElement.getBoundingClientRect().width - W) > 2) measure();   /* a new width: the same clusters find their places in it */
+      const dt = rest ? .05 : Math.min(.05, (now - last) / 1000 || .016); last = now;
+      for (let n = rest ? 80 : 1; n--;) {   /* unseen: they make room for each other before the page shows, so what appears is already in its slow drift */
       cl.forEach((q, k) => {
         const [ox, oy] = fit(q, ...home(q, dt));
         if (drag && drag.k === k) return;
@@ -2491,7 +2502,7 @@
           if (q.x < 0 || q.x > W) q.vx *= -1; if (q.y < 0 || q.y > H) q.vy *= -1;
         } else { q.x = ox + q.ox; q.y = oy + q.oy; }
       });
-      if (!fly) {   // pieces give each other room: if two come close they ease apart, then drift back to their places
+      {   // pieces give each other room: if two come close they ease apart, then drift back to their places
         cl.forEach((q, k) => { q.rad = Math.hypot(q.ext[2] - q.ext[0], q.ext[3] - q.ext[1]) * .42; q.ox *= 1 - Math.min(1, dt * .8); q.oy *= 1 - Math.min(1, dt * .8);
           if (drag && drag.k === k) return; const dx = q.x - mx, dy = q.y - my, d = Math.hypot(dx, dy), R = q.rad + 120;   // the cursor nudges a whole cluster away, and it drifts back when the cursor leaves
           if (d < R && d > 1) { const f = (1 - d / R) * 220 * dt; q.ox += dx / d * f; q.oy += dy / d * f; if (q.free <= 0) { q.x += dx / d * f; q.y += dy / d * f; } } });
@@ -2521,7 +2532,9 @@
         const mn = E * .34;
         for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) { const A = pts[i], B = pts[j]; if (A.k !== B.k) continue; let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
           if (d >= mn) continue; if (d < .01) { dx = Math.random() - .5; dy = Math.random() - .5; d = Math.hypot(dx, dy); } const m = (mn - d) * .5 * Math.min(1, dt * 8) / d; A.x -= dx * m; A.y -= dy * m; B.x += dx * m; B.y += dy * m; }
-        cl.forEach(q => { const r = (q.rad || 0) + 16; for (const [x0, y0, x1, y1] of noGo) { const nx = Math.max(x0, Math.min(x1, q.x)), ny = Math.max(y0, Math.min(y1, q.y)); if (Math.hypot(q.x - nx, q.y - ny) < r) { const inside = q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1, dx = inside ? q.x - (x0 + x1) / 2 || 1 : q.x - nx, dy = inside ? (q.y - (y0 + y1) / 2) * .35 : q.y - ny, d = Math.hypot(dx, dy) || 1; q.ox += dx / d * 140 * dt; q.oy += dy / d * 140 * dt; } } });   /* r9 (Sandy): no cluster ever sits on the words or the moon, its whole spread counts, not just its centre */
+      }
+        cl.forEach(q => { const r = (q.rad || 0) + 16; for (const [x0, y0, x1, y1] of noGo) { const nx = Math.max(x0, Math.min(x1, q.x)), ny = Math.max(y0, Math.min(y1, q.y)); if (Math.hypot(q.x - nx, q.y - ny) < r) { const inside = q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1, dx = inside ? q.x - (x0 + x1) / 2 || 1 : q.x - nx, dy = inside ? (q.y - (y0 + y1) / 2) * .35 : q.y - ny, d = Math.hypot(dx, dy) || 1, f = (inside ? 1 : Math.min(1, (r - Math.hypot(q.x - nx, q.y - ny)) / 40)) * 140 * dt;   /* softer near the edge: at full strength right up to it, a cluster there shook back and forth */
+          q.ox += dx / d * f; q.oy += dy / d * f; } } });   /* r9 (Sandy): no cluster ever sits on the words or the moon, its whole spread counts, not just its centre */
       }
       const dpr = Math.min(2, devicePixelRatio || 1);
       g.clearRect(0, 0, W, H);
