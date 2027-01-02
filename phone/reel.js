@@ -1,7 +1,7 @@
 /* The Demo Reel dome: the same half-sphere, camera and rim as the dome viewer on the computer version. One finger tilts it, two fingers zoom, a tap plays and pauses. */
 (() => {
   const P = Phone, T = THREE, box = document.getElementById('reel'), page = box.closest('section');
-  const v = P.media(P.el('<video class="hid" playsinline preload="none"><source src="m/reel.mp4" type="video/mp4"></video>')); v.loud = v.baked = true; page.appendChild(v);
+  const v = P.media(P.el('<video class="hid" playsinline preload="none"><source src="m/reel-r8.mp4" type="video/mp4"></video>')); v.loud = v.baked = true; page.appendChild(v);
   box.innerHTML = `<canvas style="display:block;width:100%;height:100%;clip-path:inset(10px round 22px)"></canvas>${P.redButton('Play the demo reel')}<div class="tips"><button id="rhand" aria-label="Tilt the dome">${box.dataset.hand}</button><button id="rzoom" aria-label="Zoom in and out">${box.dataset.glass}</button></div><i class="hit"></i>`;
   const cv = box.querySelector('canvas'), hit = box.querySelector('.hit'),   /* a finger on the round dome tilts it; anywhere else the page scrolls */
      pp = document.getElementById('rplay'), bIn = document.getElementById('rin'); let R, scene, cam, ctl, mat, vt, still, tw = null, live = false, near = () => {};
