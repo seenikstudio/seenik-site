@@ -26,3 +26,7 @@ Site.start = Site.parse(location);
   Site.loadLater = () => { const w = q || []; q = null; w.forEach(f => f()); }; }
 /* an address with a page opens straight on it: the opening and the Artist view are not drawn on the way */
 if (Site.start.page && Site.start.page !== 'artist') document.documentElement.classList.add('direct');
+/* a link straight to a chapter's full screen (&full=1): black until its dome is there (js/big-dome.js) */
+if (Site.start.ch && /[?&]full=1/.test(location.search)) document.documentElement.classList.add('bd-wait');
+/* Back while a dome fills the screen (js/big-dome.js) only makes it small again. Window events reach listeners in the order they were added, so this one stands before the router's */
+addEventListener('popstate', e => { if (window.BigDome && BigDome.back()) e.stopImmediatePropagation(); });

@@ -180,6 +180,7 @@ function build(host, root) {
       try { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { warm(); io.disconnect(); } }, { rootMargin: '1200px 0px' }); io.observe(viewer || cv); } catch (e) { warm(); }
       setTimeout(warm, 6000); }
     const play = () => { if (v.paused) { if (!pv.paused) pv.pause(); mat.map = vt; mat.needsUpdate = true; v.play().catch(() => {}); } else v.pause(); };
+    v.volume = .457; pv.volume = .65;   /* Jan 2 (Sandy: "100% audio needs to be level"): the reel (-13.1 LUFS) and the planetarium film (-16.3) as loud as the chapters: js/chapters.js, LOUD */
     host.play = () => { v.muted = host.hush; if (v.paused) play(); };   /* r25 (Sandy): the Mirror page's dome portal plays the reel here, with sound */
     $('bigPlay').addEventListener('click', play); pp.addEventListener('click', play);
     /* r6: a click or tap on the dome plays and pauses; a drag only tilts */
@@ -288,7 +289,7 @@ function build(host, root) {
     /* r17 (Sandy): the clock, in counts, locked to the music. Firefox reports the music's position in coarse steps, so a steady clock is locked to it
        (same method as the 14 Chapters page), plus a hair of lead for the speakers. r18 (Sandy: the waveform decides): the kick blocks of Almost Human start exactly on the 100 BPM grid
        (checked on the Sub & kick waveform), so count 1 = 0.00 s: every cut lands on the start of a kick block. Nothing moves until she clicks the Flower (or the panel). */
-    const au = document.createElement('audio'); au.src = D + 'almost_human_story.m4a'; au.preload = 'auto'; au.loop = true;   /* 153.6 s = 256 counts = 4 times round the 64-count explainer */
+    const au = document.createElement('audio'); au.src = D + 'almost_human_story.m4a'; au.preload = 'auto'; au.loop = true; au.volume = .3; /* -9.5 LUFS: level with the chapters */   /* 153.6 s = 256 counts = 4 times round the 64-count explainer */
     const T0 = 0, LEAD = .04, TRK = 153.6; host._audio = au;
     let run = false, G0 = 2, t0 = performance.now(), vis = true, a0 = null, lc0 = -1;
     const mt = () => { const n = performance.now() / 1000, c = au.currentTime; if (c !== lc0) { lc0 = c; if (a0 == null || Math.abs((n - a0) - c) > .15) a0 = n - c; else a0 += ((n - c) - a0) * .08; } return Math.max(0, n - a0) + LEAD; };
@@ -369,7 +370,7 @@ function build(host, root) {
     new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(box);
     /* r17 (Sandy): scroll away and the explainer music fades out at once and the explainer pauses; a click on the panel picks it up again */
     let fadeT = null; new IntersectionObserver(es => { const e = es[0]; if (((e.boundingClientRect.top < 0 && e.intersectionRatio < .6) || e.intersectionRatio < .25) && run && !fadeT) { const v0 = au.volume, s0 = performance.now();
-        fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - s0) / 600); au.volume = v0 * (1 - k); if (k >= 1) { clearInterval(fadeT); fadeT = null; pause(); au.volume = 1; } }, 30); } }, { threshold: [0, .25, .6, .8, 1] }).observe(box);
+        fadeT = setInterval(() => { const k = Math.min(1, (performance.now() - s0) / 600); au.volume = v0 * (1 - k); if (k >= 1) { clearInterval(fadeT); fadeT = null; pause(); au.volume = .3; } }, 30); } }, { threshold: [0, .25, .6, .8, 1] }).observe(box);
     var draw = () => {
       place(); const g = clock(), gl = ((g % LOOP) + LOOP) % LOOP, ci = Math.floor(gl / CARD), lc = gl - ci * CARD, o = S[ci];
       if (ci !== cur) base(ci);   /* the words change on the same frame as the picture */

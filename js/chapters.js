@@ -64,7 +64,8 @@ const Invite = { el: null, start: null,
   onLeave(() => { els().forEach(m => m.pause()); on = false; act = null; waiting = shown = false; Invite.leave(); });
   const els = () => [...document.querySelectorAll('#section-view .wp-hero video[data-seg], #section-view audio.wst-au')];
   const box = el => (el.tagName === 'AUDIO' ? el.closest('section') : el.closest('.wpanel')) || el.parentNode;
-  const vis = el => { const r = box(el).getBoundingClientRect(), h = innerHeight; if (!r.height) return 0; return Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0)) / Math.min(r.height, h); };
+  const vis = el => { if (el.closest('.wp-hero.big')) return 1;   /* this film fills the screen (js/big-dome.js): in full view, wherever its panel stands on the page behind it */
+    const r = box(el).getBoundingClientRect(), h = innerHeight; if (!r.height) return 0; return Math.max(0, Math.min(r.bottom, h) - Math.max(r.top, 0)) / Math.min(r.height, h); };
   const pvOn = () => [...document.querySelectorAll('#section-view .wvid video')].some(v => !v.paused);
   const paint = () => els().forEach(el => { const b = (el.closest('.wp-r') || el.parentNode).querySelector('.whp'); if (!b) return; const m = !on, p = on && el.paused;
     b.classList.toggle('muted', m); b.classList.toggle('paused', p); b.setAttribute('aria-label', m ? 'Sound on' : p ? 'Play' : 'Pause'); });
@@ -78,16 +79,21 @@ const Invite = { el: null, start: null,
   /* one tap = mute everything, tap again = sound back (no volume slider step first) */
   listenWin('click', e => { if (!(e.target.closest && e.target.closest('#snd'))) return; e.stopImmediatePropagation(); e.preventDefault(); hush = !hush; hushAll(); }, true);
   listenWin('pointerdown', e => { if (e.target.closest && e.target.closest('#snd')) e.stopImmediatePropagation(); }, true);
+  /* One sound level for everything on these pages (Sandy, Jan 2: "100% audio needs to be level"). The numbers are each film's own loudness, measured over its whole length (LUFS); whatever is louder than -18 is turned down to it.
+     A new film: measure it (ffmpeg, ebur128), write its number here; quieter than -18 = make the file louder */
+  const LOUD = { S01_chapter: -9.9, S02_chapter: -18, S03_chapter: -18, S04_chapter: -16.1, S05_chapter: -17.8, S06_chapter: -13.7, S07_chapter: -14.1, S08_chapter: -16.8, S09_chapter: -18, S10_chapter: -18, S11_chapter: -18, S12_chapter: -10.9, S13_chapter: -14.9, S14_chapter: -10.7, almost_human: -9.5,
+    S01_previs: -10.2, S02_previs: -14.5, S03_previs: -18.4, S04_previs: -12.5, S05_previs: -16.1, S06_previs: -11.1, S07_previs: -12.5, S08_previs: -16.5, S09_previs: -11.3, S10_previs: -10.6, S11_previs: -15, S12_previs: -10.7 };
+  const LV = el => { if (el._lv) return el._lv; const k = Object.keys(LOUD).find(n => (el.currentSrc || el.src || el.dataset.v || '').includes(n)); return k ? (el._lv = Math.min(1, 10 ** ((-18 - LOUD[k]) / 20))) : 1; };
   let MV = .8;  /* page volume from the volume line under CLICK HERE FOR SOUND */
   const vpaint = () => document.querySelectorAll('#section-view .wvol').forEach(w => { const p = Math.round(MV * 100); w.querySelector('.wvol-t i').style.width = p + '%'; w.querySelector('b').style.left = p + '%'; w.setAttribute('aria-valuenow', p); });
-  const setMV = v => { MV = Math.max(0, Math.min(1, v)); vpaint(); if (act) act.volume = Math.max(0, Math.min(1, (act._fv == null ? 1 : act._fv) * MV)); };
+  const setMV = v => { MV = Math.max(0, Math.min(1, v)); vpaint(); if (act) act.volume = Math.max(0, Math.min(1, (act._fv == null ? 1 : act._fv) * MV * LV(act))); };
   let vdrag = null; const vAt = (w, x) => { const r = w.getBoundingClientRect(); setMV((x - r.left) / r.width); };
   listen('pointerdown', e => { const w = e.target.closest && e.target.closest('.wvol'); if (!w) return; e.preventDefault(); e.stopPropagation(); vdrag = w; try { w.setPointerCapture(e.pointerId); } catch (_) {} vAt(w, e.clientX); }, true);
   listen('pointermove', e => { if (vdrag) vAt(vdrag, e.clientX); }, true);
   listen('pointerup', () => { vdrag = null; }, true);
   listen('click', e => { if (e.target.closest && e.target.closest('.wvol')) { e.stopImmediatePropagation(); } }, true);
   listen('keydown', e => { const w = e.target.closest && e.target.closest('.wvol'); if (!w) return; if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { setMV(MV + .05); e.preventDefault(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { setMV(MV - .05); e.preventDefault(); } }, true);
-  const start = el => { el._fv = Math.max(.15, tgt(el)); el.volume = el._fv * MV; el.currentTime = 0; const quiet = !on || pvOn() || hush; el.muted = quiet;
+  const start = el => { el._fv = Math.max(.15, tgt(el)); el.volume = el._fv * MV * LV(el); el.currentTime = 0; const quiet = !on || pvOn() || hush; el.muted = quiet;
     if (el.tagName === 'AUDIO' && quiet) el.pause(); else el.play().catch(() => {}); el.dispatchEvent(new Event('ws-start')); };
   /* the dewy leaf: a click makes the beetle jump out at you, then the music starts (Paradisio for the story arc) */
   const leaf = b => { if (b._busy || !b._ico) return; b._busy = 1; const au = document.querySelector('#section-view audio.wst-au'); b._ico.fly(au ? () => (au.paused ? 0 : au.currentTime) : null); b.classList.add('on');
@@ -127,14 +133,14 @@ const Invite = { el: null, start: null,
     paint();
   }, true);
   listen('keydown', () => wake(), true);
-  listen('play', e => { if (e.target.closest && e.target.closest('.wvid')) { if (waiting) pick(); if (act) { act.muted = true; if (act.tagName === 'AUDIO') act.pause(); } } }, true);
+  listen('play', e => { if (e.target.closest && e.target.closest('.wvid')) { if (!e.target._set) { e.target._set = 1; e.target.volume = MV * LV(e.target); } if (waiting) pick(); if (act) { act.muted = true; if (act.tagName === 'AUDIO') act.pause(); } } }, true);
   const pvOff = () => setTimeout(() => { if (act && on && !pvOn() && !hush) { act.muted = false; if (act.tagName === 'AUDIO' && act.paused) start(act); } }, 50);
   listen('pause', e => { if (e.target.closest && e.target.closest('.wvid')) pvOff(); }, true);
   listen('ws-pv', () => { pvOff(); pick(); });
   listen('visibilitychange', () => { if (document.hidden) { els().forEach(el => el.pause()); } else if (act) { act._held = 0; start(act); } });
   let tq = 0; listen('scroll', () => { if (!tq) tq = setTimeout(() => { tq = 0; pick(); }, 120); }, true);
   every(pick, 400);
-  every(() => { if (act && on) { const t = tgt(act); if (act._fv == null) act._fv = t; act._fv += (t - act._fv) * .35; act.volume = Math.max(0, Math.min(1, act._fv * MV)); } }, 50);
+  every(() => { if (act && on) { const t = tgt(act); if (act._fv == null) act._fv = t; act._fv += (t - act._fv) * .35; act.volume = Math.max(0, Math.min(1, act._fv * MV * LV(act))); } }, 50);
   /* label: which reel asset is playing (Song N · name), and the kaleidoscope / footage stills follow it */
   /* Sandy Dec 21: one shared WebGL kaleidoscope for every KALEIDOSCOPE box: an 8-fold mirror of a wedge from the centre of the pre-viz playing below it (no spin) */
   (() => { const gc = document.createElement('canvas'); gc.width = gc.height = 480; const gl = gc.getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true }); if (!gl) return;

@@ -26,9 +26,10 @@
     ctl.addEventListener('start', () => { tw = null; });
     const o = { cv, R, go, v: null, on: false,
       hand() { const flat = Math.abs(cam.position.clone().sub(ctl.target).normalize().y) > .97; go(flat ? OUT : TOP); }, reset() { go(TOP); },
-      lay(a) { tw = null; cam.position.set(0, .3 - 3.9 * Math.cos(a), .001 + 3.9 * Math.sin(a)); ctl.target.copy(TOP.t); ctl.update(); } };
+      lay(a) { tw = null; ctl.enableDamping = false; ctl.update(); ctl.enableDamping = true;   /* what is left of a drag's glide ends here */ cam.position.set(0, .3 - 3.9 * Math.cos(a), .001 + 3.9 * Math.sin(a)); ctl.target.copy(TOP.t); ctl.update(); },
+      at: () => Math.max(0, Math.atan2(cam.position.z - .001, .3 - cam.position.y)) };   /* how far it leans now */
     const loop = k => { if (!o.on) return; requestAnimationFrame(loop); const v = o.v; if (!v.isConnected) return leave(v);
-      const q = Math.round(v.offsetWidth * FLAT), d = Math.min(2, devicePixelRatio || 1); if (!q) return;
+      const q = Math.round(v.offsetWidth * FLAT), d = Math.min(2, devicePixelRatio || 1, Math.max(.5, 2880 / q)); if (!q) return;   /* magnified over the whole screen: no larger than a graphics card draws with ease */
       if (o.q !== q || o.d !== d) { o.q = q; o.d = d; R.setPixelRatio(d); R.setSize(q, q, false); cv.style.width = cv.style.height = q + 'px'; }
       const t = film(v); if (!t) return; if (mat.map !== t) { mat.map = t; mat.needsUpdate = true; }
       if (tw) tw(k); ctl.update(); R.render(scene, cam); if (!o.shown) { o.shown = true; cv.style.visibility = ''; v.style.opacity = '0'; crisp(v, 'hidden'); } };
@@ -57,5 +58,5 @@
   const dress = () => document.querySelectorAll(SEL).forEach(v => { if (v._tilt) return; v._tilt = 1; io.observe(v); v.insertAdjacentHTML('afterend', `<button type="button" class="dt-hand" aria-label="Tilt the dome" title="Drag to tilt the dome">${HAND}</button><button type="button" class="dt-reset">Reset</button>`); });
   { const s = document.createElement('style'); s.textContent = '#section-view .wp-hero canvas.dt-dome{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;cursor:grab}#section-view .wp-hero canvas.dt-dome:active{cursor:grabbing}#section-view .wp-hero .dt-hand::before{content:"";position:absolute;inset:-10px -12px -20px -20px}#section-view .wp-hero .dt-reset::before{content:"";position:absolute;inset:-8px}'; document.head.appendChild(s); }
   dress(); new MutationObserver(dress).observe(document.documentElement, { childList: true, subtree: true });
-  window.DomeTilt = { set: (v, a) => { const o = all.get(v); if (o) o.lay(a); }, off: () => all.forEach(o => o && o.lay(0)) };   /* for the picture checks */
+  window.DomeTilt = { set: (v, a) => { const o = all.get(v); if (o) o.lay(a); }, off: () => all.forEach(o => o && o.lay(0)), at: v => { const o = all.get(v); return o ? o.at() : 0; }, flat: v => { const o = all.get(v); if (o) o.reset(); }, LEAN: Math.atan2(OUT.p.z, .3 - OUT.p.y) };   /* for the full screen dome (js/big-dome.js): LEAN = where the hand tilts it to */
 })();
