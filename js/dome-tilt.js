@@ -1,60 +1,57 @@
-/* Tilt a chapter's dome (Dec 24, Sandy: "We can just have them tiltable", no zoom, never mirrored, "the integrity of the asset needs to stay the same").
-   The film itself is never touched. While nobody tilts, the original video element is what you see. Only during a tilt a drawing of that same film, bent into a dome, lies over it.
-   The dome is seen straight on through a lens without perspective, so at no tilt every point of the film sits exactly where it is in the film: nothing jumps, grows or flips when a tilt begins or ends.
-   Screen right is always film right. (The Dec 21 version stood its camera on the other side of the dome, looking back, and that is what mirrored it; it also spread the picture as on a globe, which enlarged the middle.)
-   Drag down = the dome leans back, drag up = back to flat. Scrolling is not listened to at all, so it always moves the page. */
+/* The Demo Reel's dome on every chapter.
+   Jan 1 (Sandy: "It doesn't look and function like the demo reel version"): no imitation any more. This is the Dome Viewer's own code (js/demo-reel.js, "the dome viewer"), line for line where it can be:
+   the same half-sphere, lens, distance, drag (OrbitControls .08 / .6, up and down only), hand (flat <-> tilted, 1.6 s) and Reset. The near side is solid, as there.
+   Three differences: the chapter films are round pictures, so each point takes its place from the round picture; no blue rim ("I don't want the blue perimeter"); no zoom (Dec 26).
+   The film element stays underneath: it plays, pauses and sounds as before, and is what you see if the 3D can't start. Scrolling always moves the page. */
 (() => {
-  /* Every chapter tilts, with the site's little hand (tilts the dome, and lays it flat again) and a Reset button (Sandy, Dec 26). No magnifier: there is no zoom. */
-  const HAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6.5 6.5 0 0 1-5.3-2.7L3.5 15.6a1.6 1.6 0 0 1 2.4-2.1L8 15.5"/></svg>', LEAN = 34 * Math.PI / 180, GLIDE = 900;
-  const MAX = 42 * Math.PI / 180, SEG = 128, SEL = '#section-view .wp-hero video[data-seg]';
-  let gl, cv, pr, tex, n = 0, uT, uB, cur = null, t = 0, back = 0, raf = 0, drag = null, dragged = 0, move = null;
-  const init = () => {
-    if (cv) return !!gl; cv = document.createElement('canvas'); gl = cv.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }); if (!gl) return false;
-    const sh = (k, s) => { const o = gl.createShader(k); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(pr, o); }; pr = gl.createProgram();
-    sh(gl.VERTEX_SHADER, `#version 300 es
-      in vec2 p; uniform highp float t; out vec2 v; void main() { float h = sqrt(max(0., 1. - dot(p, p))), c = cos(t), s = sin(t); v = vec2(.5 + p.x * .5, .5 - p.y * .5); gl_Position = vec4(p.x, p.y * c + h * s, (h * c - p.y * s) * .5, 1.); }`);
-    sh(gl.FRAGMENT_SHADER, `#version 300 es
-      precision highp float; in vec2 v; uniform sampler2D f; uniform float b, t; out vec4 o; void main() { float k = min(1., t / .3), e = length(v - .5) * 2., a = 1. - k * smoothstep(1. - .03 * k, 1. - .012 * k + .0001, e); o = vec4(texture(f, v, b).rgb * a, a); }   /* leaning: the last sliver of the rim, stretched there into a ragged band, fades out */`);
-    gl.linkProgram(pr); gl.useProgram(pr); uT = gl.getUniformLocation(pr, 't'); uB = gl.getUniformLocation(pr, 'b');
-    const P = [], I = [], R = 64; for (let r = 0; r <= R; r++) for (let a = 0; a <= SEG; a++) { const q = Math.sin(r / R * Math.PI / 2), f = a / SEG * 2 * Math.PI; P.push(q * Math.cos(f), q * Math.sin(f)); }
-    for (let r = 0; r < R; r++) for (let a = 0; a < SEG; a++) { const i = r * (SEG + 1) + a, j = i + SEG + 1; I.push(i, j, i + 1, i + 1, j, j + 1); } n = I.length;
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(P), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.STATIC_DRAW);
-    const l = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0);
-    tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex); [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]].forEach(([k, x]) => gl.texParameteri(gl.TEXTURE_2D, k, x));
-    const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
-    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.GEQUAL); gl.clearDepth(0); return true; };   // where the dome folds over itself, the inside (the far side) is what you see
-  const crisp = (v, s) => { const c = v.parentNode && v.parentNode.querySelector('canvas.crisp'); if (c && c.style.visibility !== s) c.style.visibility = s; };   // After Life's steady drawing of the flat film steps aside too
-  const off = () => { if (cur) { cur.style.opacity = ''; crisp(cur, ''); cv.remove(); } cur = null; move = null; t = back = 0; cancelAnimationFrame(raf); raf = 0; };
-  const draw = () => { raf = 0; const v = cur; if (!v) return; if (!v.isConnected) return off();
-    if (move) { const k = Math.min(1, (performance.now() - move.at) / GLIDE); t = move.from + (move.to - move.from) * k * k * (3 - 2 * k); if (k === 1) move = null; }
-    if (back) { t = Math.max(0, t - back); if (!t) back = 0; } if (!t && !drag && !move) return off();
-    const r = v.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return off();
-    const h = v.parentNode.getBoundingClientRect(), D = devicePixelRatio || 1, X = Math.round(r.left * D), Y = Math.round(r.top * D), w = Math.round(r.right * D) - X, q = Math.round(r.bottom * D) - Y;   /* on whole screen pixels, where the browser puts the film: in between them the drawing went soft */
-    if (cv.width !== w || cv.height !== q) { cv.width = w; cv.height = q; }
-    cv.style.cssText = `position:absolute;z-index:2;pointer-events:none;left:${X / D - h.left - v.parentNode.clientLeft}px;top:${Y / D - h.top - v.parentNode.clientTop}px;width:${w / D}px;height:${q / D}px`;
-    if (v.readyState >= 2) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v); gl.generateMipmap(gl.TEXTURE_2D);
-      gl.viewport(0, 0, w, q); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniform1f(uT, t); gl.uniform1f(uB, -3 + 2.5 * Math.min(1, t / .3));   /* flat: as crisp as the browser shows the film; leaning: a little steadier, so fine lines don't crawl */ gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
-      if (cv.parentNode !== v.parentNode) v.parentNode.appendChild(cv); v.style.opacity = '0'; crisp(v, 'hidden'); }
-    raf = requestAnimationFrame(draw); };
-  const film = e => { const h = e.target.closest && e.target.closest('.wp-hero'), v = h && h.querySelector('video'); return v && v.matches(SEL) ? v : null; };
-  addEventListener('pointerdown', e => { if (e.button || (e.target.closest && e.target.closest('button, a'))) return; const v = film(e); if (v && v.readyState >= 2) drag = { v, y: e.clientY, t: v === cur ? t : 0, on: false }; }, true);   // heard first: the page keeps presses inside the chapters to itself
-  addEventListener('pointermove', e => { if (!drag) return; const d = e.clientY - drag.y; if (!drag.on) { if (Math.abs(d) < 6 || !init()) return; drag.on = true; if (cur !== drag.v) off(); cur = drag.v; }
-    back = 0; move = null; t = Math.max(0, Math.min(MAX, drag.t + d / drag.v.getBoundingClientRect().height * 1.6)); if (!raf) raf = requestAnimationFrame(draw); });
-  const up = () => { if (!drag) return; if (drag.on) { dragged = performance.now(); if (t < .07) back = .01; } drag = null; };   // nearly flat settles to flat, and the original film is back
-  addEventListener('pointerup', up); addEventListener('pointercancel', up);
-  addEventListener('dragstart', e => { if (film(e)) e.preventDefault(); });
-  /* the hand and Reset glide the dome there; the panel under them keeps playing */
-  const glide = (v, to) => { if (!init()) return; if (cur !== v) { if (!to) return; off(); cur = v; } back = 0; move = { from: t, to, at: performance.now() }; if (!raf) raf = requestAnimationFrame(draw); };
-  addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dt-hand, .dt-reset'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); const v = b.parentNode.querySelector('video');
-    glide(v, b.classList.contains('dt-hand') && !(cur === v && (move ? move.to : t) > .05) ? LEAN : 0); }, true);
-  /* the film sits on whole screen pixels: in between them Firefox puts the film one pixel away from the drawing, a tiny step when a tilt starts */
-  const seat = v => { if (cur === v || !v.isConnected) return; const D = devicePixelRatio || 1, [x, y] = v._seat || [0, 0], r = v.getBoundingClientRect(); if (!r.width) return;
-    const a = r.left - x, b = r.top - y, X = Math.round(a * D) / D - a, Y = Math.round(b * D) / D - b; if (Math.abs(X - x) + Math.abs(Y - y) < .02) return; v._seat = [X, Y]; v.style.translate = `${X}px ${Y}px`; };
-  const seats = () => document.querySelectorAll(SEL).forEach(seat);
-  addEventListener('resize', () => requestAnimationFrame(seats)); addEventListener('pointerover', e => { const v = film(e); if (v) seat(v); }, true);
-  const RO = window.ResizeObserver && new ResizeObserver(es => es.forEach(e => seat(e.target)));
-  const dress = () => document.querySelectorAll(SEL).forEach(v => { if (v._tilt) return; v._tilt = 1; if (RO) RO.observe(v); [600, 2500, 5000].forEach(ms => setTimeout(seat, ms, v)); v.insertAdjacentHTML('afterend', `<button type="button" class="dt-hand" aria-label="Tilt the dome" title="Drag to tilt the dome">${HAND}</button><button type="button" class="dt-reset">Reset</button>`); });
+  const HAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5"/><path d="M14 11.5V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1.5a6.5 6.5 0 0 1-5.3-2.7L3.5 15.6a1.6 1.6 0 0 1 2.4-2.1L8 15.5"/></svg>';
+  const T3 = window.THREE, SEL = '#section-view .wp-hero video[data-seg]', FLAT = Math.tan(17 * Math.PI / 180) * 3.6;   /* half the picture's height where the dome's edge is: the flat dome is exactly as big as the film */
+  if (!T3) return;
+  let orbit = null; const need = () => orbit || (orbit = T3.OrbitControls ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/dome/OrbitControls.js'; s.onload = ok; s.onerror = () => { s.remove(); orbit = null; no(); }; document.head.appendChild(s); }));
+  const pool = [], all = new Map();   /* one viewer per chapter in view, used again for the next one */
+  const TOP = { p: new T3.Vector3(0, -3.6, .001), t: new T3.Vector3(0, .3, 0) }, OUT = { p: new T3.Vector3(0, -1.927, 3.205), t: new T3.Vector3(0, .3, 0) };
+
+  const make = () => {
+    const cv = document.createElement('canvas'); cv.className = 'dt-dome'; cv.setAttribute('aria-label', 'Dome viewer: drag to tilt');
+    const R = new T3.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setClearColor(0, 0);
+    const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(34, 1, .01, 100), mat = new T3.MeshBasicMaterial({ side: T3.DoubleSide });
+    const geo = new T3.SphereGeometry(1, 192, 96, 0, Math.PI * 2, 0, Math.PI / 2); geo.scale(-1, 1, 1);
+    { const P = geo.attributes.position, U = geo.attributes.uv; for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), q = Math.hypot(x, z), r = Math.acos(Math.min(1, P.getY(i))) / Math.PI * .996; U.setXY(i, q > 1e-6 ? .5 + r * x / q : .5, q > 1e-6 ? .5 + r * z / q : .5); } }   /* the round picture: its centre is the top of the dome, its edge the horizon */
+    scene.add(new T3.Mesh(geo, mat));
+    cam.up.set(0, 0, 1);
+    const ctl = new T3.OrbitControls(cam, cv); ctl.enableDamping = true; ctl.dampingFactor = .08; ctl.enablePan = false; ctl.enableZoom = false; ctl.rotateSpeed = .6; ctl.autoRotate = false;
+    ctl.target.copy(TOP.t); cam.position.copy(TOP.p);
+    { ctl.update(); const az = ctl.getAzimuthalAngle(); ctl.minAzimuthAngle = az; ctl.maxAzimuthAngle = az; }   /* up and down only, never side to side, never turns */
+    let tw = null; const go = to => { const a = { p: cam.position.clone(), t: ctl.target.clone() }, t0 = performance.now(); tw = k => { const e = Math.max(0, Math.min(1, (k - t0) / 1600)), s = e * e * (3 - 2 * e); cam.position.lerpVectors(a.p, to.p, s); ctl.target.lerpVectors(a.t, to.t, s); if (e >= 1) tw = null; }; };
+    ctl.addEventListener('start', () => { tw = null; });
+    const o = { cv, R, go, v: null, on: false,
+      hand() { const flat = Math.abs(cam.position.clone().sub(ctl.target).normalize().y) > .97; go(flat ? OUT : TOP); }, reset() { go(TOP); },
+      lay(a) { tw = null; cam.position.set(0, .3 - 3.9 * Math.cos(a), .001 + 3.9 * Math.sin(a)); ctl.target.copy(TOP.t); ctl.update(); } };
+    let dn = null; cv.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; o.dragged = false; });
+    cv.addEventListener('pointermove', e => { if (dn && e.buttons && Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) >= 6) o.dragged = true; });
+    addEventListener('click', e => { if (e.target !== cv) return; dn = null; if (o.dragged) { o.dragged = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);   /* the end of a drag is not a click: it neither pauses nor starts the panel */
+    const loop = k => { if (!o.on) return; requestAnimationFrame(loop); const v = o.v; if (!v.isConnected) return leave(v);
+      const q = Math.round(v.offsetWidth * FLAT), d = Math.min(2, devicePixelRatio || 1); if (!q) return;
+      if (o.q !== q || o.d !== d) { o.q = q; o.d = d; R.setPixelRatio(d); R.setSize(q, q, false); cv.style.width = cv.style.height = q + 'px'; }
+      const t = film(v); if (!t) return; if (mat.map !== t) { mat.map = t; mat.needsUpdate = true; }
+      if (tw) tw(k); ctl.update(); R.render(scene, cam); if (!o.shown) { o.shown = true; cv.style.visibility = ''; v.style.opacity = '0'; crisp(v, 'hidden'); } };
+    o.start = v => { o.v = v; o.on = true; o.shown = false; cv.style.visibility = 'hidden'; o.lay(0); v.insertAdjacentElement('afterend', cv); requestAnimationFrame(loop); };
+    o.stop = () => { o.on = false; tw = null; cv.remove(); if (o.v) { o.v.style.opacity = ''; crisp(o.v, ''); } o.v = null; };
+    return o;
+  };
+  const crisp = (v, s) => { const c = v.parentNode && v.parentNode.querySelector('canvas.crisp'); if (c) c.style.visibility = s; };   /* After Life's steady drawing of the flat film steps aside too */
+  const tune = t => { t.minFilter = T3.LinearMipmapLinearFilter; t.magFilter = T3.LinearFilter; t.generateMipmaps = true; t.anisotropy = 16; return t; };
+  const film = v => {   /* the film once it has a picture; until then its still */
+    if (v.readyState >= 2) { if (!v._vt) { v._vt = tune(new T3.VideoTexture(v)); ['seeked', 'loadeddata'].forEach(n => v.addEventListener(n, () => { v._vt.needsUpdate = true; })); } if (!v._vs) { v._vs = 1; v._vt.needsUpdate = true; } return v._vt; }
+    if (v._vs && v._vt) return v._vt;
+    if (v.poster && !v._st) v._st = tune(new T3.TextureLoader().load(v.poster)); return v._st && v._st.image ? v._st : null; };
+  const enter = v => { if (all.has(v)) return; all.set(v, null); need().then(() => { if (!all.has(v) || all.get(v)) return; let o; try { o = pool.pop() || make(); } catch (e) { all.delete(v); return; } v._vs = 0; all.set(v, o); o.start(v); }, () => all.delete(v)); };
+  const leave = v => { const o = all.get(v); all.delete(v); if (o) { o.stop(); pool.push(o); } };
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? enter(e.target) : leave(e.target)));
+  addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dt-hand, .dt-reset'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); const o = all.get(b.parentNode.querySelector('video')); if (o) b.classList.contains('dt-hand') ? o.hand() : o.reset(); }, true);
+  addEventListener('dragstart', e => { if (e.target.matches && e.target.matches(SEL)) e.preventDefault(); });
+  const dress = () => document.querySelectorAll(SEL).forEach(v => { if (v._tilt) return; v._tilt = 1; io.observe(v); v.insertAdjacentHTML('afterend', `<button type="button" class="dt-hand" aria-label="Tilt the dome" title="Drag to tilt the dome">${HAND}</button><button type="button" class="dt-reset">Reset</button>`); });
+  { const s = document.createElement('style'); s.textContent = '#section-view .wp-hero canvas.dt-dome{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;cursor:grab}#section-view .wp-hero canvas.dt-dome:active{cursor:grabbing}'; document.head.appendChild(s); }
   dress(); new MutationObserver(dress).observe(document.documentElement, { childList: true, subtree: true });
-  addEventListener('click', e => { if (performance.now() - dragged < 300 && dragged) { dragged = 0; e.stopImmediatePropagation(); e.preventDefault(); } }, true);   // the end of a tilt is not a click: it neither pauses nor starts the panel
-  window.DomeTilt = { set: (v, a) => { if (!init()) return; if (cur !== v) off(); cur = v; back = 0; t = a; drag = drag || null; if (!raf) raf = requestAnimationFrame(draw); }, off };   // for the picture checks
+  window.DomeTilt = { set: (v, a) => { const o = all.get(v); if (o) o.lay(a); }, off: () => all.forEach(o => o && o.lay(0)) };   /* for the picture checks */
 })();
