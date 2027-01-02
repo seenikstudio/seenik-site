@@ -27,9 +27,6 @@
     const o = { cv, R, go, v: null, on: false,
       hand() { const flat = Math.abs(cam.position.clone().sub(ctl.target).normalize().y) > .97; go(flat ? OUT : TOP); }, reset() { go(TOP); },
       lay(a) { tw = null; cam.position.set(0, .3 - 3.9 * Math.cos(a), .001 + 3.9 * Math.sin(a)); ctl.target.copy(TOP.t); ctl.update(); } };
-    let dn = null; cv.addEventListener('pointerdown', e => { dn = [e.clientX, e.clientY]; o.dragged = false; });
-    cv.addEventListener('pointermove', e => { if (dn && e.buttons && Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) >= 6) o.dragged = true; });
-    addEventListener('click', e => { if (e.target !== cv) return; dn = null; if (o.dragged) { o.dragged = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);   /* the end of a drag is not a click: it neither pauses nor starts the panel */
     const loop = k => { if (!o.on) return; requestAnimationFrame(loop); const v = o.v; if (!v.isConnected) return leave(v);
       const q = Math.round(v.offsetWidth * FLAT), d = Math.min(2, devicePixelRatio || 1); if (!q) return;
       if (o.q !== q || o.d !== d) { o.q = q; o.d = d; R.setPixelRatio(d); R.setSize(q, q, false); cv.style.width = cv.style.height = q + 'px'; }
@@ -48,10 +45,17 @@
   const enter = v => { if (all.has(v)) return; all.set(v, null); need().then(() => { if (!all.has(v) || all.get(v)) return; let o; try { o = pool.pop() || make(); } catch (e) { all.delete(v); return; } v._vs = 0; all.set(v, o); o.start(v); }, () => all.delete(v)); };
   const leave = v => { const o = all.get(v); all.delete(v); if (o) { o.stop(); pool.push(o); } };
   const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? enter(e.target) : leave(e.target)));
-  addEventListener('click', e => { const b = e.target.closest && e.target.closest('.dt-hand, .dt-reset'); if (!b) return; e.stopImmediatePropagation(); e.preventDefault(); const o = all.get(b.parentNode.querySelector('video')); if (o) b.classList.contains('dt-hand') ? o.hand() : o.reset(); }, true);
+  /* Jan 2 (Sandy: "when I click the little hand to tilt the dome, sometimes it stops it from playing"): a click counts for the place where the press began. A press that slides off the hand is still the hand, and the end of
+     a drag on the dome, wherever it ends, is not a click on the panel. Before, the browser handed both to the panel, which paused. The hand also takes presses just beside it. */
+  const BTN = '.dt-hand, .dt-reset', btn = t => t && t.closest ? t.closest(BTN) : null; let press = null;
+  addEventListener('pointerdown', e => { press = { x: e.clientX, y: e.clientY, b: btn(e.target), dome: !!e.target.classList && e.target.classList.contains('dt-dome'), far: false }; }, true);
+  addEventListener('pointermove', e => { if (press && e.buttons && Math.hypot(e.clientX - press.x, e.clientY - press.y) >= 6) press.far = true; }, true);
+  addEventListener('click', e => { const p = e.detail ? press : null; press = null;   /* detail 0 = pressed from the keyboard */
+    const drag = p && p.dome && p.far, b = drag ? null : btn(e.target) || (p && p.b) || (p && p.far && btn(document.elementFromPoint(e.clientX, e.clientY))); if (!b && !drag) return;
+    e.stopImmediatePropagation(); e.preventDefault(); const v = b && b.isConnected && b.parentNode.querySelector('video'), o = v && all.get(v); if (o) b.classList.contains('dt-hand') ? o.hand() : o.reset(); }, true);
   addEventListener('dragstart', e => { if (e.target.matches && e.target.matches(SEL)) e.preventDefault(); });
   const dress = () => document.querySelectorAll(SEL).forEach(v => { if (v._tilt) return; v._tilt = 1; io.observe(v); v.insertAdjacentHTML('afterend', `<button type="button" class="dt-hand" aria-label="Tilt the dome" title="Drag to tilt the dome">${HAND}</button><button type="button" class="dt-reset">Reset</button>`); });
-  { const s = document.createElement('style'); s.textContent = '#section-view .wp-hero canvas.dt-dome{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;cursor:grab}#section-view .wp-hero canvas.dt-dome:active{cursor:grabbing}'; document.head.appendChild(s); }
+  { const s = document.createElement('style'); s.textContent = '#section-view .wp-hero canvas.dt-dome{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;cursor:grab}#section-view .wp-hero canvas.dt-dome:active{cursor:grabbing}#section-view .wp-hero .dt-hand::before{content:"";position:absolute;inset:-10px -12px -20px -20px}#section-view .wp-hero .dt-reset::before{content:"";position:absolute;inset:-8px}'; document.head.appendChild(s); }
   dress(); new MutationObserver(dress).observe(document.documentElement, { childList: true, subtree: true });
   window.DomeTilt = { set: (v, a) => { const o = all.get(v); if (o) o.lay(a); }, off: () => all.forEach(o => o && o.lay(0)) };   /* for the picture checks */
 })();
