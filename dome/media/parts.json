@@ -1,5 +1,6 @@
-{"name":"Demo Reel r7","total":339482034,"type":"video/mp4","parts":[
-{"url":"media/reel.000.bin","size":84934656},
-{"url":"media/reel.001.bin","size":84934656},
-{"url":"media/reel.002.bin","size":84934656},
-{"url":"media/reel.003.bin","size":84678066}]}
+{"name":"Demo Reel r9","total":357286854,"type":"video/mp4","parts":[
+{"url":"media/reel.r9.000.bin","size":84934656},
+{"url":"media/reel.r9.001.bin","size":84934656},
+{"url":"media/reel.r9.002.bin","size":84934656},
+{"url":"media/reel.r9.003.bin","size":84934656},
+{"url":"media/reel.r9.004.bin","size":17548230}]}

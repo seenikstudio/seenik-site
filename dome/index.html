@@ -307,6 +307,7 @@ async function saveReel(list){
     await c.put(p.url, new Response(new Blob(chunks), {headers:{'Content-Type':'application/octet-stream'}}));
     done += p.size;
   }
+  for (const r of await c.keys()){ if (r.url.includes('/media/reel.') && !list.parts.some(p => r.url.endsWith(p.url))) await c.delete(r); }   /* an older reel leaves the phone once the new one is saved */
 }
 (async () => {
   if ('serviceWorker' in navigator){ try { await navigator.serviceWorker.register('sw.js'); } catch(e){} }

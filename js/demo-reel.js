@@ -86,7 +86,7 @@ phone: `<section id="phone">
   </div>
 </section>`
 };
-const REEL = '<video id="v" data-clip="/mirror-preview/demo-reel/Mirror_Demo_Reel_r8_domeview_eq.mp4" crossorigin="anonymous" playsinline preload="metadata" style="display:none"></video>';
+const REEL = '<video id="v" data-clip="/mirror-preview/demo-reel/Mirror_Demo_Reel_r9_domeview_eq.mp4" crossorigin="anonymous" playsinline preload="metadata" style="display:none"></video>';
 
 customElements.define('demo-reel', class extends HTMLElement {
   connectedCallback() {
